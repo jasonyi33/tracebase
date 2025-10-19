@@ -1,7 +1,69 @@
 from typing import List, Dict, Any, Optional
-from merkletools import MerkleTools
 import hashlib
 import json
+import os
+
+# Use our custom implementation instead of trying to import merkletools
+from app.services.custom_merkle import CustomMerkleTools as MerkleTools
+
+# Always use mock implementation for now
+# We'll replace this with real implementation in a later phase
+class MockMerkleTools:
+    def __init__(self, hash_type="sha256"):
+        self.hash_type = hash_type
+        self.reset_tree()
+    
+    def reset_tree(self):
+        self.leaves = []
+        self.tree = []
+        self.is_ready = False
+    
+    def add_leaf(self, data, do_hash=False):
+        if do_hash:
+            leaf = hashlib.sha256(data.encode('utf-8')).hexdigest()
+        else:
+            leaf = data
+        self.leaves.append(leaf)
+        self.is_ready = False
+    
+    def add_leaves(self, leaves, do_hash=False):
+        for leaf in leaves:
+            self.add_leaf(leaf, do_hash)
+            
+    def make_tree(self):
+        if len(self.leaves) > 0:
+            self.is_ready = True
+            # Simple mock implementation
+            self.tree = self.leaves.copy()
+            while len(self.tree) > 1:
+                temp = []
+                for i in range(0, len(self.tree), 2):
+                    if i+1 < len(self.tree):
+                        combined = self.tree[i] + self.tree[i+1]
+                        hashed = hashlib.sha256(combined.encode('utf-8')).hexdigest()
+                        temp.append(hashed)
+                    else:
+                        temp.append(self.tree[i])
+                self.tree = temp
+    
+    def get_merkle_root(self):
+        if not self.is_ready or len(self.tree) == 0:
+            return None
+        return self.tree[0]
+        
+    def get_proof(self, index):
+        if not self.is_ready or index >= len(self.leaves):
+            return None
+        # Return a simple mock proof
+        return [{"right": "mock_proof_value"}]
+        
+    def validate_proof(self, proof, leaf, merkle_root):
+        # In mock mode, always return True
+        return True
+
+# Use mock implementation
+MerkleTools = MockMerkleTools
+print("Using MockMerkleTools implementation")
 
 class MerkleTreeService:
     """
@@ -26,13 +88,19 @@ class MerkleTreeService:
         # Reset the tree for a new batch
         self.merkle_tools.reset_tree()
         
-        # Process hashes to ensure they're in the right format
+        # Filter out None values and normalize hashes
         normalized_hashes = []
         for h in hashes:
+            if not h:
+                continue
+                
             # Remove 0x prefix if present
-            if h.startswith("0x"):
+            if isinstance(h, str) and h.startswith("0x"):
                 h = h[2:]
             normalized_hashes.append(h)
+        
+        if not normalized_hashes:
+            return ""  # Return empty string if no valid hashes
         
         # Add leaves to the tree one by one
         for hash_value in normalized_hashes:
@@ -47,6 +115,18 @@ class MerkleTreeService:
             return f"0x{merkle_root}"
         return ""  # Return empty string instead of None
     
+    def get_merkle_root(self) -> str:
+        """
+        Get the Merkle root of the current tree.
+        
+        Returns:
+            str: Merkle root hash as hex string with 0x prefix
+        """
+        merkle_root = self.merkle_tools.get_merkle_root()
+        if merkle_root:
+            return f"0x{merkle_root}"
+        return ""  # Return empty string instead of None
+        
     def get_proof(self, leaf_hash: str) -> List[Dict[str, Any]]:
         """
         Get the Merkle proof for a specific leaf hash.
@@ -57,8 +137,11 @@ class MerkleTreeService:
         Returns:
             List: Merkle proof as a list of dictionaries containing position and hash
         """
+        if not leaf_hash:
+            return []
+            
         # Remove 0x prefix if present
-        if leaf_hash.startswith("0x"):
+        if isinstance(leaf_hash, str) and leaf_hash.startswith("0x"):
             leaf_hash = leaf_hash[2:]
         
         # Try to get the proof

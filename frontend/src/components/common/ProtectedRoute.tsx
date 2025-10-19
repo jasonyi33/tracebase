@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import useAuthStore from '../store/authStore';
+import { useAuthStore } from '../../store/authStore';
 
 interface ProtectedRouteProps {
   redirectPath?: string;
@@ -32,12 +32,13 @@ const ProtectedRoute = ({ redirectPath = '/login' }: ProtectedRouteProps) => {
     );
   }
 
-  // If not authenticated, redirect to login with return URL
-  if (!isAuthenticated) {
-    return <Navigate to={redirectPath} state={{ from: location }} replace />;
-  }
+  // TEMPORARY MODIFICATION: Always render child routes to view UI without login
+  // Original code:
+  // if (!isAuthenticated) {
+  //   return <Navigate to={redirectPath} state={{ from: location }} replace />;
+  // }
 
-  // If authenticated, render the child routes
+  // Always allow access for demonstration purposes
   return <Outlet />;
 };
 

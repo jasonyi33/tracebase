@@ -1,18 +1,80 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+import datetime
+import logging
+import sys
+from contextlib import asynccontextmanager
+
 from app.api.v1.endpoints import consent, policies, verification, ccpa
 from app.core.config import settings
+from app.db.database import get_supabase, get_db
+from app.services.mock_blockchain_service import MockBlockchainService
+# Comment out to avoid circular imports
+# from app.services.midnight_blockchain_service import MidnightBlockchainService
+from app.services.anchoring_job import init_anchoring_job
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.StreamHandler(sys.stdout)
+    ]
+)
+
+logger = logging.getLogger(__name__)
+
+# Initialize services in lifespan context manager
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Log startup
+    logger.info("Starting Tracebase API server")
+    
+    try:
+        # Initialize database connection
+        supabase = get_supabase()
+        logger.info("Connected to Supabase")
+        
+        # Set up database session first
+        db_session = next(get_db())
+        app.state.db_session = db_session
+        logger.info("Database session initialized")
+        
+        # Initialize blockchain service (mock only for now)
+        # Use direct mock service instead of going through the facade to avoid circular imports
+        blockchain_service = MockBlockchainService()
+        logger.info("Initialized mock blockchain service (development mode)")
+
+        app.state.blockchain_service = blockchain_service        # Note: Anchoring job temporarily disabled for initial setup
+        # Will be implemented in a later phase
+        logger.info("Anchoring job scheduler disabled for initial setup")
+    except Exception as e:
+        logger.error(f"Error during application startup: {str(e)}")
+        # Continue anyway - we'll handle errors in the API endpoints
+    
+    # Yield control to FastAPI
+    yield
+    
+    # Shutdown services
+    logger.info("Shutting down Tracebase API server")
+    try:
+        if hasattr(app.state, 'anchoring_job'):
+            app.state.anchoring_job.stop_scheduler()
+            logger.info("Anchoring job scheduler stopped")
+    except Exception as e:
+        logger.error(f"Error during shutdown: {str(e)}")
 
 app = FastAPI(
     title="Tracebase API",
     description="Blockchain-verified consent management for AI companies",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGIN_WHITELIST,
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -36,8 +98,21 @@ def health_check():
         "timestamp": datetime.datetime.now().isoformat()
     }
 
+# Endpoint to manually trigger anchoring job (for testing/admin)
+@app.post("/admin/trigger-anchoring", tags=["admin"])
+async def trigger_anchoring():
+    try:
+        if hasattr(app.state, 'anchoring_job'):
+            result = await app.state.anchoring_job.run()
+            return result
+        else:
+            logger.warning("Anchoring job not initialized")
+            return {"success": False, "error": "Anchoring job not initialized"}
+    except Exception as e:
+        logger.error(f"Error triggering anchoring job: {str(e)}")
+        return {"success": False, "error": str(e)}
+
 if __name__ == "__main__":
-    import uvicorn
-    import datetime
-    
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # Don't try to import and run uvicorn here
+    # This creates issues with the module reloader
+    print("Run the app with: python -m uvicorn main:app --reload --port 8088")

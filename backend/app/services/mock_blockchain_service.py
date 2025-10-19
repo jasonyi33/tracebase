@@ -3,10 +3,13 @@ import uuid
 import time
 import asyncio
 from typing import List, Dict, Optional, Any
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import random
 import string
+
+# Import ConsentRecord model
+from app.models.consent import ConsentRecord
 
 class MockBlockchainService:
     """
@@ -28,7 +31,7 @@ class MockBlockchainService:
         self.block_height += 1
         return {
             "height": self.block_height,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "hash": f"0x{hashlib.sha256(str(self.block_height).encode()).hexdigest()}"
         }
     
@@ -61,7 +64,7 @@ class MockBlockchainService:
         self.anchored_data[root_hash] = {
             "tx_id": tx_id,
             "block": block,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "leaf_count": len(hashes)
         }
         
@@ -158,6 +161,103 @@ class MockBlockchainService:
         
         # Create hash and return with 0x prefix for blockchain compatibility
         return f"0x{hashlib.sha256(json_str.encode()).hexdigest()}"
+        
+    async def get_pending_consents(self, db_session=None) -> List[ConsentRecord]:
+        """
+        Mock implementation for getting pending consents.
+        In a real implementation, this would query the database.
+        
+        Args:
+            db_session: Optional database session
+            
+        Returns:
+            List of ConsentRecord objects with pending_anchor status
+        """
+        # This is a mock method that should be called from the main BlockchainService class
+        # which passes the actual db_session
+        if not db_session:
+            return []
+        
+        try:
+            # Use string-based queries for SQLAlchemy
+            query = db_session.query(ConsentRecord)
+            filtered = query.filter(ConsentRecord.status == "pending_anchor")
+            ordered = filtered.order_by(ConsentRecord.created_at)
+            limited = ordered.limit(100)  # Limit batch size
+            
+            return limited.all()
+        except Exception as e:
+            print(f"Error getting pending consents: {e}")
+            return []
+    
+    async def anchor_pending_consents(self, db_session=None, merkle_tree=None) -> Dict[str, Any]:
+        """
+        Mock implementation for batch anchoring of pending consents.
+        
+        Args:
+            db_session: Optional database session
+            merkle_tree: Optional MerkleTree service
+            
+        Returns:
+            Dict with operation result
+        """
+        # This method should be called from the main BlockchainService class
+        if not db_session or not merkle_tree:
+            return {"success": False, "error": "No database session or merkle tree service"}
+        
+        try:
+            # Get pending consents
+            pending_consents = await self.get_pending_consents(db_session)
+            
+            if not pending_consents:
+                return {"success": True, "message": "No pending consents to anchor"}
+            
+            # Extract hashes from consent records
+            hashes = []
+            for consent in pending_consents:
+                if hasattr(consent, 'proof_hash') and consent.proof_hash:
+                    hashes.append(consent.proof_hash)
+            
+            if not hashes:
+                return {"success": False, "error": "No valid proof hashes found"}
+            
+            # In the mock implementation, we'll create a fake merkle root
+            concatenated = "".join(hashes)
+            merkle_root = f"0x{hashlib.sha256(concatenated.encode()).hexdigest()}"
+            
+            # Simulate anchoring to blockchain
+            result = await self.anchor_batch([merkle_root])
+            tx_id = result.get("tx_id")
+            
+            # Update consents with blockchain info
+            timestamp = datetime.now(timezone.utc)
+            
+            for consent in pending_consents:
+                if consent.proof_hash in hashes:
+                    # Create a fake merkle proof - ensure proof_hash is a string
+                    proof_hash = str(consent.proof_hash) if consent.proof_hash is not None else ""
+                    proof = self._create_mock_merkle_proof(proof_hash, merkle_root)
+                    
+                    # Update consent
+                    consent.status = "anchored"
+                    consent.blockchain_tx_id = tx_id
+                    consent.merkle_path = json.dumps(proof)
+                    consent.anchored_at = timestamp
+            
+            # Commit changes to database
+            db_session.commit()
+            
+            return {
+                "success": True,
+                "tx_id": tx_id,
+                "merkle_root": merkle_root,
+                "consents_anchored": len(pending_consents)
+            }
+            
+        except Exception as e:
+            if db_session:
+                db_session.rollback()
+            return {"success": False, "error": str(e)}
 
 # Import needed for the sleep function
 import asyncio

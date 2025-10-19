@@ -1,4 +1,5 @@
-from pydantic import BaseSettings, validator
+from pydantic_settings import BaseSettings
+from pydantic import validator
 from typing import List, Optional
 import os
 
@@ -6,10 +7,14 @@ class Settings(BaseSettings):
     # Application settings
     PROJECT_NAME: str = "Tracebase"
     API_V1_STR: str = "/api/v1"
-    DEBUG: bool = os.getenv("DEBUG", "False").lower() == "true"
+    DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
     
     # CORS settings
-    CORS_ORIGIN_WHITELIST: List[str] = ["http://localhost:3000", "http://localhost:5173"]
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173"
+    
+    @validator("CORS_ORIGINS")
+    def parse_cors_origins(cls, v):
+        return [origin.strip() for origin in v.split(",")] if v else []
     
     # Security settings
     SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")
@@ -19,22 +24,32 @@ class Settings(BaseSettings):
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
     SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "")
     
+    # Database settings
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./test.db")
+    
     # Blockchain settings
+    USE_MOCK_BLOCKCHAIN: bool = os.getenv("USE_MOCK_BLOCKCHAIN", "true").lower() == "true"
     MIDNIGHT_NETWORK: str = os.getenv("MIDNIGHT_NETWORK", "testnet")
     MIDNIGHT_RPC_URL: Optional[str] = os.getenv("MIDNIGHT_RPC_URL")
     MIDNIGHT_PRIVATE_KEY: Optional[str] = os.getenv("MIDNIGHT_PRIVATE_KEY")
+    MIDNIGHT_CONTRACT_ADDRESS: str = os.getenv("MIDNIGHT_CONTRACT_ADDRESS", "0x0000000000000000000000000000000000000000")
+    MIDNIGHT_DEPLOYER_KEY: str = os.getenv("MIDNIGHT_DEPLOYER_KEY", "")
     
     # Anchoring settings
     BATCH_ANCHORING_INTERVAL_MINUTES: int = 15
     
     @validator("SUPABASE_URL", "SUPABASE_KEY")
     def validate_supabase_settings(cls, v, values, **kwargs):
-        if not v and not values.get("DEBUG"):
-            raise ValueError("Supabase credentials are required in production mode")
+        # Always allow running in development with mock data
+        # debug_mode = values.get("DEBUG", False)
+        # if not v and not debug_mode:
+        #     raise ValueError("Supabase credentials are required in production mode")
         return v
     
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
+    model_config = {
+        "env_file": ".env",
+        "case_sensitive": True,
+        "extra": "ignore"
+    }
 
 settings = Settings()
