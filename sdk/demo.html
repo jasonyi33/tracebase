@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracebase SDK Demo</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    
+    h1 {
+      color: #4f46e5;
+      margin-bottom: 10px;
+    }
+    
+    h2 {
+      margin-top: 30px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eaeaea;
+    }
+    
+    .section {
+      margin-bottom: 40px;
+    }
+    
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    button {
+      padding: 10px 16px;
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      font-size: 14px;
+    }
+    
+    button:hover {
+      background-color: #4338ca;
+    }
+    
+    .code-block {
+      background-color: #f8fafc;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      border: 1px solid #e5e7eb;
+      margin: 16px 0;
+    }
+    
+    pre {
+      margin: 0;
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+    }
+    
+    .custom-theme-demo {
+      margin-top: 20px;
+      padding: 16px;
+      background-color: #f0fdfa;
+      border-radius: 8px;
+      border: 1px solid #99f6e4;
+    }
+    
+    .theme-example {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      color: white;
+    }
+    
+    .theme-blue {
+      background-color: #0ea5e9;
+    }
+    
+    .theme-green {
+      background-color: #10b981;
+    }
+    
+    .theme-purple {
+      background-color: #8b5cf6;
+    }
+    
+    .theme-red {
+      background-color: #ef4444;
+    }
+    
+    .color-picker {
+      display: flex;
+      align-items: center;
+      margin: 16px 0;
+    }
+    
+    .color-picker label {
+      margin-right: 10px;
+    }
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background-color: #4338ca;
+        }
+        
+        .config-display {
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            overflow: auto;
+        }
+        
+        .theme-toggle {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .theme-toggle label {
+            margin-right: 10px;
+        }
+        
+        pre {
+            white-space: pre-wrap;
+        }
+        
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4fc;
+            border-radius: 4px;
+            min-height: 100px;
+            display: none;
+        }
+        
+        .dark-mode {
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+        }
+        
+        .dark-mode .demo-section {
+            background-color: #2c2c2c;
+            color: #f0f0f0;
+        }
+        
+        .dark-mode .config-display {
+            background-color: #383838;
+            color: #f0f0f0;
+        }
+        
+        .dark-mode .results {
+            background-color: #2c4356;
+            color: #f0f0f0;
+        }
+        
+        /* Custom color inputs */
+        .color-input {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .color-input label {
+            margin-right: 10px;
+            min-width: 150px;
+        }
+        
+        .logo-input {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .logo-input label {
+            margin-right: 10px;
+            min-width: 150px;
+        }
+        
+        .logo-input input {
+            flex-grow: 1;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tracebase SDK Modal Demo</h1>
+        
+        <div class="theme-toggle">
+            <label for="page-theme">Page Theme:</label>
+            <select id="page-theme">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Basic Consent Modal</h2>
+            <p>This demo shows the basic consent modal with default options.</p>
+            
+            <button id="show-basic-modal">Show Basic Modal</button>
+            
+            <div class="config-display">
+                <pre id="basic-config">
+{
+  "userId": "user-123",
+  "policyId": "policy-456",
+  "title": "Data Usage Consent",
+  "description": "Please select how your data may be used by our AI systems.",
+  "purposes": [
+    { "id": "ml_training", "name": "ML Training", "description": "Train our AI models with your data" },
+    { "id": "analytics", "name": "Analytics", "description": "Analyze usage patterns to improve our service" },
+    { "id": "product_improvement", "name": "Product Improvement", "description": "Use your data to improve our products" }
+  ],
+  "dataTypes": [
+    { "id": "chat_messages", "name": "Chat Messages", "description": "Messages you send in the chat" },
+    { "id": "user_profile", "name": "User Profile", "description": "Information from your user profile" }
+  ],
+  "retentionPeriods": [
+    { "id": "1_year", "name": "1 Year" },
+    { "id": "2_years", "name": "2 Years" },
+    { "id": "5_years", "name": "5 Years" }
+  ],
+  "privacyPolicyUrl": "https://example.com/privacy"
+}
+                </pre>
+            </div>
+            
+            <div class="results" id="basic-results"></div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Custom Theme Modal</h2>
+            <p>Customize the look and feel of the modal.</p>
+            
+            <div class="color-input">
+                <label for="theme-select">Modal Theme:</label>
+                <select id="theme-select">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </div>
+            
+            <div class="color-input">
+                <label for="primary-color">Primary Color:</label>
+                <input type="color" id="primary-color" value="#4f46e5">
+            </div>
+            
+            <div class="color-input">
+                <label for="position-select">Modal Position:</label>
+                <select id="position-select">
+                    <option value="center">Center</option>
+                    <option value="top">Top</option>
+                </select>
+            </div>
+            
+            <div class="logo-input">
+                <label for="logo-url">Company Logo URL:</label>
+                <input type="text" id="logo-url" value="https://via.placeholder.com/150x50?text=Company+Logo" placeholder="Enter URL to logo image">
+            </div>
+            
+            <button id="show-custom-modal">Show Custom Modal</button>
+            
+            <div class="results" id="custom-results"></div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>CCPA Compliance Demo</h2>
+            <p>Demonstrates the CCPA-compliant consent modal with "Do Not Sell My Personal Information" option.</p>
+            
+            <button id="show-ccpa-modal">Show CCPA Modal</button>
+            
+            <div class="config-display">
+                <pre id="ccpa-config">
+{
+  "userId": "user-456",
+  "policyId": "policy-789",
+  "title": "CCPA Compliant Consent",
+  "description": "California residents have specific rights regarding their personal information. Please review your preferences below.",
+  "purposes": [
+    { "id": "ml_training", "name": "AI Model Training", "description": "Your data may be used to train our AI models" },
+    { "id": "marketing", "name": "Marketing", "description": "Your data may be used for marketing purposes" },
+    { "id": "data_sharing", "name": "Data Sharing with Partners", "description": "Your data may be shared with our partners" }
+  ],
+  "dataTypes": [
+    { "id": "chat_messages", "name": "Chat Messages", "description": "Messages you send in the chat" },
+    { "id": "user_profile", "name": "User Profile", "description": "Information from your user profile" },
+    { "id": "behavioral_data", "name": "Behavioral Data", "description": "How you interact with our services" }
+  ],
+  "retentionPeriods": [
+    { "id": "1_year", "name": "1 Year" },
+    { "id": "3_years", "name": "3 Years" }
+  ],
+  "privacyPolicyUrl": "https://example.com/ccpa-privacy-policy",
+  "ccpaEnabled": true,
+  "showDoNotSellToggle": true
+}
+                </pre>
+            </div>
+            
+            <div class="results" id="ccpa-results"></div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Mobile Responsive Test</h2>
+            <p>Test the modal on mobile viewport sizes.</p>
+            
+            <div class="button-group">
+                <button id="mobile-sm">Mobile Small (320px)</button>
+                <button id="mobile-md">Mobile Medium (375px)</button>
+                <button id="mobile-lg">Mobile Large (425px)</button>
+                <button id="tablet">Tablet (768px)</button>
+                <button id="reset-viewport">Reset</button>
+            </div>
+            
+            <div id="viewport-display" style="margin-top: 20px;">Current viewport: Full width</div>
+        </div>
+    </div>
+
+    <!-- Load the SDK -->
+    <script src="./dist/tracebase.min.js"></script>
+    
+    <script>
+        // Initialize the SDK with a mock API key
+        Tracebase.init({
+            apiKey: 'tb_test_pk_demo12345',
+            baseUrl: 'https://api.example.com/v1', // Mock API URL
+            environment: 'test',
+            offlineQueue: true
+        });
+        
+        // Page theme toggle
+        document.getElementById('page-theme').addEventListener('change', function(e) {
+            if (e.target.value === 'dark') {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+        });
+        
+        // Basic modal
+        document.getElementById('show-basic-modal').addEventListener('click', async function() {
+            const config = JSON.parse(document.getElementById('basic-config').textContent);
+            const result = await Tracebase.showModal(config);
+            
+            const resultElement = document.getElementById('basic-results');
+            resultElement.style.display = 'block';
+            resultElement.innerHTML = '<h3>Result:</h3><pre>' + JSON.stringify(result, null, 2) + '</pre>';
+        });
+        
+        // Custom theme modal
+        document.getElementById('show-custom-modal').addEventListener('click', async function() {
+            const theme = document.getElementById('theme-select').value;
+            const primaryColor = document.getElementById('primary-color').value;
+            const position = document.getElementById('position-select').value;
+            const logoUrl = document.getElementById('logo-url').value;
+            
+            const config = {
+                userId: 'user-789',
+                policyId: 'policy-123',
+                title: 'Custom Theme Consent',
+                description: 'This modal demonstrates custom theming options.',
+                theme: theme,
+                position: position,
+                primaryColor: primaryColor,
+                logoUrl: logoUrl,
+                purposes: [
+                    { id: 'ml_training', name: 'ML Training', description: 'Train our AI models with your data' },
+                    { id: 'analytics', name: 'Analytics', description: 'Analyze usage patterns to improve our service' }
+                ],
+                dataTypes: [
+                    { id: 'chat_messages', name: 'Chat Messages', description: 'Messages you send in the chat' }
+                ],
+                retentionPeriods: [
+                    { id: '2_years', name: '2 Years' }
+                ]
+            };
+            
+            const result = await Tracebase.showModal(config);
+            
+            const resultElement = document.getElementById('custom-results');
+            resultElement.style.display = 'block';
+            resultElement.innerHTML = '<h3>Result:</h3><pre>' + JSON.stringify(result, null, 2) + '</pre>';
+        });
+        
+        // CCPA modal
+        document.getElementById('show-ccpa-modal').addEventListener('click', async function() {
+            const config = JSON.parse(document.getElementById('ccpa-config').textContent);
+            const result = await Tracebase.showModal(config);
+            
+            const resultElement = document.getElementById('ccpa-results');
+            resultElement.style.display = 'block';
+            resultElement.innerHTML = '<h3>Result:</h3><pre>' + JSON.stringify(result, null, 2) + '</pre>';
+        });
+        
+        // Mobile viewport testing
+        document.getElementById('mobile-sm').addEventListener('click', function() {
+            setViewportSize(320);
+        });
+        
+        document.getElementById('mobile-md').addEventListener('click', function() {
+            setViewportSize(375);
+        });
+        
+        document.getElementById('mobile-lg').addEventListener('click', function() {
+            setViewportSize(425);
+        });
+        
+        document.getElementById('tablet').addEventListener('click', function() {
+            setViewportSize(768);
+        });
+        
+        document.getElementById('reset-viewport').addEventListener('click', function() {
+            resetViewport();
+        });
+        
+        function setViewportSize(width) {
+            const container = document.querySelector('.container');
+            container.style.width = width + 'px';
+            container.style.maxWidth = width + 'px';
+            document.getElementById('viewport-display').textContent = `Current viewport: ${width}px`;
+        }
+        
+        function resetViewport() {
+            const container = document.querySelector('.container');
+            container.style.width = '';
+            container.style.maxWidth = '800px';
+            document.getElementById('viewport-display').textContent = 'Current viewport: Full width';
+        }
+    </script>
+</body>
+</html>

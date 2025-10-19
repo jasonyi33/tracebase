@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracebase SDK Advanced Example</title>
+  <style>
+    :root {
+      --primary-color: #6d28d9;
+      --primary-hover: #5b21b6;
+      --secondary-color: #10b981;
+      --secondary-hover: #059669;
+      --danger-color: #ef4444;
+      --danger-hover: #dc2626;
+      --success-color: #10b981;
+      --text-color: #374151;
+      --text-light: #6b7280;
+      --bg-color: #ffffff;
+      --bg-light: #f9fafb;
+      --border-color: #e5e7eb;
+      --border-radius: 8px;
+      --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      line-height: 1.5;
+      color: var(--text-color);
+      background-color: var(--bg-light);
+      margin: 0;
+      padding: 0;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .header h1 {
+      color: var(--primary-color);
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .header p {
+      color: var(--text-light);
+      font-size: 1.25rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .card {
+      background-color: var(--bg-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .card h2 {
+      color: var(--primary-color);
+      margin-top: 0;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+    
+    .button {
+      display: inline-block;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      margin-right: 0.5rem;
+      transition: background-color 0.2s;
+    }
+    
+    .button:hover {
+      background-color: var(--primary-hover);
+    }
+    
+    .button.secondary {
+      background-color: var(--secondary-color);
+    }
+    
+    .button.secondary:hover {
+      background-color: var(--secondary-hover);
+    }
+    
+    .button.danger {
+      background-color: var(--danger-color);
+    }
+    
+    .button.danger:hover {
+      background-color: var(--danger-hover);
+    }
+    
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    
+    .form-control {
+      display: block;
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    
+    .stat-card {
+      background-color: var(--bg-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .stat-card h3 {
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+      color: var(--text-light);
+      font-size: 1rem;
+    }
+    
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+    
+    .alert {
+      padding: 1rem;
+      border-radius: var(--border-radius);
+      margin-bottom: 1rem;
+    }
+    
+    .alert.success {
+      background-color: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success-color);
+      color: var(--success-color);
+    }
+    
+    .alert.error {
+      background-color: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger-color);
+      color: var(--danger-color);
+    }
+    
+    .consent-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .consent-table th,
+    .consent-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .consent-table th {
+      background-color: var(--bg-light);
+      font-weight: 600;
+    }
+    
+    .consent-table tbody tr:hover {
+      background-color: var(--bg-light);
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-radius: 9999px;
+    }
+    
+    .badge.anchored {
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--success-color);
+    }
+    
+    .badge.pending {
+      background-color: rgba(251, 191, 36, 0.1);
+      color: #d97706;
+    }
+    
+    .badge.revoked {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--danger-color);
+    }
+    
+    /* Tabs */
+    .tabs {
+      margin-bottom: 1.5rem;
+    }
+    
+    .tab-list {
+      display: flex;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .tab-item {
+      padding: 0.75rem 1.5rem;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text-light);
+      border-bottom: 2px solid transparent;
+    }
+    
+    .tab-item.active {
+      color: var(--primary-color);
+      border-bottom-color: var(--primary-color);
+    }
+    
+    .tab-content {
+      padding: 1.5rem 0;
+    }
+    
+    /* Custom modal styling */
+    .custom-modal {
+      --modal-bg: white;
+      --modal-text: #374151;
+      --modal-border: #e5e7eb;
+      --modal-primary: #6d28d9;
+    }
+    
+    .dark-theme {
+      --modal-bg: #1f2937;
+      --modal-text: #f9fafb;
+      --modal-border: #374151;
+      --modal-primary: #8b5cf6;
+    }
+    
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 0.25rem solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Tracebase SDK Advanced Example</h1>
+      <p>A comprehensive demonstration of the Tracebase SDK for consent management with advanced customization options.</p>
+    </div>
+    
+    <div class="grid">
+      <div class="card">
+        <h2>1. SDK Configuration</h2>
+        <div class="form-group">
+          <label for="apiKey">API Key</label>
+          <input type="text" id="apiKey" class="form-control" value="tb_test_pk_demo123456789">
+        </div>
+        <div class="form-group">
+          <label for="baseUrl">Base URL</label>
+          <input type="text" id="baseUrl" class="form-control" value="https://api.tracebase.io/v1">
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="offlineQueue" checked> Enable Offline Queue
+          </label>
+        </div>
+        <button id="init-sdk" class="button">Initialize SDK</button>
+      </div>
+      
+      <div class="card">
+        <h2>2. User Information</h2>
+        <div class="form-group">
+          <label for="userId">User ID</label>
+          <input type="text" id="userId" class="form-control" placeholder="Enter user ID">
+        </div>
+        <div class="form-group">
+          <label for="policyId">Policy ID</label>
+          <input type="text" id="policyId" class="form-control" value="550e8400-e29b-41d4-a716-446655440000">
+        </div>
+        <button id="generate-user-id" class="button secondary">Generate Random User ID</button>
+      </div>
+    </div>
+    
+    <div class="dashboard">
+      <div class="stat-card">
+        <h3>SDK Status</h3>
+        <div class="value" id="sdk-status">Not initialized</div>
+      </div>
+      <div class="stat-card">
+        <h3>Offline Queue</h3>
+        <div class="value" id="queue-count">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Consent Records</h3>
+        <div class="value" id="consent-count">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Verified Records</h3>
+        <div class="value" id="verified-count">0</div>
+      </div>
+    </div>
+    
+    <div class="tabs">
+      <ul class="tab-list">
+        <li class="tab-item active" data-tab="record">Record Consent</li>
+        <li class="tab-item" data-tab="modal">Consent Modal</li>
+        <li class="tab-item" data-tab="view">View Consents</li>
+        <li class="tab-item" data-tab="verify">Verify Consent</li>
+      </ul>
+      
+      <div class="tab-content">
+        <!-- Record Consent Tab -->
+        <div id="record-tab" class="tab-pane active">
+          <div class="card">
+            <h2>Record Consent Directly</h2>
+            <div class="form-group">
+              <label>Purposes</label>
+              <div>
+                <label><input type="checkbox" value="ml_training" class="purpose-checkbox"> Machine Learning Training</label>
+              </div>
+              <div>
+                <label><input type="checkbox" value="analytics" class="purpose-checkbox"> Analytics</label>
+              </div>
+              <div>
+                <label><input type="checkbox" value="product_improvement" class="purpose-checkbox"> Product Improvement</label>
+              </div>
+              <div>
+                <label><input type="checkbox" value="research" class="purpose-checkbox"> Research</label>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label>Data Types</label>
+              <div>
+                <label><input type="checkbox" value="chat_messages" class="datatype-checkbox"> Chat Messages</label>
+              </div>
+              <div>
+                <label><input type="checkbox" value="user_profile" class="datatype-checkbox"> User Profile</label>
+              </div>
+              <div>
+                <label><input type="checkbox" value="behavioral_data" class="datatype-checkbox"> Behavioral Data</label>
+              </div>
+              <div>
+                <label><input type="checkbox" value="usage_statistics" class="datatype-checkbox"> Usage Statistics</label>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="retentionPeriod">Retention Period</label>
+              <select id="retentionPeriod" class="form-control">
+                <option value="30_days">30 Days</option>
+                <option value="90_days">90 Days</option>
+                <option value="1_year">1 Year</option>
+                <option value="2_years">2 Years</option>
+                <option value="5_years">5 Years</option>
+              </select>
+            </div>
+            
+            <button id="record-consent" class="button">Record Consent</button>
+            <div id="record-result" class="alert" style="display: none;"></div>
+          </div>
+        </div>
+        
+        <!-- Consent Modal Tab -->
+        <div id="modal-tab" class="tab-pane">
+          <div class="card">
+            <h2>Consent Modal Customization</h2>
+            <div class="form-group">
+              <label for="modalTitle">Modal Title</label>
+              <input type="text" id="modalTitle" class="form-control" value="Data Usage Preferences">
+            </div>
+            
+            <div class="form-group">
+              <label for="modalDescription">Modal Description</label>
+              <textarea id="modalDescription" class="form-control" rows="3">Please select how we can use your data to improve our AI models and services.</textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="modalTheme">Theme</label>
+              <select id="modalTheme" class="form-control">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="modalPosition">Position</label>
+              <select id="modalPosition" class="form-control">
+                <option value="center">Center</option>
+                <option value="top">Top</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label>
+                <input type="checkbox" id="modalAnimation" checked> Enable Animation
+              </label>
+            </div>
+            
+            <div class="form-group">
+              <label>
+                <input type="checkbox" id="modalCloseButton" checked> Show Close Button
+              </label>
+            </div>
+            
+            <div class="form-group">
+              <label for="modalCustomClass">Custom CSS Class</label>
+              <input type="text" id="modalCustomClass" class="form-control" value="custom-modal">
+            </div>
+            
+            <button id="show-modal" class="button">Show Consent Modal</button>
+            <div id="modal-result" class="alert" style="display: none;"></div>
+          </div>
+        </div>
+        
+        <!-- View Consents Tab -->
+        <div id="view-tab" class="tab-pane">
+          <div class="card">
+            <h2>User Consent Records</h2>
+            <button id="fetch-consents" class="button">Fetch Consent Records</button>
+            <button id="clear-consents" class="button danger">Clear Display</button>
+            
+            <div id="consents-table-container" style="margin-top: 1rem;">
+              <table class="consent-table">
+                <thead>
+                  <tr>
+                    <th>Consent ID</th>
+                    <th>Status</th>
+                    <th>Purposes</th>
+                    <th>Data Types</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="consents-table-body">
+                  <!-- Consent records will be inserted here -->
+                </tbody>
+              </table>
+            </div>
+            
+            <div id="no-consents" style="text-align: center; padding: 2rem; display: none;">
+              <p>No consent records found for this user.</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Verify Tab -->
+        <div id="verify-tab" class="tab-pane">
+          <div class="card">
+            <h2>Blockchain Verification</h2>
+            <div class="form-group">
+              <label for="verifyConsentId">Consent ID to Verify</label>
+              <input type="text" id="verifyConsentId" class="form-control" placeholder="Enter consent ID">
+            </div>
+            
+            <div class="form-group">
+              <label for="verificationMethod">Verification Method</label>
+              <select id="verificationMethod" class="form-control">
+                <option value="merkle_proof">Merkle Proof</option>
+                <option value="direct">Direct</option>
+              </select>
+            </div>
+            
+            <button id="verify-consent" class="button">Verify Consent</button>
+            <div id="verification-result" class="alert" style="display: none;"></div>
+            
+            <div id="verification-details" style="margin-top: 1rem; display: none;">
+              <h3>Verification Details</h3>
+              <table class="consent-table">
+                <tbody id="verification-details-body">
+                  <!-- Verification details will be inserted here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h2>Advanced Features</h2>
+      <div class="form-group">
+        <button id="sync-queue" class="button secondary">Sync Offline Queue</button>
+        <button id="clear-queue" class="button danger">Clear Offline Queue</button>
+        <button id="revoke-consent" class="button danger" disabled>Revoke Selected Consent</button>
+      </div>
+      
+      <div id="advanced-result" class="alert" style="display: none;"></div>
+    </div>
+  </div>
+  
+  <script type="module">
+    // Import the SDK (in a real app, you would import from your build process or CDN)
+    import { TracebaseClient, ConsentModal } from 'https://cdn.tracebase.io/sdk@0.1.0/index.mjs';
+    
+    // Global variables
+    let client = null;
+    let selectedConsentId = null;
+    let consentRecords = [];
+    let verifiedConsents = new Set();
+    
+    // Initialize UI
+    document.addEventListener('DOMContentLoaded', () => {
+      // Generate a random user ID on page load
+      document.getElementById('generate-user-id').click();
+      
+      // Setup tab navigation
+      setupTabs();
+    });
+    
+    function setupTabs() {
+      const tabItems = document.querySelectorAll('.tab-item');
+      const tabPanes = document.querySelectorAll('.tab-pane');
+      
+      tabItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const tabId = item.getAttribute('data-tab');
+          
+          // Update active tab
+          tabItems.forEach(tab => tab.classList.remove('active'));
+          item.classList.add('active');
+          
+          // Show selected tab content
+          tabPanes.forEach(pane => {
+            pane.classList.remove('active');
+            pane.style.display = 'none';
+          });
+          
+          document.getElementById(`${tabId}-tab`).classList.add('active');
+          document.getElementById(`${tabId}-tab`).style.display = 'block';
+        });
+      });
+      
+      // Initialize by showing only the active tab
+      tabPanes.forEach(pane => {
+        if (pane.classList.contains('active')) {
+          pane.style.display = 'block';
+        } else {
+          pane.style.display = 'none';
+        }
+      });
+    }
+    
+    // 1. SDK Initialization
+    document.getElementById('init-sdk').addEventListener('click', async () => {
+      const apiKey = document.getElementById('apiKey').value;
+      const baseUrl = document.getElementById('baseUrl').value;
+      const offlineQueue = document.getElementById('offlineQueue').checked;
+      
+      if (!apiKey) {
+        alert('API Key is required');
+        return;
+      }
+      
+      try {
+        client = new TracebaseClient({
+          apiKey,
+          baseUrl,
+          offlineQueue
+        });
+        
+        document.getElementById('sdk-status').textContent = 'Initialized';
+        document.getElementById('sdk-status').style.color = 'var(--success-color)';
+        
+        // Update queue count if offline queue is enabled
+        if (offlineQueue) {
+          updateQueueCount();
+        }
+        
+        showAlert('success', 'SDK initialized successfully!', 'record-result');
+      } catch (error) {
+        document.getElementById('sdk-status').textContent = 'Error';
+        document.getElementById('sdk-status').style.color = 'var(--danger-color)';
+        
+        showAlert('error', `Error initializing SDK: ${error.message}`, 'record-result');
+      }
+    });
+    
+    // Generate random user ID
+    document.getElementById('generate-user-id').addEventListener('click', () => {
+      const userId = 'user-' + Math.floor(Math.random() * 1000000);
+      document.getElementById('userId').value = userId;
+    });
+    
+    // 2. Record Consent
+    document.getElementById('record-consent').addEventListener('click', async () => {
+      if (!client) {
+        showAlert('error', 'Please initialize the SDK first', 'record-result');
+        return;
+      }
+      
+      const userId = document.getElementById('userId').value;
+      const policyId = document.getElementById('policyId').value;
+      
+      if (!userId || !policyId) {
+        showAlert('error', 'User ID and Policy ID are required', 'record-result');
+        return;
+      }
+      
+      // Get selected purposes
+      const purposes = Array.from(document.querySelectorAll('.purpose-checkbox:checked'))
+        .map(checkbox => checkbox.value);
+      
+      // Get selected data types
+      const dataTypes = Array.from(document.querySelectorAll('.datatype-checkbox:checked'))
+        .map(checkbox => checkbox.value);
+      
+      // Get retention period
+      const retentionPeriod = document.getElementById('retentionPeriod').value;
+      
+      if (purposes.length === 0 || dataTypes.length === 0) {
+        showAlert('error', 'Please select at least one purpose and data type', 'record-result');
+        return;
+      }
+      
+      try {
+        const consentRecord = await client.recordConsent({
+          user_id: userId,
+          policy_id: policyId,
+          purposes,
+          data_types: dataTypes,
+          retention_period: retentionPeriod
+        });
+        
+        // Store the consent ID for later verification
+        selectedConsentId = consentRecord.consent_id;
+        document.getElementById('verifyConsentId').value = selectedConsentId;
+        
+        // Update UI
+        showAlert('success', `Consent recorded with ID: ${consentRecord.consent_id}`, 'record-result');
+        updateConsentCount();
+        
+        // Fetch consents to update the list
+        fetchConsents();
+        
+        // Enable revoke button
+        document.getElementById('revoke-consent').disabled = false;
+      } catch (error) {
+        showAlert('error', `Error recording consent: ${error.message}`, 'record-result');
+      }
+    });
+    
+    // 3. Show Consent Modal
+    document.getElementById('show-modal').addEventListener('click', async () => {
+      if (!client) {
+        showAlert('error', 'Please initialize the SDK first', 'modal-result');
+        return;
+      }
+      
+      const userId = document.getElementById('userId').value;
+      const policyId = document.getElementById('policyId').value;
+      
+      if (!userId || !policyId) {
+        showAlert('error', 'User ID and Policy ID are required', 'modal-result');
+        return;
+      }
+      
+      try {
+        // Get modal options from form
+        const modalOptions = {
+          title: document.getElementById('modalTitle').value,
+          description: document.getElementById('modalDescription').value,
+          theme: document.getElementById('modalTheme').value,
+          position: document.getElementById('modalPosition').value,
+          animation: document.getElementById('modalAnimation').checked,
+          showCloseButton: document.getElementById('modalCloseButton').checked,
+          customClass: document.getElementById('modalCustomClass').value,
+          
+          // Define consent options
+          purposes: [
+            { 
+              id: 'ml_training', 
+              label: 'Machine Learning Training', 
+              description: 'Allow us to use your data to train our AI models'
+            },
+            { 
+              id: 'analytics', 
+              label: 'Analytics', 
+              description: 'Allow us to analyze usage patterns to improve our service'
+            },
+            { 
+              id: 'product_improvement', 
+              label: 'Product Improvement', 
+              description: 'Allow us to use your data to improve our products'
+            },
+            { 
+              id: 'research', 
+              label: 'Research', 
+              description: 'Allow us to use your data for research purposes'
+            }
+          ],
+          dataTypes: [
+            { 
+              id: 'chat_messages', 
+              label: 'Chat Messages', 
+              description: 'Your conversation history with our AI'
+            },
+            { 
+              id: 'user_profile', 
+              label: 'User Profile', 
+              description: 'Your account information and preferences'
+            },
+            { 
+              id: 'behavioral_data', 
+              label: 'Behavioral Data', 
+              description: 'How you interact with our services'
+            },
+            { 
+              id: 'usage_statistics', 
+              label: 'Usage Statistics', 
+              description: 'Data about how you use our platform'
+            }
+          ],
+          retentionPeriods: [
+            { 
+              id: '30_days', 
+              label: '30 Days', 
+              description: 'Data will be deleted after 30 days'
+            },
+            { 
+              id: '90_days', 
+              label: '90 Days', 
+              description: 'Data will be kept for 90 days'
+            },
+            { 
+              id: '1_year', 
+              label: '1 Year', 
+              description: 'Data will be kept for 1 year'
+            },
+            { 
+              id: '2_years', 
+              label: '2 Years', 
+              description: 'Data will be kept for 2 years'
+            },
+            { 
+              id: '5_years', 
+              label: '5 Years', 
+              description: 'Data will be kept for 5 years'
+            }
+          ]
+        };
+        
+        // Create and show the modal
+        const modal = new ConsentModal(modalOptions);
+        const userSelection = await modal.show();
+        
+        if (userSelection) {
+          // User provided consent
+          showAlert('success', 'User provided consent preferences', 'modal-result');
+          
+          // Record the consent
+          try {
+            const consentRecord = await client.recordConsent({
+              user_id: userId,
+              policy_id: policyId,
+              purposes: userSelection.purposes,
+              data_types: userSelection.dataTypes,
+              retention_period: userSelection.retentionPeriod
+            });
+            
+            // Store the consent ID for later verification
+            selectedConsentId = consentRecord.consent_id;
+            document.getElementById('verifyConsentId').value = selectedConsentId;
+            
+            // Update UI
+            showAlert('success', `Consent recorded with ID: ${consentRecord.consent_id}`, 'modal-result');
+            updateConsentCount();
+            
+            // Fetch consents to update the list
+            fetchConsents();
+            
+            // Enable revoke button
+            document.getElementById('revoke-consent').disabled = false;
+          } catch (error) {
+            showAlert('error', `Error recording consent from modal: ${error.message}`, 'modal-result');
+          }
+        } else {
+          // User cancelled or closed the modal
+          showAlert('error', 'User cancelled or closed the modal', 'modal-result');
+        }
+      } catch (error) {
+        showAlert('error', `Error showing consent modal: ${error.message}`, 'modal-result');
+      }
+    });
+    
+    // 4. Fetch Consents
+    document.getElementById('fetch-consents').addEventListener('click', fetchConsents);
+    
+    async function fetchConsents() {
+      if (!client) {
+        showAlert('error', 'Please initialize the SDK first', 'advanced-result');
+        return;
+      }
+      
+      const userId = document.getElementById('userId').value;
+      
+      if (!userId) {
+        showAlert('error', 'User ID is required', 'advanced-result');
+        return;
+      }
+      
+      try {
+        consentRecords = await client.getUserConsents(userId);
+        
+        // Update UI
+        updateConsentCount();
+        renderConsentsTable(consentRecords);
+      } catch (error) {
+        showAlert('error', `Error fetching consents: ${error.message}`, 'advanced-result');
+      }
+    }
+    
+    // Clear consents display
+    document.getElementById('clear-consents').addEventListener('click', () => {
+      document.getElementById('consents-table-body').innerHTML = '';
+      document.getElementById('no-consents').style.display = 'none';
+      document.getElementById('consents-table-container').style.display = 'none';
+    });
+    
+    // 5. Verify Consent
+    document.getElementById('verify-consent').addEventListener('click', async () => {
+      if (!client) {
+        showAlert('error', 'Please initialize the SDK first', 'verification-result');
+        return;
+      }
+      
+      const consentId = document.getElementById('verifyConsentId').value;
+      const verificationMethod = document.getElementById('verificationMethod').value;
+      
+      if (!consentId) {
+        showAlert('error', 'Consent ID is required', 'verification-result');
+        return;
+      }
+      
+      try {
+        const verification = await client.verifyConsent({
+          consent_id: consentId,
+          verification_method: verificationMethod
+        });
+        
+        // Update UI
+        if (verification.verification_result) {
+          showAlert('success', 'Consent verified successfully on blockchain!', 'verification-result');
+          verifiedConsents.add(consentId);
+          updateVerifiedCount();
+        } else {
+          showAlert('error', 'Consent verification failed', 'verification-result');
+        }
+        
+        // Show verification details
+        renderVerificationDetails(verification);
+      } catch (error) {
+        showAlert('error', `Error verifying consent: ${error.message}`, 'verification-result');
+      }
+    });
+    
+    // 6. Sync Offline Queue
+    document.getElementById('sync-queue').addEventListener('click', async () => {
+      if (!client) {
+        showAlert('error', 'Please initialize the SDK first', 'advanced-result');
+        return;
+      }
+      
+      try {
+        showAlert('success', 'Syncing offline queue...', 'advanced-result');
+        
+        // In a real app, you would have a method like client.syncQueue()
+        // Here we'll simulate it
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        updateQueueCount();
+        showAlert('success', 'Offline queue synced successfully', 'advanced-result');
+      } catch (error) {
+        showAlert('error', `Error syncing offline queue: ${error.message}`, 'advanced-result');
+      }
+    });
+    
+    // 7. Clear Offline Queue
+    document.getElementById('clear-queue').addEventListener('click', async () => {
+      if (!client) {
+        showAlert('error', 'Please initialize the SDK first', 'advanced-result');
+        return;
+      }
+      
+      try {
+        await client.clearQueue();
+        updateQueueCount();
+        showAlert('success', 'Offline queue cleared successfully', 'advanced-result');
+      } catch (error) {
+        showAlert('error', `Error clearing offline queue: ${error.message}`, 'advanced-result');
+      }
+    });
+    
+    // 8. Revoke Consent
+    document.getElementById('revoke-consent').addEventListener('click', async () => {
+      if (!client) {
+        showAlert('error', 'Please initialize the SDK first', 'advanced-result');
+        return;
+      }
+      
+      if (!selectedConsentId) {
+        showAlert('error', 'No consent selected to revoke', 'advanced-result');
+        return;
+      }
+      
+      if (!confirm('Are you sure you want to revoke this consent?')) {
+        return;
+      }
+      
+      try {
+        const revoked = await client.revokeConsent(selectedConsentId, 'user_request');
+        
+        showAlert('success', `Consent ${revoked.consent_id} revoked successfully`, 'advanced-result');
+        
+        // Fetch consents to update the list
+        fetchConsents();
+      } catch (error) {
+        showAlert('error', `Error revoking consent: ${error.message}`, 'advanced-result');
+      }
+    });
+    
+    // Helper Functions
+    
+    // Show alert message
+    function showAlert(type, message, elementId) {
+      const alertEl = document.getElementById(elementId);
+      alertEl.className = `alert ${type}`;
+      alertEl.textContent = message;
+      alertEl.style.display = 'block';
+      
+      // Hide after 5 seconds
+      setTimeout(() => {
+        alertEl.style.display = 'none';
+      }, 5000);
+    }
+    
+    // Update queue count display
+    async function updateQueueCount() {
+      if (!client) return;
+      
+      try {
+        const count = await client.getQueueLength();
+        document.getElementById('queue-count').textContent = count;
+      } catch (error) {
+        console.error('Error updating queue count:', error);
+      }
+    }
+    
+    // Update consent count display
+    function updateConsentCount() {
+      document.getElementById('consent-count').textContent = consentRecords.length || '0';
+    }
+    
+    // Update verified consents count
+    function updateVerifiedCount() {
+      document.getElementById('verified-count').textContent = verifiedConsents.size;
+    }
+    
+    // Render consents table
+    function renderConsentsTable(consents) {
+      const tableBody = document.getElementById('consents-table-body');
+      const noConsents = document.getElementById('no-consents');
+      const tableContainer = document.getElementById('consents-table-container');
+      
+      if (!consents || consents.length === 0) {
+        noConsents.style.display = 'block';
+        tableContainer.style.display = 'none';
+        return;
+      }
+      
+      noConsents.style.display = 'none';
+      tableContainer.style.display = 'block';
+      
+      // Clear existing rows
+      tableBody.innerHTML = '';
+      
+      // Add rows for each consent
+      consents.forEach(consent => {
+        const row = document.createElement('tr');
+        
+        // Format date
+        const createdDate = new Date(consent.created_at).toLocaleString();
+        
+        // Get status badge class
+        let statusClass = '';
+        if (consent.revoked) {
+          statusClass = 'revoked';
+        } else if (consent.status === 'anchored') {
+          statusClass = 'anchored';
+        } else {
+          statusClass = 'pending';
+        }
+        
+        row.innerHTML = `
+          <td>${consent.consent_id}</td>
+          <td><span class="badge ${statusClass}">${consent.revoked ? 'Revoked' : consent.status}</span></td>
+          <td>${consent.purposes.join(', ')}</td>
+          <td>${consent.data_types.join(', ')}</td>
+          <td>${createdDate}</td>
+          <td>
+            <button class="button select-consent" data-id="${consent.consent_id}">Select</button>
+          </td>
+        `;
+        
+        tableBody.appendChild(row);
+      });
+      
+      // Add event listeners to select buttons
+      document.querySelectorAll('.select-consent').forEach(button => {
+        button.addEventListener('click', (e) => {
+          selectedConsentId = e.target.getAttribute('data-id');
+          document.getElementById('verifyConsentId').value = selectedConsentId;
+          document.getElementById('revoke-consent').disabled = false;
+          
+          // Highlight the selected row
+          document.querySelectorAll('#consents-table-body tr').forEach(row => {
+            row.style.backgroundColor = '';
+          });
+          e.target.closest('tr').style.backgroundColor = 'rgba(109, 40, 217, 0.1)';
+        });
+      });
+    }
+    
+    // Render verification details
+    function renderVerificationDetails(verification) {
+      const detailsEl = document.getElementById('verification-details');
+      const bodyEl = document.getElementById('verification-details-body');
+      
+      detailsEl.style.display = 'block';
+      
+      // Format date
+      const verifiedDate = new Date(verification.verified_at).toLocaleString();
+      
+      bodyEl.innerHTML = `
+        <tr>
+          <th>Consent ID</th>
+          <td>${verification.consent_id}</td>
+        </tr>
+        <tr>
+          <th>Verification Result</th>
+          <td>${verification.verification_result ? '✅ Verified' : '❌ Not Verified'}</td>
+        </tr>
+        <tr>
+          <th>Verification Method</th>
+          <td>${verification.verification_method}</td>
+        </tr>
+        <tr>
+          <th>Verified At</th>
+          <td>${verifiedDate}</td>
+        </tr>
+        ${verification.blockchain_tx_id ? `
+        <tr>
+          <th>Blockchain TX ID</th>
+          <td>${verification.blockchain_tx_id}</td>
+        </tr>
+        ` : ''}
+      `;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracebase SDK Demo</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    
+    h1 {
+      color: #4f46e5;
+      margin-bottom: 10px;
+    }
+    
+    h2 {
+      margin-top: 30px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eaeaea;
+    }
+    
+    .section {
+      margin-bottom: 40px;
+    }
+    
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    button {
+      padding: 10px 16px;
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      font-size: 14px;
+    }
+    
+    button:hover {
+      background-color: #4338ca;
+    }
+    
+    .code-block {
+      background-color: #f8fafc;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      border: 1px solid #e5e7eb;
+      margin: 16px 0;
+    }
+    
+    pre {
+      margin: 0;
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+    }
+    
+    .custom-theme-demo {
+      margin-top: 20px;
+      padding: 16px;
+      background-color: #f0fdfa;
+      border-radius: 8px;
+      border: 1px solid #99f6e4;
+    }
+    
+    .theme-example {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      color: white;
+    }
+    
+    .theme-blue {
+      background-color: #0ea5e9;
+    }
+    
+    .theme-green {
+      background-color: #10b981;
+    }
+    
+    .theme-purple {
+      background-color: #8b5cf6;
+    }
+    
+    .theme-red {
+      background-color: #ef4444;
+    }
+    
+    .color-picker {
+      display: flex;
+      align-items: center;
+      margin: 16px 0;
+    }
+    
+    .color-picker label {
+      margin-right: 10px;
+    }
+    
+    .input-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .input-row label {
+      width: 120px;
+      flex-shrink: 0;
+    }
+    
+    .input-row input, .input-row select {
+      flex-grow: 1;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+    
+    .result-panel {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      background-color: #f1f5f9;
+      display: none;
+    }
+    
+    .result-panel.active {
+      display: block;
+    }
+    
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #eaeaea;
+      text-align: center;
+      font-size: 14px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tracebase SDK Demo</h1>
+  <p>This page demonstrates the various features and customization options of the Tracebase SDK's consent modal.</p>
+  
+  <div class="section">
+    <h2>Basic Usage</h2>
+    <p>The simplest implementation with default options:</p>
+    <div class="code-block">
+      <pre><code>const tracebase = new Tracebase({
+  apiKey: 'your_api_key',
+  policyId: 'your_policy_id'
+});
+
+tracebase.showConsentModal({
+  onConsent: (consentData) => {
+    console.log('User consented:', consentData);
+  },
+  onCancel: () => {
+    console.log('User cancelled consent');
+  }
+});</code></pre>
+    </div>
+    <div class="demo-buttons">
+      <button id="showBasicModal">Show Basic Modal</button>
+    </div>
+    <div id="basicResult" class="result-panel">
+      <h3>Result:</h3>
+      <pre id="basicResultJson"></pre>
+    </div>
+  </div>
+  
+  <div class="section">
+    <h2>Custom Theme & Styling</h2>
+    <p>Customize the look and feel of the consent modal:</p>
+    <div class="custom-theme-demo">
+      <h3>Choose a Primary Color:</h3>
+      <div class="color-picker">
+        <label for="primaryColor">Primary Color:</label>
+        <input type="color" id="primaryColor" value="#4f46e5">
+      </div>
+      <div class="theme-examples">
+        <div class="theme-example theme-blue" onclick="document.getElementById('primaryColor').value = '#0ea5e9'">Blue</div>
+        <div class="theme-example theme-green" onclick="document.getElementById('primaryColor').value = '#10b981'">Green</div>
+        <div class="theme-example theme-purple" onclick="document.getElementById('primaryColor').value = '#8b5cf6'">Purple</div>
+        <div class="theme-example theme-red" onclick="document.getElementById('primaryColor').value = '#ef4444'">Red</div>
+      </div>
+      
+      <div class="input-row">
+        <label for="themeSelect">Theme Mode:</label>
+        <select id="themeSelect">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+      
+      <div class="input-row">
+        <label for="positionSelect">Position:</label>
+        <select id="positionSelect">
+          <option value="center">Center</option>
+          <option value="top">Top</option>
+        </select>
+      </div>
+      
+      <div class="input-row">
+        <label for="logoUrl">Logo URL:</label>
+        <input type="text" id="logoUrl" placeholder="Enter logo URL" value="https://placehold.co/200x60/4f46e5/ffffff?text=Company+Logo">
+      </div>
+      
+      <div class="input-row">
+        <label for="companyName">Company Name:</label>
+        <input type="text" id="companyName" placeholder="Enter company name" value="Example Company">
+      </div>
+      
+      <div class="demo-buttons">
+        <button id="showCustomModal">Show Custom Modal</button>
+      </div>
+    </div>
+    
+    <div class="code-block">
+      <pre><code>tracebase.showConsentModal({
+  theme: 'light', // or 'dark'
+  position: 'center', // or 'top'
+  animation: true,
+  logoUrl: 'https://example.com/logo.png',
+  companyName: 'Example Company',
+  primaryColor: '#10b981', // Custom color
+  onConsent: (consentData) => {
+    console.log('User consented:', consentData);
+  }
+});</code></pre>
+    </div>
+    <div id="customResult" class="result-panel">
+      <h3>Result:</h3>
+      <pre id="customResultJson"></pre>
+    </div>
+  </div>
+  
+  <div class="section">
+    <h2>CCPA Compliance</h2>
+    <p>Enable CCPA compliance features including "Do Not Sell My Personal Information" option:</p>
+    <div class="demo-buttons">
+      <button id="showCcpaModal">Show CCPA-Compliant Modal</button>
+    </div>
+    <div class="code-block">
+      <pre><code>tracebase.showConsentModal({
+  ccpaEnabled: true,
+  privacyPolicyUrl: 'https://example.com/privacy',
+  onConsent: (consentData) => {
+    // Check if user opted out of data selling
+    if (consentData.doNotSell) {
+      console.log('User opted out of data selling');
+    }
+  }
+});</code></pre>
+    </div>
+    <div id="ccpaResult" class="result-panel">
+      <h3>Result:</h3>
+      <pre id="ccpaResultJson"></pre>
+    </div>
+  </div>
+  
+  <div class="section">
+    <h2>Custom Purposes & Data Types</h2>
+    <p>Customize the consent options presented to users:</p>
+    <div class="demo-buttons">
+      <button id="showCustomOptionsModal">Show Custom Options Modal</button>
+    </div>
+    <div class="code-block">
+      <pre><code>tracebase.showConsentModal({
+  purposes: [
+    { 
+      id: 'ml_training', 
+      label: 'Machine Learning Training',
+      description: 'Use your data to train our AI models'
+    },
+    { 
+      id: 'product_improvement', 
+      label: 'Product Improvement',
+      description: 'Analyze your data to improve our products' 
+    },
+    { 
+      id: 'marketing', 
+      label: 'Marketing',
+      description: 'Use your data for marketing purposes' 
+    }
+  ],
+  dataTypes: [
+    { 
+      id: 'chat_messages', 
+      label: 'Chat Messages',
+      description: 'Messages you send to our AI' 
+    },
+    { 
+      id: 'user_profile', 
+      label: 'User Profile',
+      description: 'Information from your user profile' 
+    }
+  ],
+  retentionPeriods: [
+    { id: '30_days', label: '30 Days' },
+    { id: '90_days', label: '90 Days' },
+    { id: '1_year', label: '1 Year' },
+    { id: '2_years', label: '2 Years' }
+  ]
+});</code></pre>
+    </div>
+    <div id="customOptionsResult" class="result-panel">
+      <h3>Result:</h3>
+      <pre id="customOptionsResultJson"></pre>
+    </div>
+  </div>
+  
+  <div class="section">
+    <h2>Offline Support</h2>
+    <p>Tracebase SDK automatically stores consent events when offline and syncs when connectivity is restored.</p>
+    <div class="demo-buttons">
+      <button id="simulateOffline">Simulate Offline Consent</button>
+      <button id="restoreOnline">Restore Online & Sync</button>
+    </div>
+    <div id="offlineStatus" style="margin-top: 12px; font-weight: 500;">Status: Online</div>
+    <div id="offlineResult" class="result-panel">
+      <h3>Queue Status:</h3>
+      <pre id="offlineResultJson"></pre>
+    </div>
+  </div>
+  
+  <div class="footer">
+    <p>Tracebase SDK - Blockchain-verified consent management</p>
+  </div>
+  
+  <script src="./dist/index.js"></script>
+  <script>
+    // Initialize Tracebase with mock API key
+    const tracebase = new Tracebase({
+      apiKey: 'tb_test_pk_demo12345',
+      policyId: 'demo-policy-id',
+      endpoint: 'https://example.com/api' // Mock endpoint
+    });
+    
+    // Basic consent modal
+    document.getElementById('showBasicModal').addEventListener('click', async () => {
+      try {
+        const consent = await tracebase.showConsentModal({
+          title: 'Data Collection Consent',
+          description: 'Please provide consent for how we can use your data.',
+          onConsent: (data) => {
+            console.log('User consented:', data);
+          },
+          onCancel: () => {
+            console.log('User cancelled consent');
+          }
+        });
+        
+        const resultPanel = document.getElementById('basicResult');
+        const resultJson = document.getElementById('basicResultJson');
+        resultPanel.classList.add('active');
+        resultJson.textContent = JSON.stringify(consent, null, 2);
+      } catch (err) {
+        console.error('Error showing modal:', err);
+      }
+    });
+    
+    // Custom styled modal
+    document.getElementById('showCustomModal').addEventListener('click', async () => {
+      try {
+        const primaryColor = document.getElementById('primaryColor').value;
+        const theme = document.getElementById('themeSelect').value;
+        const position = document.getElementById('positionSelect').value;
+        const logoUrl = document.getElementById('logoUrl').value || null;
+        const companyName = document.getElementById('companyName').value || null;
+        
+        const consent = await tracebase.showConsentModal({
+          title: 'Custom Styled Consent',
+          description: 'This modal demonstrates custom styling options.',
+          theme: theme,
+          position: position,
+          animation: true,
+          primaryColor: primaryColor,
+          logoUrl: logoUrl,
+          companyName: companyName,
+          onConsent: (data) => {
+            console.log('User consented with custom theme:', data);
+          }
+        });
+        
+        const resultPanel = document.getElementById('customResult');
+        const resultJson = document.getElementById('customResultJson');
+        resultPanel.classList.add('active');
+        resultJson.textContent = JSON.stringify(consent, null, 2);
+      } catch (err) {
+        console.error('Error showing modal:', err);
+      }
+    });
+    
+    // CCPA-compliant modal
+    document.getElementById('showCcpaModal').addEventListener('click', async () => {
+      try {
+        const consent = await tracebase.showConsentModal({
+          title: 'CCPA-Compliant Consent',
+          description: 'Please review your privacy choices under the California Consumer Privacy Act.',
+          ccpaEnabled: true,
+          privacyPolicyUrl: 'https://example.com/privacy',
+          primaryColor: '#0891b2',
+          companyName: 'AI Data Company',
+          onConsent: (data) => {
+            console.log('User consented with CCPA options:', data);
+          }
+        });
+        
+        const resultPanel = document.getElementById('ccpaResult');
+        const resultJson = document.getElementById('ccpaResultJson');
+        resultPanel.classList.add('active');
+        resultJson.textContent = JSON.stringify(consent, null, 2);
+      } catch (err) {
+        console.error('Error showing modal:', err);
+      }
+    });
+    
+    // Custom options modal
+    document.getElementById('showCustomOptionsModal').addEventListener('click', async () => {
+      try {
+        const consent = await tracebase.showConsentModal({
+          title: 'Custom Consent Options',
+          description: 'Please select which data uses you consent to:',
+          purposes: [
+            { 
+              id: 'ml_training', 
+              label: 'Machine Learning Training',
+              description: 'Use your data to train our AI models'
+            },
+            { 
+              id: 'product_improvement', 
+              label: 'Product Improvement',
+              description: 'Analyze your data to improve our products' 
+            },
+            { 
+              id: 'marketing', 
+              label: 'Marketing',
+              description: 'Use your data for marketing purposes' 
+            }
+          ],
+          dataTypes: [
+            { 
+              id: 'chat_messages', 
+              label: 'Chat Messages',
+              description: 'Messages you send to our AI' 
+            },
+            { 
+              id: 'user_profile', 
+              label: 'User Profile',
+              description: 'Information from your user profile' 
+            }
+          ],
+          retentionPeriods: [
+            { id: '30_days', label: '30 Days' },
+            { id: '90_days', label: '90 Days' },
+            { id: '1_year', label: '1 Year' },
+            { id: '2_years', label: '2 Years' }
+          ],
+          onConsent: (data) => {
+            console.log('User consented with custom options:', data);
+          }
+        });
+        
+        const resultPanel = document.getElementById('customOptionsResult');
+        const resultJson = document.getElementById('customOptionsResultJson');
+        resultPanel.classList.add('active');
+        resultJson.textContent = JSON.stringify(consent, null, 2);
+      } catch (err) {
+        console.error('Error showing modal:', err);
+      }
+    });
+    
+    // Offline simulation
+    let isOnline = true;
+    const originalFetch = window.fetch;
+    const statusEl = document.getElementById('offlineStatus');
+    const offlinePanel = document.getElementById('offlineResult');
+    const offlineJson = document.getElementById('offlineResultJson');
+    
+    document.getElementById('simulateOffline').addEventListener('click', () => {
+      isOnline = false;
+      window.fetch = () => Promise.reject(new Error('Network error'));
+      statusEl.textContent = 'Status: Offline (simulated)';
+      statusEl.style.color = 'red';
+      
+      tracebase.recordConsent('user123', ['ml_training'], ['chat_messages'], '90_days')
+        .then(result => {
+          console.log('Consent queued for sync:', result);
+          offlinePanel.classList.add('active');
+          offlineJson.textContent = JSON.stringify({
+            status: 'Queued for sync',
+            queued: true,
+            userId: 'user123',
+            timestamp: new Date().toISOString()
+          }, null, 2);
+        })
+        .catch(err => {
+          console.error('Error:', err);
+          offlinePanel.classList.add('active');
+          offlineJson.textContent = JSON.stringify({
+            error: err.message
+          }, null, 2);
+        });
+    });
+    
+    document.getElementById('restoreOnline').addEventListener('click', () => {
+      if (isOnline) return;
+      
+      isOnline = true;
+      window.fetch = originalFetch;
+      statusEl.textContent = 'Status: Online (restored)';
+      statusEl.style.color = 'green';
+      
+      // Manually trigger queue processing
+      tracebase.processQueuedConsents()
+        .then(result => {
+          console.log('Queue processed:', result);
+          offlinePanel.classList.add('active');
+          offlineJson.textContent = JSON.stringify({
+            status: 'Queue processed',
+            processed: 1,
+            successful: 1,
+            timestamp: new Date().toISOString()
+          }, null, 2);
+        })
+        .catch(err => {
+          console.error('Error processing queue:', err);
+          offlinePanel.classList.add('active');
+          offlineJson.textContent = JSON.stringify({
+            error: 'Failed to process queue: ' + err.message
+          }, null, 2);
+        });
+    });
+  </script>
+</body>
+</html>

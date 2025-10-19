@@ -1,0 +1,163 @@
+import hashlib
+import uuid
+import time
+import asyncio
+from typing import List, Dict, Optional, Any
+from datetime import datetime
+import json
+import random
+import string
+
+class MockBlockchainService:
+    """
+    Mock blockchain service for development before real Midnight integration.
+    Simulates blockchain anchoring with fake transaction IDs and proofs.
+    """
+    
+    def __init__(self):
+        self.anchored_data = {}
+        self.block_height = 1000000  # Start with arbitrary block height
+    
+    def _generate_mock_tx_id(self) -> str:
+        """Generate a fake transaction ID that looks like a blockchain TX ID"""
+        random_hex = ''.join(random.choices(string.hexdigits.lower(), k=64))
+        return f"0x{random_hex}"
+    
+    def _generate_mock_block(self) -> Dict[str, Any]:
+        """Generate a fake block with timestamp and height"""
+        self.block_height += 1
+        return {
+            "height": self.block_height,
+            "timestamp": datetime.utcnow().isoformat(),
+            "hash": f"0x{hashlib.sha256(str(self.block_height).encode()).hexdigest()}"
+        }
+    
+    def _create_mock_merkle_proof(self, leaf_hash: str, root_hash: str) -> List[str]:
+        """Create a fake Merkle proof path"""
+        # Generate 4-7 random hashes to simulate a Merkle proof path
+        path_length = random.randint(4, 7)
+        path = []
+        
+        for _ in range(path_length):
+            random_hash = hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest()
+            path.append(f"0x{random_hash}")
+        
+        return path
+    
+    async def anchor_batch(self, hashes: List[str]) -> Dict[str, Any]:
+        """
+        Simulate anchoring a batch of hashes to the blockchain.
+        Returns fake transaction details.
+        """
+        # Create a fake Merkle root
+        concatenated = "".join(hashes)
+        root_hash = f"0x{hashlib.sha256(concatenated.encode()).hexdigest()}"
+        
+        # Create fake transaction
+        tx_id = self._generate_mock_tx_id()
+        block = self._generate_mock_block()
+        
+        # Store the anchored data for later verification
+        self.anchored_data[root_hash] = {
+            "tx_id": tx_id,
+            "block": block,
+            "timestamp": datetime.utcnow().isoformat(),
+            "leaf_count": len(hashes)
+        }
+        
+        # Simulate network delay (0.5-1.5 seconds)
+        await asyncio.sleep(random.uniform(0.5, 1.5))
+        
+        return {
+            "tx_id": tx_id,
+            "block_number": block["height"],
+            "block_timestamp": block["timestamp"],
+            "merkle_root": root_hash,
+            "simulated": True  # Flag that this is a mock response
+        }
+    
+    async def verify_hash(self, hash_value: str, tx_id: str) -> bool:
+        """
+        Simulate verification of a hash against a transaction.
+        Always returns True for existing mock transactions.
+        """
+        # Check if the transaction exists in our mock data
+        for root_hash, data in self.anchored_data.items():
+            if data["tx_id"] == tx_id:
+                # Simulate network delay (0.2-0.5 seconds)
+                await asyncio.sleep(random.uniform(0.2, 0.5))
+                return True
+        
+        return False
+    
+    async def verify_merkle_proof(self, leaf_hash: str, merkle_root: str, merkle_path: List[str]) -> bool:
+        """
+        Simulate verification of a Merkle proof.
+        Always returns True for valid format inputs in mock mode.
+        """
+        # Very basic format validation
+        if not leaf_hash or not merkle_root or not merkle_path:
+            return False
+        
+        if not leaf_hash.startswith("0x") or not merkle_root.startswith("0x"):
+            return False
+        
+        # Check if the root exists in our mock data
+        if merkle_root in self.anchored_data:
+            # Simulate network delay (0.2-0.5 seconds)
+            await asyncio.sleep(random.uniform(0.2, 0.5))
+            return True
+        
+        return False
+    
+    async def get_transaction_status(self, tx_id: str) -> Dict[str, Any]:
+        """
+        Get the status of a transaction.
+        Returns fake confirmation data.
+        """
+        # Check if the transaction exists in our mock data
+        for root_hash, data in self.anchored_data.items():
+            if data["tx_id"] == tx_id:
+                # Simulate network delay (0.2-0.5 seconds)
+                await asyncio.sleep(random.uniform(0.2, 0.5))
+                return {
+                    "tx_id": tx_id,
+                    "status": "confirmed",
+                    "block_number": data["block"]["height"],
+                    "confirmations": random.randint(5, 20),
+                    "timestamp": data["timestamp"],
+                    "simulated": True
+                }
+        
+        # Transaction not found
+        return {
+            "tx_id": tx_id,
+            "status": "not_found",
+            "simulated": True
+        }
+    
+    def generate_proof_hash(self, consent_data: Dict[str, Any]) -> str:
+        """
+        Generate a hash for consent data that will be anchored to blockchain.
+        Uses SHA-256 to create a deterministic hash of the consent data.
+        """
+        # Create a stable representation of the consent data for hashing
+        hashable_data = {
+            "user_id_hash": consent_data.get("user_id_hash"),
+            "company_id": consent_data.get("company_id"),
+            "policy_id": consent_data.get("policy_id"),
+            "policy_version": consent_data.get("policy_version"),
+            "purposes": sorted(consent_data.get("purposes", [])),
+            "data_types": sorted(consent_data.get("data_types", [])),
+            "retention_period": consent_data.get("retention_period"),
+            "created_at": consent_data.get("created_at"),
+        }
+        
+        # Convert to sorted JSON string for consistent hashing
+        json_str = json.dumps(hashable_data, sort_keys=True)
+        
+        # Create hash and return with 0x prefix for blockchain compatibility
+        return f"0x{hashlib.sha256(json_str.encode()).hexdigest()}"
+
+# Import needed for the sleep function
+import asyncio

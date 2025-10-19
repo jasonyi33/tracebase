@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracebase SDK - Verification Example</title>
+  <!-- Include the Tracebase SDK from CDN -->
+  <script src="https://cdn.tracebase.ai/sdk/latest/index.umd.min.js"></script>
+  <!-- Include the Tracebase CSS -->
+  <link rel="stylesheet" href="https://cdn.tracebase.ai/sdk/latest/tracebase-sdk.css">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .card {
+      border: 1px solid #e1e4e8;
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 20px;
+      background-color: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      font-size: 24px;
+      margin: 0;
+    }
+    button {
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background-color: #2563eb;
+    }
+    button:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .button-secondary {
+      background-color: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+    }
+    .button-secondary:hover {
+      background-color: #e5e7eb;
+    }
+    .button-danger {
+      background-color: #ef4444;
+    }
+    .button-danger:hover {
+      background-color: #dc2626;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .tab-header {
+      display: flex;
+      border-bottom: 1px solid #e1e4e8;
+      margin-bottom: 16px;
+    }
+    .tab {
+      padding: 8px 16px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active {
+      border-bottom-color: #3b82f6;
+      font-weight: 500;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .consent-record {
+      border: 1px solid #e1e4e8;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .consent-record-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .consent-record-title {
+      font-weight: 500;
+      color: #1f2937;
+    }
+    .consent-record-status {
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+    .consent-record-status.pending {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    .consent-record-status.anchored {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+    .consent-record-status.revoked {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+    .consent-details {
+      font-size: 14px;
+      color: #4b5563;
+    }
+    .tag {
+      display: inline-block;
+      background-color: #f3f4f6;
+      color: #4b5563;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 12px;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+    .verification-result {
+      padding: 16px;
+      margin-top: 16px;
+      border-radius: 4px;
+    }
+    .verification-success {
+      background-color: #d1fae5;
+      border-left: 3px solid #10b981;
+    }
+    .verification-error {
+      background-color: #fee2e2;
+      border-left: 3px solid #ef4444;
+    }
+    .json-viewer {
+      background-color: #f8fafc;
+      padding: 12px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 12px;
+      max-height: 300px;
+      overflow: auto;
+      white-space: pre-wrap;
+      margin-top: 12px;
+    }
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(0, 0, 0, 0.1);
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .offline-indicator {
+      background-color: #fee2e2;
+      border: 1px solid #ef4444;
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+    }
+    .offline-indicator-icon {
+      width: 16px;
+      height: 16px;
+      margin-right: 8px;
+    }
+    .queue-badge {
+      display: inline-block;
+      background-color: #ef4444;
+      color: white;
+      font-size: 12px;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      text-align: center;
+      line-height: 20px;
+      margin-left: 8px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Tracebase SDK Demo</h1>
+    <div>
+      <span id="offline-indicator" class="hidden">
+        Offline <span id="queue-badge" class="queue-badge">0</span>
+      </span>
+      <button id="theme-toggle" class="button-secondary">Dark Mode</button>
+    </div>
+  </div>
+
+  <div id="offline-warning" class="offline-indicator hidden">
+    <svg class="offline-indicator-icon" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+    </svg>
+    <span>You are currently offline. Consent operations will be queued and synced when you're back online.</span>
+  </div>
+
+  <div class="card">
+    <div class="tab-header">
+      <div class="tab active" data-tab="collect">Collect Consent</div>
+      <div class="tab" data-tab="verify">Verify Consent</div>
+      <div class="tab" data-tab="manage">Manage Consents</div>
+    </div>
+
+    <div id="collect-tab" class="tab-content active">
+      <div class="form-group">
+        <label for="user-id">User ID</label>
+        <input type="text" id="user-id" placeholder="Enter user identifier">
+      </div>
+
+      <div class="form-group">
+        <label for="policy-id">Policy ID</label>
+        <input type="text" id="policy-id" placeholder="Enter policy ID">
+      </div>
+
+      <div>
+        <button id="show-modal-button">Show Consent Modal</button>
+        <button id="record-direct-button" class="button-secondary">Record Directly</button>
+      </div>
+
+      <div id="collect-result" class="json-viewer hidden"></div>
+    </div>
+
+    <div id="verify-tab" class="tab-content">
+      <div class="form-group">
+        <label for="consent-id">Consent ID</label>
+        <input type="text" id="consent-id" placeholder="Enter consent ID to verify">
+      </div>
+
+      <button id="verify-button">Verify Consent</button>
+
+      <div id="verification-result" class="hidden"></div>
+    </div>
+
+    <div id="manage-tab" class="tab-content">
+      <div class="form-group">
+        <label for="user-id-query">User ID</label>
+        <input type="text" id="user-id-query" placeholder="Enter user ID to fetch consents">
+        <button id="fetch-consents-button" style="width: 100%; margin-top: 8px;">Fetch User Consents</button>
+      </div>
+
+      <div id="consents-container"></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize Tracebase SDK
+      const client = new TracebaseSDK.TracebaseClient({
+        apiKey: 'YOUR_PUBLISHABLE_API_KEY', // Replace with your actual key
+        companyId: 'YOUR_COMPANY_ID', // Replace with your company ID
+        debug: true, // Enable debug logging
+      });
+
+      // Initialize the consent modal
+      const modal = new TracebaseSDK.ConsentModal({
+        client,
+        theme: 'light',
+        position: 'center',
+        showBranding: true
+      });
+
+      // Tab switching logic
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          // Remove active class from all tabs
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          
+          // Add active class to clicked tab
+          tab.classList.add('active');
+          document.getElementById(`${tab.dataset.tab}-tab`).classList.add('active');
+        });
+      });
+
+      // Theme toggle
+      const themeToggle = document.getElementById('theme-toggle');
+      themeToggle.addEventListener('click', () => {
+        const isDarkMode = document.body.classList.toggle('dark-mode');
+        themeToggle.textContent = isDarkMode ? 'Light Mode' : 'Dark Mode';
+        modal.updateConfig({ theme: isDarkMode ? 'dark' : 'light' });
+      });
+
+      // Show modal button
+      document.getElementById('show-modal-button').addEventListener('click', async () => {
+        const userId = document.getElementById('user-id').value;
+        const policyId = document.getElementById('policy-id').value;
+        
+        if (!userId || !policyId) {
+          alert('Please enter both User ID and Policy ID');
+          return;
+        }
+        
+        try {
+          // Configure modal with user and policy
+          modal.updateConfig({
+            userId,
+            policyId
+          });
+          
+          // Show modal and wait for result
+          const selection = await modal.show();
+          
+          // If user cancelled, selection will be null
+          if (selection) {
+            // Record consent using the selected options
+            const consent = await client.recordConsent({
+              user_id: userId,
+              policy_id: policyId,
+              purposes: selection.purposes,
+              data_types: selection.dataTypes,
+              retention_period: selection.retentionPeriod
+            });
+            
+            // Show result
+            const resultElement = document.getElementById('collect-result');
+            resultElement.textContent = JSON.stringify(consent, null, 2);
+            resultElement.classList.remove('hidden');
+          }
+        } catch (error) {
+          console.error('Error collecting consent:', error);
+          alert(`Error: ${error.message}`);
+        }
+      });
+
+      // Record consent directly
+      document.getElementById('record-direct-button').addEventListener('click', async () => {
+        const userId = document.getElementById('user-id').value;
+        const policyId = document.getElementById('policy-id').value;
+        
+        if (!userId || !policyId) {
+          alert('Please enter both User ID and Policy ID');
+          return;
+        }
+        
+        try {
+          // Record consent with default values
+          const consent = await client.recordConsent({
+            user_id: userId,
+            policy_id: policyId,
+            purposes: ['ml_training', 'product_improvement'],
+            data_types: ['chat_messages', 'user_profile'],
+            retention_period: '1_year'
+          });
+          
+          // Show result
+          const resultElement = document.getElementById('collect-result');
+          resultElement.textContent = JSON.stringify(consent, null, 2);
+          resultElement.classList.remove('hidden');
+        } catch (error) {
+          console.error('Error recording consent:', error);
+          alert(`Error: ${error.message}`);
+        }
+      });
+
+      // Verify consent
+      document.getElementById('verify-button').addEventListener('click', async () => {
+        const consentId = document.getElementById('consent-id').value;
+        
+        if (!consentId) {
+          alert('Please enter a Consent ID');
+          return;
+        }
+        
+        const resultElement = document.getElementById('verification-result');
+        resultElement.innerHTML = `
+          <div class="loading">
+            <div class="spinner"></div>
+            <span>Verifying consent...</span>
+          </div>
+        `;
+        resultElement.classList.remove('hidden');
+        resultElement.classList.remove('verification-success', 'verification-error');
+        
+        try {
+          // Verify the consent on the blockchain
+          const verification = await client.verifyConsent(consentId);
+          
+          // Show result
+          if (verification.verification_result) {
+            resultElement.classList.add('verification-success');
+            resultElement.innerHTML = `
+              <h3>Verification Successful</h3>
+              <p>This consent record was successfully verified on the blockchain.</p>
+              <p><strong>Transaction ID:</strong> ${verification.blockchain_tx_id || 'N/A'}</p>
+              <p><strong>Verified At:</strong> ${new Date(verification.verified_at).toLocaleString()}</p>
+              <p><strong>Method:</strong> ${verification.verification_method}</p>
+            `;
+          } else {
+            resultElement.classList.add('verification-error');
+            resultElement.innerHTML = `
+              <h3>Verification Failed</h3>
+              <p>This consent record could not be verified on the blockchain.</p>
+              <p><strong>Verified At:</strong> ${new Date(verification.verified_at).toLocaleString()}</p>
+              <p><strong>Method:</strong> ${verification.verification_method}</p>
+            `;
+          }
+        } catch (error) {
+          console.error('Error verifying consent:', error);
+          resultElement.classList.add('verification-error');
+          resultElement.innerHTML = `
+            <h3>Verification Error</h3>
+            <p>${error.message}</p>
+          `;
+        }
+      });
+
+      // Fetch user consents
+      document.getElementById('fetch-consents-button').addEventListener('click', async () => {
+        const userId = document.getElementById('user-id-query').value;
+        
+        if (!userId) {
+          alert('Please enter a User ID');
+          return;
+        }
+        
+        const consentsContainer = document.getElementById('consents-container');
+        consentsContainer.innerHTML = `
+          <div class="loading">
+            <div class="spinner"></div>
+            <span>Fetching consents...</span>
+          </div>
+        `;
+        
+        try {
+          // Fetch user consents
+          const consents = await client.getUserConsents(userId);
+          
+          if (consents.length === 0) {
+            consentsContainer.innerHTML = `<p>No consents found for this user.</p>`;
+            return;
+          }
+          
+          // Display consents
+          consentsContainer.innerHTML = '';
+          consents.forEach(consent => {
+            const statusClass = consent.revoked ? 'revoked' : 
+                               (consent.status === 'anchored' ? 'anchored' : 'pending');
+            
+            const statusText = consent.revoked ? 'Revoked' :
+                              (consent.status === 'anchored' ? 'Anchored' : 'Pending');
+            
+            const consentElement = document.createElement('div');
+            consentElement.className = 'consent-record';
+            consentElement.innerHTML = `
+              <div class="consent-record-header">
+                <div class="consent-record-title">Consent ID: ${consent.consent_id}</div>
+                <div class="consent-record-status ${statusClass}">${statusText}</div>
+              </div>
+              <div class="consent-details">
+                <div><strong>Created:</strong> ${new Date(consent.created_at).toLocaleString()}</div>
+                <div><strong>Policy:</strong> ${consent.policy_id}</div>
+                <div><strong>Purposes:</strong> 
+                  ${consent.purposes.map(p => `<span class="tag">${p}</span>`).join('')}
+                </div>
+                <div><strong>Data Types:</strong> 
+                  ${consent.data_types.map(dt => `<span class="tag">${dt}</span>`).join('')}
+                </div>
+                <div><strong>Retention:</strong> ${consent.retention_period}</div>
+                ${consent.blockchain_tx_id ? 
+                  `<div><strong>Blockchain TX:</strong> ${consent.blockchain_tx_id}</div>` : ''}
+              </div>
+              <div style="margin-top: 12px;">
+                <button class="revoke-button button-danger" data-consent-id="${consent.consent_id}" 
+                  ${consent.revoked ? 'disabled' : ''}>
+                  ${consent.revoked ? 'Revoked' : 'Revoke Consent'}
+                </button>
+                <button class="verify-button button-secondary" data-consent-id="${consent.consent_id}">
+                  Verify
+                </button>
+              </div>
+            `;
+            consentsContainer.appendChild(consentElement);
+          });
+          
+          // Add event listeners for revoke buttons
+          document.querySelectorAll('.revoke-button').forEach(button => {
+            button.addEventListener('click', async () => {
+              const consentId = button.dataset.consentId;
+              
+              if (confirm('Are you sure you want to revoke this consent?')) {
+                try {
+                  await client.revokeConsent(consentId, 'User requested revocation');
+                  button.disabled = true;
+                  button.textContent = 'Revoked';
+                  button.closest('.consent-record').querySelector('.consent-record-status').textContent = 'Revoked';
+                  button.closest('.consent-record').querySelector('.consent-record-status').className = 'consent-record-status revoked';
+                } catch (error) {
+                  console.error('Error revoking consent:', error);
+                  alert(`Error: ${error.message}`);
+                }
+              }
+            });
+          });
+          
+          // Add event listeners for verify buttons
+          document.querySelectorAll('.verify-button').forEach(button => {
+            button.addEventListener('click', () => {
+              const consentId = button.dataset.consentId;
+              document.getElementById('consent-id').value = consentId;
+              document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+              document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+              document.querySelector('[data-tab="verify"]').classList.add('active');
+              document.getElementById('verify-tab').classList.add('active');
+              document.getElementById('verify-button').click();
+            });
+          });
+        } catch (error) {
+          console.error('Error fetching consents:', error);
+          consentsContainer.innerHTML = `
+            <div class="verification-error">
+              <p>Error fetching consents: ${error.message}</p>
+            </div>
+          `;
+        }
+      });
+
+      // Offline detection and queue management
+      const updateOfflineStatus = async () => {
+        const isOffline = !navigator.onLine;
+        const offlineIndicator = document.getElementById('offline-indicator');
+        const offlineWarning = document.getElementById('offline-warning');
+        const queueBadge = document.getElementById('queue-badge');
+        
+        if (isOffline) {
+          offlineIndicator.classList.remove('hidden');
+          offlineWarning.classList.remove('hidden');
+        } else {
+          offlineIndicator.classList.add('hidden');
+          offlineWarning.classList.add('hidden');
+        }
+        
+        try {
+          // Get queue length
+          const queueLength = await client.getQueueLength();
+          queueBadge.textContent = queueLength;
+          
+          if (queueLength > 0) {
+            offlineIndicator.classList.remove('hidden');
+          }
+        } catch (error) {
+          console.error('Error getting queue length:', error);
+        }
+      };
+      
+      window.addEventListener('online', updateOfflineStatus);
+      window.addEventListener('offline', updateOfflineStatus);
+      
+      // Initial check
+      updateOfflineStatus();
+    });
+  </script>
+</body>
+</html>

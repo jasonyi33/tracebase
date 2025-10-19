@@ -1,0 +1,395 @@
+/**
+ * Tracebase SDK - ConsentModal CSS
+ * 
+ * This file contains the default styling for the ConsentModal component.
+ * It can be customized by applying your own CSS overrides.
+ */
+
+.tracebase-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: tb-fade-in 0.2s ease-in-out;
+}
+
+.tracebase-modal {
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  animation: tb-slide-in 0.2s ease-in-out;
+}
+
+.tracebase-modal.top {
+  margin-top: 5vh;
+  align-self: flex-start;
+}
+
+/* Dark theme */
+.tracebase-modal.dark {
+  background-color: #1f2937;
+  color: #f3f4f6;
+}
+
+.tracebase-modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tracebase-modal.dark .tracebase-modal-header {
+  border-color: #374151;
+}
+
+.tracebase-modal-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  color: #111827;
+}
+
+.tracebase-modal.dark .tracebase-modal-title {
+  color: #f9fafb;
+}
+
+.tracebase-modal-close {
+  background: transparent;
+  border: none;
+  color: #6b7280;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+
+.tracebase-modal-close:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.tracebase-modal.dark .tracebase-modal-close {
+  color: #9ca3af;
+}
+
+.tracebase-modal.dark .tracebase-modal-close:hover {
+  background-color: #374151;
+  color: #f9fafb;
+}
+
+.tracebase-modal-body {
+  padding: 20px;
+}
+
+.tracebase-modal-description {
+  margin: 0 0 24px 0;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.tracebase-modal.dark .tracebase-modal-description {
+  color: #d1d5db;
+}
+
+.tracebase-section {
+  margin-bottom: 24px;
+}
+
+.tracebase-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+  color: #111827;
+}
+
+.tracebase-modal.dark .tracebase-section-title {
+  color: #f9fafb;
+}
+
+.tracebase-option-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tracebase-option-item {
+  padding: 12px 16px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 8px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.tracebase-option-item:hover {
+  border-color: #d1d5db;
+  background-color: #f9fafb;
+}
+
+.tracebase-modal.dark .tracebase-option-item {
+  border-color: #374151;
+}
+
+.tracebase-modal.dark .tracebase-option-item:hover {
+  border-color: #4b5563;
+  background-color: #1e293b;
+}
+
+.tracebase-option-header {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.tracebase-option-label {
+  margin-left: 12px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.tracebase-modal.dark .tracebase-option-label {
+  color: #f9fafb;
+}
+
+.tracebase-option-description {
+  margin: 8px 0 0 28px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.tracebase-modal.dark .tracebase-option-description {
+  color: #9ca3af;
+}
+
+.tracebase-checkbox {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 2px solid #d1d5db;
+  background-color: #ffffff;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.tracebase-modal.dark .tracebase-checkbox {
+  border-color: #6b7280;
+  background-color: #1f2937;
+}
+
+.tracebase-checkbox:checked {
+  border-color: #6d28d9;
+  background-color: #6d28d9;
+}
+
+.tracebase-modal.dark .tracebase-checkbox:checked {
+  border-color: #8b5cf6;
+  background-color: #8b5cf6;
+}
+
+.tracebase-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.tracebase-checkbox:focus {
+  outline: 2px solid #e9d5ff;
+  outline-offset: 2px;
+}
+
+.tracebase-modal.dark .tracebase-checkbox:focus {
+  outline-color: #6d28d9;
+}
+
+.tracebase-radio {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #d1d5db;
+  background-color: #ffffff;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.tracebase-modal.dark .tracebase-radio {
+  border-color: #6b7280;
+  background-color: #1f2937;
+}
+
+.tracebase-radio:checked {
+  border-color: #6d28d9;
+}
+
+.tracebase-modal.dark .tracebase-radio:checked {
+  border-color: #8b5cf6;
+}
+
+.tracebase-radio:checked::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #6d28d9;
+}
+
+.tracebase-modal.dark .tracebase-radio:checked::after {
+  background-color: #8b5cf6;
+}
+
+.tracebase-radio:focus {
+  outline: 2px solid #e9d5ff;
+  outline-offset: 2px;
+}
+
+.tracebase-modal.dark .tracebase-radio:focus {
+  outline-color: #6d28d9;
+}
+
+.tracebase-select {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #111827;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236b7280' viewBox='0 0 16 16'%3E%3Cpath d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+.tracebase-modal.dark .tracebase-select {
+  background-color: #1f2937;
+  border-color: #4b5563;
+  color: #f9fafb;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+}
+
+.tracebase-select:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.3);
+}
+
+.tracebase-modal-footer {
+  padding: 16px 20px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.tracebase-modal.dark .tracebase-modal-footer {
+  border-color: #374151;
+}
+
+.tracebase-button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.tracebase-button:focus {
+  outline: none;
+}
+
+.tracebase-button-secondary {
+  background-color: transparent;
+  border: 1px solid #d1d5db;
+  color: #4b5563;
+}
+
+.tracebase-button-secondary:hover {
+  background-color: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.tracebase-modal.dark .tracebase-button-secondary {
+  border-color: #4b5563;
+  color: #d1d5db;
+}
+
+.tracebase-modal.dark .tracebase-button-secondary:hover {
+  background-color: #374151;
+  border-color: #6b7280;
+}
+
+.tracebase-button-primary {
+  background-color: #6d28d9;
+  border: 1px solid #6d28d9;
+  color: white;
+}
+
+.tracebase-button-primary:hover {
+  background-color: #5b21b6;
+  border-color: #5b21b6;
+}
+
+.tracebase-modal.dark .tracebase-button-primary {
+  background-color: #8b5cf6;
+  border-color: #8b5cf6;
+}
+
+.tracebase-modal.dark .tracebase-button-primary:hover {
+  background-color: #7c3aed;
+  border-color: #7c3aed;
+}
+
+/* Animation keyframes */
+@keyframes tb-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tb-slide-in {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* For no animation preference */
+@media (prefers-reduced-motion) {
+  .tracebase-modal-overlay,
+  .tracebase-modal {
+    animation: none;
+  }
+}

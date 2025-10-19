@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracebase SDK Basic Example</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        button {
+            background-color: #0070f3;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        pre {
+            background-color: #f7f7f7;
+            padding: 15px;
+            border-radius: 5px;
+            overflow: auto;
+        }
+        #result {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Tracebase SDK Basic Example</h1>
+
+    <div class="section">
+        <h2>1. Initialize the SDK</h2>
+        <button id="init-sdk">Initialize SDK</button>
+        <pre id="init-result"></pre>
+    </div>
+
+    <div class="section">
+        <h2>2. Show Consent Modal</h2>
+        <button id="show-modal">Show Consent Modal</button>
+        <pre id="modal-result"></pre>
+    </div>
+
+    <div class="section">
+        <h2>3. Record Consent</h2>
+        <button id="record-consent">Record Consent</button>
+        <pre id="consent-result"></pre>
+    </div>
+
+    <div class="section">
+        <h2>4. Get User Consents</h2>
+        <button id="get-consents">Get User Consents</button>
+        <pre id="get-consents-result"></pre>
+    </div>
+
+    <div class="section">
+        <h2>5. Verify Consent</h2>
+        <button id="verify-consent">Verify Consent</button>
+        <pre id="verify-result"></pre>
+    </div>
+
+    <!-- Load the SDK -->
+    <script type="module">
+        // We'd normally load from CDN like this:
+        // import { TracebaseClient, ConsentModal } from 'https://cdn.tracebase.io/sdk@0.1.0/index.mjs';
+        
+        // For this example, we'll load from a local path
+        import { TracebaseClient, ConsentModal } from '../dist/index.mjs';
+        
+        let client;
+        let userId = 'user-' + Math.floor(Math.random() * 10000);
+        let consentId;
+        
+        // 1. Initialize SDK
+        document.getElementById('init-sdk').addEventListener('click', () => {
+            client = new TracebaseClient({
+                apiKey: 'tb_test_pk_example', // Replace with your actual API key
+                offlineQueue: true
+            });
+            
+            document.getElementById('init-result').textContent = 'SDK initialized successfully with API key tb_test_pk_example';
+        });
+        
+        // 2. Show Consent Modal
+        document.getElementById('show-modal').addEventListener('click', async () => {
+            if (!client) {
+                alert('Please initialize the SDK first');
+                return;
+            }
+            
+            // Create sample options for the modal
+            const modal = new ConsentModal({
+                title: 'Data Usage Consent',
+                description: 'Please indicate how we may use your data.',
+                purposes: [
+                    { id: 'ml_training', label: 'Machine Learning Training', description: 'Allow us to use your data to train our AI models' },
+                    { id: 'analytics', label: 'Analytics', description: 'Allow us to analyze usage patterns to improve our service' },
+                    { id: 'research', label: 'Research', description: 'Allow academic research on anonymized data' }
+                ],
+                dataTypes: [
+                    { id: 'chat_messages', label: 'Chat Messages', description: 'Your conversation history with our AI' },
+                    { id: 'user_profile', label: 'User Profile', description: 'Basic account information' }
+                ],
+                retentionPeriods: [
+                    { id: '30_days', label: '30 Days', description: 'Data will be deleted after 30 days' },
+                    { id: '1_year', label: '1 Year', description: 'Data will be kept for 1 year' },
+                    { id: '3_years', label: '3 Years', description: 'Data will be kept for 3 years' }
+                ]
+            });
+            
+            try {
+                const consent = await modal.show();
+                if (consent) {
+                    document.getElementById('modal-result').textContent = JSON.stringify(consent, null, 2);
+                } else {
+                    document.getElementById('modal-result').textContent = 'User cancelled consent selection';
+                }
+            } catch (err) {
+                document.getElementById('modal-result').textContent = `Error: ${err.message}`;
+            }
+        });
+        
+        // 3. Record Consent
+        document.getElementById('record-consent').addEventListener('click', async () => {
+            if (!client) {
+                alert('Please initialize the SDK first');
+                return;
+            }
+            
+            try {
+                const consentRecord = await client.recordConsent({
+                    user_id: userId,
+                    policy_id: 'policy-123', // Replace with your actual policy ID
+                    purposes: ['ml_training', 'analytics'],
+                    data_types: ['chat_messages']
+                });
+                
+                consentId = consentRecord.consent_id;
+                document.getElementById('consent-result').textContent = JSON.stringify(consentRecord, null, 2);
+            } catch (err) {
+                document.getElementById('consent-result').textContent = `Error: ${err.message}`;
+            }
+        });
+        
+        // 4. Get User Consents
+        document.getElementById('get-consents').addEventListener('click', async () => {
+            if (!client) {
+                alert('Please initialize the SDK first');
+                return;
+            }
+            
+            try {
+                const consents = await client.getUserConsents(userId);
+                document.getElementById('get-consents-result').textContent = JSON.stringify(consents, null, 2);
+            } catch (err) {
+                document.getElementById('get-consents-result').textContent = `Error: ${err.message}`;
+            }
+        });
+        
+        // 5. Verify Consent
+        document.getElementById('verify-consent').addEventListener('click', async () => {
+            if (!client || !consentId) {
+                alert('Please initialize the SDK and record consent first');
+                return;
+            }
+            
+            try {
+                const verification = await client.verifyConsent({
+                    consent_id: consentId
+                });
+                
+                document.getElementById('verify-result').textContent = JSON.stringify(verification, null, 2);
+            } catch (err) {
+                document.getElementById('verify-result').textContent = `Error: ${err.message}`;
+            }
+        });
+    </script>
+</body>
+</html>
