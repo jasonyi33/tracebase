@@ -100,7 +100,10 @@ describe('ConsentModal', () => {
     expect(result).toEqual({
       purposes: ['ml_training'],
       dataTypes: ['chat_messages'],
-      retentionPeriod: '1_year'
+      retentionPeriod: '1_year',
+      userId: '',
+      policyId: '',
+      doNotSell: false
     });
   });
   

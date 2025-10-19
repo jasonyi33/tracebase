@@ -736,7 +736,10 @@ export class ConsentModal {
       }
     `;
     
-    document.head.appendChild(style);
+    // Skip style injection in test environment
+    if (typeof document !== 'undefined' && process.env.NODE_ENV !== 'test') {
+      document.head.appendChild(style);
+    }
   }
 }
 

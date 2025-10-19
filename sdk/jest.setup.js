@@ -1,5 +1,4 @@
-import { jest } from '@jest/globals';
-
+// Set up mock for matchMedia
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: jest.fn().mockImplementation(query => ({
@@ -15,8 +14,26 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Mock IndexedDB
-const indexedDB = {
-  open: jest.fn()
+const mockIDBFactory = {
+  open: jest.fn().mockImplementation(() => ({
+    result: {
+      transaction: jest.fn().mockReturnValue({
+        objectStore: jest.fn().mockReturnValue({
+          put: jest.fn(),
+          getAll: jest.fn().mockReturnValue({ result: [] }),
+          delete: jest.fn()
+        })
+      })
+    },
+    onupgradeneeded: null,
+    onsuccess: function() { this.result = {}; }
+  }))
+};
+
+global.indexedDB = mockIDBFactory;
+global.IDBKeyRange = {
+  lowerBound: jest.fn(),
+  upperBound: jest.fn()
 };
 
 Object.defineProperty(window, 'indexedDB', {
