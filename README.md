@@ -7,6 +7,15 @@
 
 Tracebase is a blockchain-verified consent management platform for AI companies. It provides a complete solution for collecting, managing, and verifying user consent for data usage in AI training and other purposes.
 
+## 📖 Documentation
+
+For detailed documentation, see the [docs](./docs) directory:
+
+- [API Documentation](./docs/api/README.md)
+- [SDK Documentation](./docs/sdk/README.md)
+- [Blockchain Integration](./docs/blockchain/README.md)
+- [User Guides](./docs/user-guides/README.md)
+
 ## 🚀 Features
 
 - **Blockchain-verified consent records**: Immutable proof of consent using Midnight blockchain
@@ -130,14 +139,68 @@ npm test
 ./scripts/run-coverage.sh
 ```
 
-## 📖 Documentation
+## � Testing
 
-For detailed documentation, see the [docs](./docs) directory:
+### Running Backend Tests
 
-- [API Documentation](./docs/api/README.md)
-- [SDK Documentation](./docs/sdk/README.md)
-- [Blockchain Integration](./docs/blockchain/README.md)
-- [User Guides](./docs/user-guides/README.md)
+```bash
+cd backend
+pytest
+```
+
+### Running Frontend Tests
+
+```bash
+cd frontend
+npm test
+npm run test:e2e  # Run Playwright end-to-end tests
+```
+
+### Running SDK Tests
+
+```bash
+cd sdk
+npm test
+```
+
+### Code Coverage
+
+```bash
+# Run the coverage script
+./scripts/run-coverage.sh
+```
+
+## 🚀 Performance Optimization
+
+Tracebase includes several performance optimization features:
+
+### Blockchain Batch Processing
+
+- **Adaptive Batch Timing**: Dynamically adjusts batch processing frequency based on queue size
+- **Merkle Tree Caching**: Caches computed Merkle roots to avoid recalculation
+- **Retry Logic**: Implements exponential backoff for blockchain transaction failures
+
+```bash
+# To analyze performance:
+./scripts/analyze-performance.sh
+```
+
+### Frontend Optimization
+
+- **Cursor-based Pagination**: Efficient pagination for large datasets
+- **Virtualized Lists**: Renders only visible items in large tables
+- **Debounced Search**: Prevents excessive API calls during search input
+
+### SDK Optimization
+
+```bash
+# To optimize SDK bundle:
+./scripts/optimize-sdk.sh
+
+# To analyze bundle size:
+cd sdk
+npm run analyze
+```
 
 ## 📄 License
 
