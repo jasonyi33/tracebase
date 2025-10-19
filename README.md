@@ -1,6 +1,5 @@
 # Tracebase
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Backend Tests](https://github.com/tracebase/tracebase/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/tracebase/tracebase/actions/workflows/backend-tests.yml)
 [![Frontend Tests](https://github.com/tracebase/tracebase/actions/workflows/frontend-tests.yml/badge.svg)](https://github.com/tracebase/tracebase/actions/workflows/frontend-tests.yml)
 [![SDK Tests](https://github.com/tracebase/tracebase/actions/workflows/sdk-tests.yml/badge.svg)](https://github.com/tracebase/tracebase/actions/workflows/sdk-tests.yml)
@@ -204,4 +203,4 @@ npm run analyze
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the UC Berkeley License. The SDK component is specifically marked with this license in its package.json file.
