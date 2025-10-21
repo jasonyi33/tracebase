@@ -81,12 +81,62 @@ pip install -r requirements.txt
 # Set up environment variables
 cp .env.example .env
 # Edit .env with your configuration
+# IMPORTANT: Set DATABASE_URL to your PostgreSQL connection string
 
 # Run database migrations
 alembic upgrade head
 
+# Verify migration status
+alembic current
+
 # Start the development server
 uvicorn app.main:app --reload
+```
+
+### Database Migrations
+
+Tracebase uses Alembic for database schema management. The migrations are located in `backend/alembic/versions/`.
+
+**Migration Order:**
+1. `create_companies_table` - Base table for organizations
+2. `create_api_keys_table` - API authentication keys
+3. `create_policies_table` - Consent policies
+4. `create_consent_events_table` - Consent records with blockchain anchoring
+
+**Common Migration Commands:**
+
+```bash
+cd backend
+
+# Apply all pending migrations
+alembic upgrade head
+
+# Check current migration version
+alembic current
+
+# View migration history
+alembic history --verbose
+
+# Rollback one migration
+alembic downgrade -1
+
+# Rollback to a specific revision
+alembic downgrade <revision_id>
+
+# Create a new migration
+alembic revision -m "description"
+```
+
+**Database URL Configuration:**
+
+Set the `DATABASE_URL` environment variable in `.env`:
+
+```env
+# For local PostgreSQL
+DATABASE_URL=postgresql://postgres:password@localhost:5432/tracebase
+
+# For Supabase
+DATABASE_URL=postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres
 ```
 
 ### Frontend Setup
