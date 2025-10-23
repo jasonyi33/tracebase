@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # Midnight node (non-block-producing)
+  midnight-node:
+    image: midnightnetwork/midnight-node:latest
+    ports:
+      - "9944:9944"  # WebSocket RPC
+      - "9933:9933"  # HTTP RPC
+    command: --chain testnet --rpc-external --ws-external --rpc-cors all --ws-external
+    restart: unless-stopped
+    networks:
+      - midnight
+    
+  # Proof server for ZK proof generation
+  proof-server:
+    image: midnightnetwork/proof-server:latest
+    ports:
+      - "6300:6300"
+    command: midnight-proof-server --network testnet
+    restart: unless-stopped
+    networks:
+      - midnight
+    
+  # Indexer for transaction queries
+  midnight-indexer:
+    image: midnightnetwork/midnight-indexer:latest
+    ports:
+      - "8080:8080"
+    command: --network testnet --node-endpoint ws://midnight-node:9944
+    depends_on:
+      - midnight-node
+    restart: unless-stopped
+    networks:
+      - midnight
+
+networks:
+  midnight:
+    driver: bridge

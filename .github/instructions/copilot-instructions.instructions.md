@@ -137,17 +137,18 @@ Follow the Tracebase monorepo architecture with clear separation of concerns:
 Tracebase uses a modern stack optimized for developer productivity and scalability:
 
 ```bash
-# Backend (Python 3.11+)
+# Backend (Python 3.11+ recommended for web3 compatibility)
 cd backend
 python -m venv venv
 source venv/bin/activate  # or .\venv\Scripts\activate on Windows
 pip install -r requirements.txt
 
 # Core backend dependencies
-pip install fastapi uvicorn supabase pydantic python-jose passlib pytest pytest-asyncio httpx alembic
+pip install fastapi uvicorn pydantic python-jose passlib pytest pytest-asyncio httpx alembic
+pip install web3 eth-account cryptography merkletools
 
-# Install Midnight SDK for blockchain integration
-pip install midnight-sdk merkletools
+# Midnight integration (if using simplified client)
+# Note: Full web3 integration requires Python 3.11 due to compatibility issues
 
 # Frontend (React 18 + Vite + TypeScript)
 cd frontend
@@ -156,13 +157,18 @@ npm install
 # Frontend dependencies
 npm install react react-dom @tanstack/react-query zustand
 npm install tailwindcss @headlessui/react recharts
-npm install @supabase/supabase-js
 
 # SDK (TypeScript)
 cd sdk
 npm install
 npm install rollup rollup-plugin-typescript2 --save-dev
 npm install idb --save  # IndexedDB wrapper for offline queue
+
+# Midnight Compact Toolchain
+curl --proto '=https' --tlsv1.2 -LsSf \
+  https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+export PATH="$HOME/.cargo/bin:$PATH"
+compact update
 ```
 
 ### Development Commands
@@ -187,14 +193,28 @@ cd sdk
 npm run build  # Bundle for CDN
 npm test  # Run tests
 
-# Docker
+# Midnight Infrastructure (Required for full integration)
+# Proof server (required for ZK proof generation)
+docker run -p 6300:6300 midnightnetwork/proof-server -- 'midnight-proof-server --network testnet'
+
+# Non-block-producing node (required for production)
+docker run -p 9944:9944 -p 9933:9933 midnightnetwork/midnight-node \
+  --chain testnet --rpc-external --ws-external
+
+# Indexer for transaction queries
+docker run -p 8080:8080 midnightnetwork/midnight-indexer \
+  --network testnet --node-endpoint ws://localhost:9944
+
+# Compact contracts
+cd contracts
+compact compile consent_anchor.compact build/  # Compile contract
+compact format consent_anchor.compact  # Format code
+python deploy.py --testnet  # Deploy to testnet
+
+# Docker (full stack including Midnight)
 docker-compose up  # Start all services
 docker-compose up backend  # Start only backend
 docker-compose build  # Rebuild containers
-
-# Midnight contracts
-cd contracts
-python deploy.py --testnet  # Deploy to testnet
 ```
 
 ## 📋 Style & Conventions
@@ -1149,95 +1169,290 @@ contract ConsentAnchor {
 }
 ```
 
-## � Compact Smart Contract Development
+## 🌙 Midnight Blockchain & Compact Development
 
-### Compact Language Best Practices
+### Midnight Network Architecture
 
-```typescript
-// Use descriptive names for contract functions
-contract ConsentAnchor {
-    // State should be minimal for gas efficiency
-    field consent_registry: Map<PublicKey, Hash>;
-    field anchoring_timestamps: Map<PublicKey, Uint64>;
+Midnight is a privacy-preserving blockchain with the following key components:
 
-    /**
-     * Batch anchoring for multiple consent records
-     * Optimized for gas efficiency
-     */
-    function anchor_consent_batch(
-        merkle_root: Hash,
-        consents_count: Uint64,
-        company_id: PublicKey
-    ) -> Bool {
-        // Reason: Use built-in hash functions for efficiency
-        let timestamp = now();
+- **Compact Language**: Domain-specific language for privacy-preserving smart contracts
+- **Zero-Knowledge Proofs**: Built-in ZKP generation for selective disclosure
+- **Testnet**: Development environment (6-second block time, 1200-slot sessions)
+- **Partnerchain**: Built on Polkadot SDK, connects to Cardano network
+- **Node Types**: Full nodes, RPC nodes, boot nodes for different use cases
 
-        // Verify authorized company
-        assert(is_authorized(company_id));
+### Midnight Development Stack
 
-        // Store the batch root
-        consent_registry.set(company_id, merkle_root);
-        anchoring_timestamps.set(company_id, timestamp);
+```bash
+# Required infrastructure for production Midnight integration
+docker run -p 6300:6300 midnightnetwork/proof-server -- 'midnight-proof-server --network testnet'
 
-        // Record anchoring event
-        emit ConsentBatchAnchored {
-            company: company_id,
-            root: merkle_root,
-            count: consents_count,
-            timestamp: timestamp
-        };
+# Midnight node (non-block-producing)
+docker run midnightnetwork/midnight-node --chain testnet --rpc-external
 
-        return true;
-    }
+# Indexer for transaction querying
+docker run midnightnetwork/midnight-indexer --network testnet
 
-    // Helper function for verifying consent data hash
-    private function verify_merkle_proof(
-        consent_hash: Hash,
-        merkle_root: Hash,
-        proof: MerkleProof
-    ) -> Bool {
-        // Implement Merkle proof verification logic
-        let current = consent_hash;
+# Lace wallet for testnet (Chrome extension required)
+# Install from Chrome Web Store: Lace Midnight Preview
+```
 
-        for node in proof.path {
-            if proof.directions[i] {
-                current = hash(current, node);
-            } else {
-                current = hash(node, current);
-            }
-        }
+### Compact Language Fundamentals
 
-        return current == merkle_root;
-    }
+```compact
+// Every contract starts with version pragma
+pragma language_version >= 0.16 && <= 0.17;
+
+// Import standard library (REQUIRED)
+import CompactStandardLibrary;
+
+// Define custom types
+enum ConsentStatus {
+  PENDING,
+  ANCHORED,
+  REVOKED
+}
+
+struct ConsentRecord {
+  hash: Bytes<32>,
+  timestamp: Uint<64>,
+  company_id: Bytes<32>
+}
+
+// Ledger state (on-chain storage)
+export ledger consent_hashes: Map<Bytes<32>, ConsentRecord>;
+export ledger authorized_companies: Map<Bytes<32>, Bool>;
+export ledger anchor_counter: Counter;
+
+// Constructor for contract deployment
+constructor(admin_key: Bytes<32>) {
+  authorized_companies.set(admin_key, true);
+}
+
+// Entry point circuits (callable functions)
+export circuit anchorConsent(consent_hash: Bytes<32>, company_id: Bytes<32>): [] {
+  // Assertions for validation
+  assert(authorized_companies.get(company_id).unwrap_or(false), "Unauthorized company");
+  assert(!consent_hashes.contains_key(consent_hash), "Consent already exists");
+  
+  // Create consent record
+  const record = ConsentRecord {
+    hash: consent_hash,
+    timestamp: now() as Uint<64>,
+    company_id: company_id
+  };
+  
+  // Store on ledger with disclose for public data
+  consent_hashes.set(consent_hash, disclose(record));
+  anchor_counter.increment(1);
+}
+
+// Batch anchoring with Merkle tree
+export circuit anchorBatch(merkle_root: Bytes<32>, batch_size: Uint<32>): [] {
+  const company_key = getCompanyKey(); // from witness
+  assert(authorized_companies.get(company_key).unwrap_or(false), "Unauthorized");
+  
+  // Store batch root
+  consent_hashes.set(merkle_root, disclose(ConsentRecord {
+    hash: merkle_root,
+    timestamp: now() as Uint<64>,
+    company_id: company_key
+  }));
+}
+
+// Witness functions (implemented in TypeScript DApp)
+witness getCompanyKey(): Bytes<32>;
+witness getMerkleProof(hash: Bytes<32>): Vector<Bytes<32>>;
+
+// Verification circuit
+export circuit verifyConsent(consent_hash: Bytes<32>): ConsentRecord {
+  assert(consent_hashes.contains_key(consent_hash), "Consent not found");
+  return consent_hashes.get(consent_hash).unwrap();
 }
 ```
 
-### Circuit Optimization Guidelines
-
-- **Minimize constraints**: Each assertion adds to proof size and generation time
-- **Use efficient hash functions**: Poseidon is optimized for ZK circuits
-- **Batch operations**: Group similar checks to reduce circuit complexity
-- **Avoid loops**: Use fixed-size arrays and unroll loops when possible
-- **Optimize field arithmetic**: Prefer addition over multiplication
-
-### Deployment and Testing
+### Compact Compiler Usage
 
 ```bash
-# Compile Compact contract
-compactc compile contracts/consent-anchor/src/consent_anchor.compact
+# Install Compact toolchain
+curl --proto '=https' --tlsv1.2 -LsSf \
+  https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+
+# Update PATH and install latest version
+export PATH="$HOME/.cargo/bin:$PATH"
+compact update
+
+# Verify installation
+compact compile --version
+
+# Compile contract with full output
+compact compile contracts/consent_anchor.compact build/
+# Creates: build/contract/index.d.cts, build/contract/index.cjs
+#         build/zkir/*.zkir, build/keys/*.prover, build/keys/*.verifier
+
+# Skip proving key generation for faster development
+compact compile --skip-zk contracts/consent_anchor.compact build/
 
 # Format Compact code
-format-compact contracts/consent-anchor/src/
+compact format contracts/consent_anchor.compact
 
-# Run circuit tests
-npm test -- --testPathPattern=circuits
-
-# Deploy to Midnight testnet
-cd contracts && npm run deploy:testnet
-
-# Verify contract on explorer
-npm run verify:testnet -- --contract-address <deployed_address>
+# Environment variable for module paths
+export COMPACT_PATH="/path/to/modules:/another/path"
 ```
+
+### Midnight TypeScript Integration
+
+```typescript
+// Generated contract bindings usage
+import { ConsentAnchor } from "./build/contract/index.cjs";
+import { MidnightProvider } from "@midnight-ntwrk/midnight-js";
+
+export class MidnightConsentService {
+  private contract: ConsentAnchor;
+  private provider: MidnightProvider;
+
+  constructor(contractAddress: string, nodeEndpoint: string = "ws://localhost:9944") {
+    this.provider = new MidnightProvider(nodeEndpoint);
+    this.contract = new ConsentAnchor(this.provider, contractAddress);
+  }
+
+  // Implement witness functions required by Compact contract
+  async getCompanyKey(): Promise<Uint8Array> {
+    // Return company's private key for signing
+    return this.loadCompanyPrivateKey();
+  }
+
+  async getMerkleProof(hash: Uint8Array): Promise<Uint8Array[]> {
+    // Generate Merkle proof for given hash
+    return this.generateMerkleProof(hash);
+  }
+
+  // Call contract circuits
+  async anchorConsent(consentHash: string, companyId: string): Promise<void> {
+    const hashBytes = hexToBytes(consentHash);
+    const companyBytes = hexToBytes(companyId);
+    
+    const tx = await this.contract.anchorConsent(hashBytes, companyBytes);
+    await tx.wait(); // Wait for confirmation
+  }
+
+  async verifyConsent(consentHash: string): Promise<ConsentRecord> {
+    const hashBytes = hexToBytes(consentHash);
+    return await this.contract.verifyConsent(hashBytes);
+  }
+
+  // Batch anchoring with Merkle tree
+  async anchorConsentBatch(consents: string[]): Promise<void> {
+    const merkleTree = this.buildMerkleTree(consents);
+    const rootHash = merkleTree.getRoot();
+    
+    const tx = await this.contract.anchorBatch(rootHash, consents.length);
+    await tx.wait();
+    
+    // Store Merkle proofs for individual verification
+    for (const consent of consents) {
+      const proof = merkleTree.getProof(consent);
+      await this.storeMerkleProof(consent, proof);
+    }
+  }
+}
+
+// Midnight network configuration
+export const MidnightConfig = {
+  testnet: {
+    nodeEndpoint: "wss://testnet-rpc.midnight.network",
+    proofServer: "https://proof-server.testnet.midnight.network",
+    indexerEndpoint: "https://indexer.testnet.midnight.network",
+    faucetUrl: "https://midnight.network/test-faucet/",
+    explorerUrl: "https://explorer.testnet.midnight.network"
+  },
+  local: {
+    nodeEndpoint: "ws://localhost:9944",
+    proofServer: "http://localhost:6300",
+    indexerEndpoint: "http://localhost:8080"
+  }
+};
+
+// Wallet integration with Lace
+export class LaceWalletConnector {
+  async connect(): Promise<void> {
+    if (!window.cardano?.lace) {
+      throw new Error("Lace wallet not installed");
+    }
+    
+    const api = await window.cardano.lace.enable();
+    this.walletApi = api;
+  }
+  
+  async signTransaction(tx: any): Promise<string> {
+    return await this.walletApi.signTx(tx);
+  }
+  
+  async getAddress(): Promise<string> {
+    const addresses = await this.walletApi.getUsedAddresses();
+    return addresses[0];
+  }
+}
+```
+
+### Circuit Optimization Best Practices
+
+- **Minimize Constraints**: Each `assert` statement adds ZK constraints
+- **Use Efficient Types**: 
+  - `Bytes<N>` for fixed-size data
+  - `Opaque<"string">` for variable-length private strings
+  - `Counter` for incrementing values
+  - `Map<K,V>` for key-value storage
+- **Batch Operations**: Group multiple operations in single circuit call
+- **Private vs Public**: Use `disclose()` only for public data
+- **Hash Functions**: Built-in `persistentHash` is ZK-optimized
+
+### Midnight Development Environment
+
+```bash
+# Full Midnight development stack
+docker-compose.yml:
+services:
+  midnight-node:
+    image: midnightnetwork/midnight-node:latest
+    ports:
+      - "9944:9944"  # WebSocket RPC
+      - "9933:9933"  # HTTP RPC
+    command: --chain testnet --rpc-external --ws-external
+    
+  proof-server:
+    image: midnightnetwork/proof-server:latest
+    ports:
+      - "6300:6300"
+    command: midnight-proof-server --network testnet
+    
+  indexer:
+    image: midnightnetwork/midnight-indexer:latest
+    ports:
+      - "8080:8080"
+    command: --network testnet --node-endpoint ws://midnight-node:9944
+
+# Start development environment
+docker-compose up -d
+
+# Deploy contract to testnet
+compact compile contracts/consent_anchor.compact build/
+node deploy-contract.js --network testnet --contract build/
+
+# Monitor transactions
+curl http://localhost:8080/api/transactions/recent
+```
+
+### Testnet Integration Checklist
+
+- [ ] Lace Midnight Preview wallet installed and configured
+- [ ] Test tDUST tokens obtained from faucet
+- [ ] Proof server running at localhost:6300
+- [ ] Compact compiler version 0.16+ installed
+- [ ] Contract compiles without errors
+- [ ] Witness functions implemented in TypeScript
+- [ ] Transaction signing working with Lace wallet
+- [ ] Contract deployment successful on testnet
 
 ## 🚀 Performance Considerations
 
@@ -1559,6 +1774,41 @@ export async function authenticateWallet(
   }
 }
 ```
+
+## 🧠 Problem-Solving Tools
+
+### Sequential Thinking for Complex Problems
+
+Use the `#mcp_sequentialthi_sequentialthinking` tool for breaking down complex blockchain development problems:
+
+**When to use:**
+- Designing ZK circuit architectures and optimization strategies
+- Debugging multi-step Midnight integration workflows
+- Planning complex consent management features with privacy considerations
+- Analyzing performance bottlenecks in proof generation
+- Architecting secure cryptographic implementations
+- Troubleshooting cross-component issues (frontend + backend + blockchain)
+
+**Usage pattern:**
+```typescript
+// Example: When designing a complex ZK circuit for batch consent anchoring
+#mcp_sequentialthi_sequentialthinking
+
+// The tool will guide you through:
+// 1. Problem decomposition (what are the constraints?)
+// 2. Circuit design considerations (minimize proof size vs. gas costs)
+// 3. Security analysis (what attack vectors exist?)
+// 4. Implementation planning (witness functions, public inputs)
+// 5. Testing strategy (valid/invalid inputs, edge cases)
+// 6. Performance optimization (batch size, Merkle depth)
+```
+
+**Particularly valuable for:**
+- Multi-step blockchain operations requiring careful sequencing
+- Privacy-preserving architectures where trade-offs must be analyzed
+- Complex error handling across distributed systems
+- Security-critical cryptographic implementations
+- Performance optimization requiring systematic analysis
 
 ## 🔍 Debugging Tools
 
@@ -1931,10 +2181,12 @@ export const monitor = new ConsentMonitor();
 
 - **Midnight Developer Docs**: https://docs.midnight.network - PRIMARY REFERENCE
 - **Compact Language Guide**: https://docs.midnight.network/develop/tutorial
-- **Midnight.js SDK**: https://github.com/midnight-network/midnight-js
-- **Create Midnight App**: https://github.com/kaleababayneh/create-midnight-app
-- **Compact Compiler Manual**: Located in `/compact docs/Compact Compiler Manual Page _ Midnight Docs.pdf`
-- **ZK Circuit Examples**: https://github.com/midnight-network/compact-examples
+- **Compact Language Reference**: https://docs.midnight.network/develop/reference/compact/lang-ref
+- **Midnight APIs**: https://docs.midnight.network/develop/reference/midnight-api
+- **Testnet Faucet**: https://midnight.network/test-faucet/ (get tDUST tokens)
+- **Lace Wallet**: Chrome Web Store - "Lace Midnight Preview" (required for testnet)
+- **Compact Installer**: https://github.com/midnightntwrk/compact/releases/latest
+- **Docker Images**: `midnightnetwork/proof-server`, `midnightnetwork/midnight-node`, `midnightnetwork/midnight-indexer`
 
 ### TypeScript & Development Tools
 
@@ -1964,18 +2216,25 @@ export const monitor = new ConsentMonitor();
 
 - **NEVER LOG USER IDS** - User identifiers must never appear in logs, even in development
 - **ALWAYS HASH USER IDS** - User IDs must be hashed before storage to protect privacy
-- **VERIFY PROOF INTEGRITY** - Always validate Merkle proofs for blockchain anchoring
+- **VERIFY ZK PROOFS** - Always validate zero-knowledge proofs for blockchain anchoring
 - **USE SECURE RANDOMNESS** - Use cryptographically secure random number generation for all keys and nonces
 - **VALIDATE API KEYS** - Always verify API keys before processing consent operations
+- **MIDNIGHT INFRASTRUCTURE REQUIRED** - Full production requires: non-block-producing node, proof server, indexer, and client software
+- **LACE WALLET DEPENDENCY** - Testnet requires Lace Midnight Preview wallet for transaction signing
+- **TESTNET DATA VOLATILITY** - Testnet data is not guaranteed to persist, plan for data loss
 
 ### Development Guidelines
 
-- **NEVER ASSUME OR GUESS** - When in doubt about Compact syntax or Midnight APIs, consult documentation
+- **NEVER ASSUME OR GUESS** - When in doubt about Compact syntax or Midnight APIs, consult https://docs.midnight.network
 - **Always verify smart contract addresses** before deployment or interaction
-- **Keep COPILOT.md updated** when adding new patterns or dependencies
-- **Test Merkle tree generation thoroughly** - Batch anchoring must be reliable and efficient
-- **Document your decisions** - Especially contract design choices and cryptographic implementations
+- **Use exact Compact syntax** - Language is strict about types, use `Bytes<N>`, `Uint<N>`, `Map<K,V>` correctly
+- **Test ZK circuits thoroughly** - Proof generation can be expensive, validate constraints early
+- **Implement witness functions** - All `witness` declarations must be implemented in TypeScript DApp code
+- **Check version compatibility** - Use release compatibility matrix for Compact compiler and examples
+- **Document your decisions** - Especially ZK circuit design choices and privacy trade-offs
 - **Follow the PRD requirements** - Refer to `PRD.md` for functional requirements
+- **Use sequential thinking for complex problems** - Leverage `#mcp_sequentialthi_sequentialthinking` for multi-step blockchain architecture and ZK circuit design
+- **Testnet only** - Current integration targets Midnight testnet (6-second blocks, test tDUST)
 
 ### Hackathon-Specific Notes
 
@@ -2031,6 +2290,47 @@ rg "pattern" -g "*.json" -g "*.env*"
 
 # Test files
 rg "pattern" -g "*test*" -g "*spec*"
+```
+
+## 🌙 Midnight Deployment Workflow
+
+### Contract Deployment to Testnet
+
+```bash
+# 1. Ensure infrastructure is running
+docker run -d -p 6300:6300 midnightnetwork/proof-server -- 'midnight-proof-server --network testnet'
+docker run -d -p 9944:9944 midnightnetwork/midnight-node --chain testnet --rpc-external
+
+# 2. Compile contract
+compact compile contracts/consent_anchor.compact build/
+
+# 3. Deploy using generated bindings
+node scripts/deploy-contract.js --network testnet
+
+# 4. Verify deployment
+curl -X POST http://localhost:9944 \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"state_getStorage","params":["<contract_address>"],"id":1}'
+
+# 5. Update frontend configuration with contract address
+echo "VITE_CONTRACT_ADDRESS=<deployed_address>" >> frontend/.env.local
+```
+
+### Integration Testing Workflow
+
+```bash
+# 1. Start local Midnight stack
+docker-compose -f docker-compose.midnight.yml up -d
+
+# 2. Test contract compilation
+compact compile --skip-zk contracts/consent_anchor.compact build/
+npm run test:contracts
+
+# 3. Test DApp integration
+cd frontend && npm run test:midnight
+
+# 4. Test end-to-end workflow
+npm run test:e2e -- --testNamePattern="consent anchoring"
 ```
 
 ## 🚀 Hackathon Development Workflow
@@ -2100,39 +2400,49 @@ git commit -m "contracts: update deployed addresses for testnet"
 
 ## 🛠️ Compact Compiler Tools
 
-### Available Compact Tools (v0.25.0)
+### Compact Toolchain (Latest Release)
 
-Located in `/Users/amogh/Projects/midnight_hackathon/compactc_v0.25.0_aarch64-darwin/`:
+Install via the official installer (recommended):
 
 ```bash
-# Main compiler
-compactc - Compact language compiler for ZK circuits
+# Install Compact toolchain
+curl --proto '=https' --tlsv1.2 -LsSf \
+  https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
 
-# Supporting tools
-compactc.bin - Core compiler binary
-fixup-compact - Code formatting and fix utility
-format-compact - Automatic code formatting
-zkir - Zero-knowledge intermediate representation tool
+# Update PATH and install latest version
+export PATH="$HOME/.cargo/bin:$PATH"
+compact update
+
+# Available tools after installation
+compact compile  # Main Compact compiler for ZK circuits
+compact format   # Automatic code formatting
+compact check    # Check for toolchain updates
+compact --help   # Full command reference
 ```
 
 ### Compact Compilation Pipeline
 
 ```bash
 # 1. Format Compact code
-format-compact contracts/consent-anchor/src/
+compact format contracts/consent-anchor/consent_anchor.compact
 
-# 2. Compile to circuits
-compactc compile contracts/consent-anchor/src/consent_anchor.compact \
-  --output contracts/consent-anchor/build/ \
-  --optimize
+# 2. Compile to circuits (creates all necessary files)
+compact compile contracts/consent-anchor/consent_anchor.compact build/
+# Creates:
+# - build/contract/index.d.cts (TypeScript types)
+# - build/contract/index.cjs (JavaScript implementation)
+# - build/zkir/*.zkir (ZK circuit files)
+# - build/keys/*.prover and *.verifier (Proving keys)
 
-# 3. Generate TypeScript bindings
-compactc generate-bindings \
-  --input contracts/consent-anchor/build/consent_anchor.json \
-  --output apps/backend/src/contracts/
+# 3. Skip proving key generation for faster development
+compact compile --skip-zk contracts/consent-anchor/consent_anchor.compact build/
 
-# 4. Verify circuit constraints
-zkir analyze contracts/consent-anchor/build/consent_anchor.zkir
+# 4. Set module search path if needed
+export COMPACT_PATH="/path/to/modules:/another/path"
+compact compile contracts/consent-anchor/consent_anchor.compact build/
+
+# 5. Check version compatibility
+compact compile --version
 ```
 
 ### Compact Development Best Practices
@@ -2221,7 +2531,7 @@ export class ContractService {
 
 ### Before Starting Development
 
-- [ ] Compact compiler (`compactc`) is in PATH and working
+- [ ] Compact compiler (`compact compile`) is in PATH and working
 - [ ] Node.js environment is set up with all dependencies
 - [ ] Environment variables are configured (see PRD section 14)
 - [ ] Lace wallet is installed and connected to Midnight testnet

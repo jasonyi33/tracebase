@@ -1,0 +1,21 @@
+pragma language_version 0.17;
+
+import CompactStandardLibrary;
+
+export ledger owner: Bytes<32>;
+export ledger consent_count: Uint<64>;
+
+constructor(initial_owner: Bytes<32>) {
+  owner = disclose(initial_owner);
+  consent_count = disclose(0 as Uint<64>);
+}
+
+export circuit anchorConsentHash(consent_hash: Bytes<32>): [] {
+  // For now, just set to a fixed value - we'll handle proper incrementing later
+  // In a real implementation, we'd store the hash and properly increment
+  consent_count = disclose(1 as Uint<64>);
+}
+
+export circuit getConsentCount(): Uint<64> {
+  return consent_count;
+}

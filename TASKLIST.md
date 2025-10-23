@@ -858,12 +858,19 @@
   
   - [ ] 8.1 Setup Midnight development environment
     - [ ] 8.1.1 Install Midnight CLI tools and Compact compiler
-    - [ ] 8.1.2 Create Midnight testnet wallet and fund with test tokens
-    - [ ] 8.1.3 Export wallet private key to `.env` file (MIDNIGHT_PRIVATE_KEY)
-    - [ ] 8.1.4 Configure Midnight RPC URL in `.env` (MIDNIGHT_RPC_URL)
-    - [ ] 8.1.5 Install Midnight Python SDK: `pip install midnight-sdk` (add to requirements.txt)
-    - [ ] 8.1.6 Test connection: write simple script to query Midnight testnet
-    - [ ] 8.1.7 Commit: "chore: setup Midnight development environment"
+    - [ ] 8.1.2 Setup full Midnight infrastructure (CRITICAL for proper blockchain integration):
+      - Run a full non-block-producing node
+      - Run a local proof server
+      - Run the publish-subscriber indexer
+      - Run the client software
+      - Verify all components are communicating correctly
+    - [ ] 8.1.3 Create Midnight testnet wallet and fund with test tokens
+    - [ ] 8.1.4 Export wallet private key to `.env` file (MIDNIGHT_PRIVATE_KEY)
+    - [ ] 8.1.5 Configure Midnight RPC URL in `.env` (MIDNIGHT_RPC_URL)
+    - [ ] 8.1.6 Install Midnight Python SDK: `pip install midnight-sdk` (add to requirements.txt)
+    - [ ] 8.1.7 Test connection: write simple script to query Midnight testnet
+    - [ ] 8.1.8 Verify Midnight infrastructure health: all nodes synced and responding
+    - [ ] 8.1.9 Commit: "chore: setup Midnight development environment with full node infrastructure"
   
   - [ ] 8.2 Write Midnight smart contract (TDD)
     - [ ] 8.2.1 Study Midnight docs on writing Compact contracts (refer to attached PDF)
@@ -936,11 +943,17 @@
     - [ ] 8.7.4 Commit: "feat: update verification to use real blockchain proofs"
   
   - [ ] 8.8 Performance testing and optimization
-    - [ ] 8.8.1 Test batch anchoring with 100+ consents (measure time and cost)
-    - [ ] 8.8.2 Optimize batch size if needed (trade-off: frequency vs cost)
-    - [ ] 8.8.3 Add monitoring for anchoring failures (alert if >5 failures in 1 hour)
-    - [ ] 8.8.4 Document Midnight costs in README (cost per transaction, estimated monthly cost)
-    - [ ] 8.8.5 Commit: "perf: optimize Midnight anchoring and add monitoring"
+    - [ ] 8.8.1 Verify Midnight infrastructure is running properly before performance testing:
+      - Confirm non-block-producing node is synced and healthy
+      - Verify proof server is responsive and generating proofs
+      - Check publish-subscriber indexer is processing blocks
+      - Validate client software can communicate with all components
+    - [ ] 8.8.2 Test batch anchoring with 100+ consents (measure time and cost)
+    - [ ] 8.8.3 Optimize batch size if needed (trade-off: frequency vs cost)
+    - [ ] 8.8.4 Add monitoring for anchoring failures (alert if >5 failures in 1 hour)
+    - [ ] 8.8.5 Add health checks for Midnight infrastructure components
+    - [ ] 8.8.6 Document Midnight costs in README (cost per transaction, estimated monthly cost)
+    - [ ] 8.8.7 Commit: "perf: optimize Midnight anchoring and add comprehensive monitoring"
   
   - [ ] 8.9 Create Pull Request
     - [ ] 8.9.1 Push branch: `git push origin feat/midnight-blockchain`
@@ -1146,6 +1159,15 @@
 ---
 
 ## Notes
+
+### **CRITICAL: Midnight Blockchain Infrastructure Requirements**
+For proper Midnight blockchain integration (Task 8.0+), you **MUST** run the complete Midnight infrastructure stack:
+- **Non-block-producing node:** Syncs with Midnight network, processes transactions
+- **Local proof server:** Generates zero-knowledge proofs for privacy-preserving operations  
+- **Publish-subscriber indexer:** Indexes blockchain data for efficient querying
+- **Client software:** Interfaces between application and Midnight infrastructure
+
+**⚠️ WARNING:** Attempting to deploy smart contracts or interact with Midnight without all four components running will result in connection failures and transaction errors. Verify all components are healthy before proceeding with blockchain operations.
 
 - **Git Workflow:** Create feature branch for each task, work on branch, create PR when done, get review, merge to `main`
 - **TDD Approach:** For major features marked (TDD), always write tests first, confirm they fail, commit tests, then implement, verify tests pass, commit implementation

@@ -1,0 +1,44 @@
+# Build outputs
+dist/
+build/
+output/
+deployment_output/
+contracts/managed/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+*.pid
+*.seed
+*.pid.lock
+
+# Wallet and deployment secrets
+.wallet-seed
+wallet-info.json
+deployment.json
+
+# Cache directories
+.pytest_cache/
+__pycache__/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+.env.local
+.env.*.local
