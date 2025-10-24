@@ -1,0 +1,53 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "DOCKERFILE",
+    "dockerfilePath": "Dockerfile"
+  },
+  "deploy": {
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+  },
+  "services": [
+    {
+      "name": "backend",
+      "dockerfile": "./backend/Dockerfile",
+      "healthcheck": {
+        "path": "/health",
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3
+      },
+      "autoscaling": {
+        "min": 1,
+        "max": 3,
+        "metrics": {
+          "cpu": {
+            "targetAverage": 80
+          }
+        }
+      }
+    },
+    {
+      "name": "frontend",
+      "dockerfile": "./frontend/Dockerfile",
+      "staticUrl": "/",
+      "healthcheck": {
+        "path": "/",
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3
+      }
+    }
+  ],
+  "variables": {
+    "NODE_ENV": "production",
+    "SUPABASE_URL": "${{ SUPABASE_URL }}",
+    "SUPABASE_KEY": "${{ SUPABASE_KEY }}",
+    "MIDNIGHT_RPC_URL": "${{ MIDNIGHT_RPC_URL }}",
+    "MIDNIGHT_PRIVATE_KEY": "${{ MIDNIGHT_PRIVATE_KEY }}",
+    "MIDNIGHT_CONTRACT_ADDRESS": "${{ MIDNIGHT_CONTRACT_ADDRESS }}",
+    "API_KEY_SECRET": "${{ API_KEY_SECRET }}",
+    "SENTRY_DSN": "${{ SENTRY_DSN }}"
+  }
+}

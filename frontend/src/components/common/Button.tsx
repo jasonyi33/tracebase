@@ -33,12 +33,12 @@ const Button: React.FC<ButtonProps> = ({
 
   // Variant classes
   const variantClasses = {
-    primary: 'bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-500 border border-transparent',
-    secondary: 'bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500 border border-transparent',
-    danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 border border-transparent',
-    success: 'bg-green-600 text-white hover:bg-green-700 focus:ring-green-500 border border-transparent',
-    warning: 'bg-yellow-500 text-white hover:bg-yellow-600 focus:ring-yellow-500 border border-transparent',
-    outline: 'bg-white text-gray-700 hover:bg-gray-50 focus:ring-indigo-500 border border-gray-300',
+    primary: 'bg-gradient-to-r from-midnight-500 to-midnight-600 text-white hover:from-midnight-600 hover:to-midnight-700 focus:ring-midnight-500 border border-transparent shadow-md shadow-midnight-500/20 hover:shadow-midnight-500/30',
+    secondary: 'bg-dark-200 text-gray-200 hover:bg-dark-300 focus:ring-dark-100 border border-dark-100/30',
+    danger: 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 focus:ring-red-500 border border-transparent shadow-md shadow-red-500/20 hover:shadow-red-500/30',
+    success: 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white hover:from-emerald-600 hover:to-emerald-700 focus:ring-emerald-500 border border-transparent shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/30',
+    warning: 'bg-gradient-to-r from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700 focus:ring-amber-500 border border-transparent shadow-md shadow-amber-500/20 hover:shadow-amber-500/30',
+    outline: 'bg-dark-300/50 text-gray-300 hover:bg-dark-200 focus:ring-midnight-500 border border-midnight-600/20 shadow-sm',
   }[variant];
 
   // Full width class

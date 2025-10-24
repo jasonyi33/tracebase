@@ -59,17 +59,30 @@ function App() {
           
           {/* Catch-all route for 404 */}
           <Route path="*" element={
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
-              <div className="max-w-md w-full">
+            <div className="min-h-screen flex items-center justify-center bg-dark-500 relative overflow-hidden">
+              {/* Background elements */}
+              <div className="absolute inset-0 bg-hero-pattern opacity-5 z-0"></div>
+              <div className="absolute inset-0 bg-gradient-radial from-dark-400 to-dark-600 opacity-90 z-0"></div>
+              <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-midnight-600 opacity-10 blur-3xl animate-pulse-slow z-0"></div>
+              
+              {/* Content */}
+              <div className="max-w-md w-full relative z-10">
                 <div className="text-center">
-                  <h1 className="text-9xl font-bold text-gray-900">404</h1>
-                  <p className="mt-4 text-lg text-gray-600">Page not found</p>
-                  <div className="mt-6">
+                  <h1 className="text-9xl font-bold text-gradient bg-gradient-to-r from-midnight-400 to-neon-blue">404</h1>
+                  <p className="mt-4 text-xl text-gray-300">Page not found</p>
+                  <div className="mt-8">
                     <a
                       href="/dashboard"
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      className="inline-flex items-center px-5 py-2.5 rounded-lg 
+                               bg-gradient-to-r from-midnight-500 to-midnight-600
+                               hover:from-midnight-600 hover:to-midnight-700
+                               text-white font-medium transition-all duration-300
+                               shadow-lg shadow-midnight-500/30 hover:shadow-midnight-500/50"
                     >
-                      Go to Dashboard
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clipRule="evenodd" />
+                      </svg>
+                      Back to Dashboard
                     </a>
                   </div>
                 </div>
