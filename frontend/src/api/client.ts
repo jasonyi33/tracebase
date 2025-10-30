@@ -1,18 +1,18 @@
 import axios from 'axios';
 import type { AxiosInstance } from 'axios';
-import type { 
-  CreateConsentRequest, 
-  CreateConsentResponse, 
-  ConsentRecord, 
-  ConsentPolicy, 
-  ApiKey, 
+import type {
+  CreateConsentRequest,
+  CreateConsentResponse,
+  ConsentRecord,
+  ConsentPolicy,
+  ApiKey,
   RevokeConsentRequest,
   AnalyticsData
 } from '../types';
 
 export class ApiClient {
   private client: AxiosInstance;
-  
+
   constructor(baseURL: string, token: string | null = null) {
     this.client = axios.create({
       baseURL,
@@ -49,11 +49,11 @@ export class ApiClient {
             localStorage.removeItem('authToken');
             window.location.href = '/login';
           }
-          
+
           // Return the error response for handling by the caller
           return Promise.reject(error.response.data);
         }
-        
+
         // Network errors, server down, etc.
         return Promise.reject({
           message: 'Unable to connect to the server. Please check your internet connection.',
@@ -100,14 +100,16 @@ export class ApiClient {
   }
 
   public async getUserConsents(userId: string): Promise<ConsentRecord[]> {
-    const response = await this.client.get(`/api/v1/consents/user/${userId}`);
+    const response = await this.client.get('/api/v1/consents', {
+      params: { user_id: userId }
+    });
     return response.data;
   }
 
-  public async getConsents(filters?: { 
-    status?: string; 
-    policyId?: string; 
-    page?: number; 
+  public async getConsents(filters?: {
+    status?: string;
+    policyId?: string;
+    page?: number;
     limit?: number;
     search?: string;
   }): Promise<{ data: ConsentRecord[]; total: number; page: number; limit: number }> {
@@ -116,7 +118,7 @@ export class ApiClient {
   }
 
   public async revokeConsent(consentId: string, data: RevokeConsentRequest = {}): Promise<ConsentRecord> {
-    const response = await this.client.post(`/api/v1/consents/${consentId}/revoke`, data);
+    const response = await this.client.delete(`/api/v1/consents/${consentId}`, { data });
     return response.data;
   }
 

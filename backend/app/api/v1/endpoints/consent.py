@@ -8,14 +8,14 @@ from app.core.security import get_api_key, get_secret_key
 router = APIRouter()
 consent_service = ConsentService()
 
-@router.post("/consent", response_model=ConsentResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/consents", response_model=ConsentResponse, status_code=status.HTTP_201_CREATED)
 async def create_consent(
     consent_data: ConsentCreate,
     api_key_data: dict = Depends(get_api_key)
 ):
     """
     Record a new consent event.
-    
+
     This endpoint can be called with either publishable or secret API keys.
     """
     try:
@@ -36,14 +36,14 @@ async def create_consent(
             detail=f"Failed to create consent: {str(e)}"
         )
 
-@router.get("/consent/{consent_id}", response_model=ConsentDetail)
+@router.get("/consents/{consent_id}", response_model=ConsentDetail)
 async def get_consent(
     consent_id: str,
     api_key_data: dict = Depends(get_secret_key)  # Secret key required
 ):
     """
     Get details of a specific consent record.
-    
+
     This endpoint requires a secret API key.
     """
     try:
@@ -53,14 +53,14 @@ async def get_consent(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Consent record with ID {consent_id} not found"
             )
-        
+
         # Verify that the consent belongs to the company
         if consent.company_id != api_key_data["company_id"]:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You don't have permission to access this consent record"
             )
-        
+
         return consent.to_dict()
     except HTTPException:
         raise
@@ -70,7 +70,7 @@ async def get_consent(
             detail=f"Failed to retrieve consent: {str(e)}"
         )
 
-@router.delete("/consent/{consent_id}", response_model=ConsentDetail)
+@router.delete("/consents/{consent_id}", response_model=ConsentDetail)
 async def revoke_consent(
     consent_id: str,
     revoke_data: ConsentRevoke,
@@ -78,7 +78,7 @@ async def revoke_consent(
 ):
     """
     Revoke a specific consent record.
-    
+
     This endpoint requires a secret API key.
     """
     try:
@@ -89,13 +89,13 @@ async def revoke_consent(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Consent record with ID {consent_id} not found"
             )
-        
+
         if consent.company_id != api_key_data["company_id"]:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You don't have permission to revoke this consent record"
             )
-        
+
         # Revoke the consent
         revoked_consent = await consent_service.revoke_consent(consent_id, revoke_data.reason)
         return revoked_consent.to_dict()
@@ -107,14 +107,14 @@ async def revoke_consent(
             detail=f"Failed to revoke consent: {str(e)}"
         )
 
-@router.post("/consent/batch-revoke", response_model=ConsentBatchRevokeResponse)
+@router.post("/consents/batch-revoke", response_model=ConsentBatchRevokeResponse)
 async def batch_revoke_consents(
     revoke_data: ConsentBatchRevoke,
     api_key_data: dict = Depends(get_secret_key)  # Secret key required
 ):
     """
     Revoke all consent records for a specific user.
-    
+
     This endpoint requires a secret API key.
     """
     try:
@@ -123,10 +123,10 @@ async def batch_revoke_consents(
             api_key_data["company_id"],
             revoke_data.reason
         )
-        
+
         # Convert UUID objects to strings if needed
         consent_ids = [str(cid) if not isinstance(cid, str) else cid for cid in result["consent_ids"]]
-        
+
         return {
             "revoked_count": result["revoked_count"],
             "consent_ids": consent_ids
@@ -137,7 +137,7 @@ async def batch_revoke_consents(
             detail=f"Failed to batch revoke consents: {str(e)}"
         )
 
-@router.get("/consent", response_model=dict)
+@router.get("/consents", response_model=dict)
 async def list_consents(
     user_id: Optional[str] = None,
     policy_id: Optional[str] = None,
@@ -148,7 +148,7 @@ async def list_consents(
 ):
     """
     List consent records with optional filtering.
-    
+
     This endpoint requires a secret API key.
     """
     try:
@@ -160,7 +160,7 @@ async def list_consents(
             limit=limit,
             cursor=cursor
         )
-        
+
         return result
     except Exception as e:
         raise HTTPException(
