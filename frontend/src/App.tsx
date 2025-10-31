@@ -50,6 +50,7 @@ function App() {
               <Route path="consents" element={<Consents />} />
               <Route path="consents/:consentId" element={<ConsentDetail />} />
               <Route path="analytics" element={<Analytics />} />
+              <Route path="settings" element={<Navigate to="/dashboard/settings/company" replace />} />
               <Route path="settings/company" element={<CompanySettings />} />
               <Route path="settings/account" element={<AccountSettings />} />
             </Route>
