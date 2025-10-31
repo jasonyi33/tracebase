@@ -5,7 +5,7 @@ import logging
 import sys
 from contextlib import asynccontextmanager
 
-from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys
+from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics
 from app.core.config import settings
 from app.db.database import get_supabase
 from app.services.mock_blockchain_service import MockBlockchainService
@@ -84,6 +84,7 @@ app.include_router(policies.router, prefix="/api/v1", tags=["policies"])
 app.include_router(verification.router, prefix="/api/v1", tags=["verification"])
 app.include_router(ccpa.router, prefix="/api/v1", tags=["ccpa"])
 app.include_router(api_keys.router, prefix="/api/v1", tags=["api-keys"])
+app.include_router(analytics.router, prefix="/api/v1", tags=["analytics"])
 
 @app.get("/")
 def root():
