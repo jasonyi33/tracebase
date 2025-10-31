@@ -262,7 +262,7 @@ const Analytics = () => {
             </div>
             <div className="relative z-10">
               <p className="text-sm text-white/60 uppercase tracking-wider mb-2">Revocation Rate</p>
-              <p className="text-5xl font-bold text-white">{revocationRate}%</p>
+              <p className="text-5xl font-bold text-white">{revocationRate.toFixed(1)}%</p>
             </div>
           </div>
 
@@ -273,7 +273,7 @@ const Analytics = () => {
             </div>
             <div className="relative z-10">
               <p className="text-sm text-white/60 uppercase tracking-wider mb-2">Anchoring Success</p>
-              <p className="text-5xl font-bold text-white">{anchoringRate}%</p>
+              <p className="text-5xl font-bold text-white">{anchoringRate.toFixed(1)}%</p>
             </div>
           </div>
         </div>
