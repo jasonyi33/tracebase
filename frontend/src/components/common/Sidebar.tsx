@@ -40,23 +40,23 @@ const Sidebar = () => {
   const isExpanded = isLocked || isHovered;
   
   return (
-    <div 
+    <div
       className="hidden md:flex md:flex-shrink-0 relative z-10"
       onMouseEnter={() => !isLocked && setIsHovered(true)}
       onMouseLeave={() => !isLocked && setIsHovered(false)}
     >
       <div className={`flex flex-col transition-all duration-300 ease-in-out ${
-        isExpanded ? 'w-64' : 'w-16'
+        isExpanded ? 'w-48' : 'w-16'
       }`}>
         <div className="flex flex-col h-full glass bg-dark-300/20 border-r border-white/[0.05]">
           {/* Logo area with toggle button */}
           <div className="h-16 flex items-center justify-between px-4 border-b border-dark-100/10">
             {isExpanded && (
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">TB</span>
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center">
+                  <span className="text-white font-bold text-sm" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>TB</span>
                 </div>
-                <span className="text-white font-bold text-lg tracking-tight">TraceBase</span>
+                <span className="text-white font-bold text-lg tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.02em' }}>Tracebase</span>
               </div>
             )}
             <button
@@ -105,30 +105,31 @@ const Sidebar = () => {
                     onMouseEnter={() => setHoveredItem(item.name)}
                     onMouseLeave={() => setHoveredItem(null)}
                     className={`
-                      relative group flex items-center px-3 py-3 text-sm font-medium rounded-xl
-                      transition-all duration-300 ease-in-out
+                      relative group flex items-center px-3 py-3 text-base font-medium rounded-xl uppercase
+                      transition-all duration-300 ease-in-out border tracking-tight
                       ${isActive
-                        ? 'bg-gradient-to-r from-pink-600/20 to-purple-600/20 text-white shadow-lg shadow-pink-600/10 border border-pink-500/30'
-                        : 'text-gray-300 hover:bg-pink-500/10 hover:text-white hover:border hover:border-pink-500/20'
+                        ? 'bg-gradient-to-r from-violet-600/20 to-blue-600/20 text-white/70 shadow-lg shadow-violet-600/10 border-white/10'
+                        : 'text-white/60 hover:bg-gradient-to-r hover:from-violet-600/15 hover:to-blue-600/15 hover:text-white/70 border-transparent hover:border-white/10'
                       }
                     `}
+                    style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}
                     title={!isExpanded ? item.name : undefined}
                   >
                     {/* Active indicator */}
                     {isActive && (
-                      <span className="absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-pink-500 rounded-r-md" />
+                      <span className="absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-gradient-to-b from-violet-400 to-blue-500 rounded-r-md" />
                     )}
-                    
+
                     {/* Hover glow effect */}
                     {(isActive || hoveredItem === item.name) && (
-                      <span className="absolute inset-0 rounded-xl bg-pink-600/10 animate-glow -z-10"></span>
+                      <span className="absolute inset-0 rounded-xl bg-violet-600/10 animate-glow -z-10"></span>
                     )}
-                    
+
                     <svg
                       className={`${isExpanded ? 'mr-3' : 'mx-auto'} flex-shrink-0 h-5 w-5 transition-all duration-200 ${
-                        isActive 
-                          ? 'text-pink-400' 
-                          : 'text-gray-400 group-hover:text-pink-400'
+                        isActive
+                          ? 'text-violet-400'
+                          : 'text-gray-400 group-hover:text-violet-400'
                       }`}
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
@@ -144,42 +145,12 @@ const Sidebar = () => {
                       />
                     </svg>
                     {isExpanded && (
-                      <span className="font-medium tracking-wide whitespace-nowrap">{item.name}</span>
+                      <span className="font-medium tracking-tight whitespace-nowrap">{item.name}</span>
                     )}
                   </Link>
                 );
               })}
             </nav>
-            
-            {/* Bottom section */}
-            {isExpanded && (
-              <div className="px-4 py-6">
-                <div className="px-3 py-4 rounded-xl bg-dark-200/50 border border-pink-600/20">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <svg 
-                        xmlns="http://www.w3.org/2000/svg" 
-                        fill="none" 
-                        viewBox="0 0 24 24" 
-                        strokeWidth={1.5} 
-                        stroke="currentColor" 
-                        className="w-8 h-8 text-pink-400"
-                      >
-                        <path 
-                          strokeLinecap="round" 
-                          strokeLinejoin="round" 
-                          d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
-                        />
-                      </svg>
-                    </div>
-                    <div className="ml-3">
-                      <p className="text-xs font-medium text-gray-300">Verified with</p>
-                      <p className="text-sm font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">Midnight Blockchain</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>
