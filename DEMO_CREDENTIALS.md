@@ -12,14 +12,19 @@ For testing the Tracebase dashboard locally, use these credentials:
 The demo authentication bypasses the backend API for quick testing:
 
 1. When you enter the demo credentials on the login page, the app:
+   - Calls the `loginDemo()` method in the auth store
    - Creates a mock authentication token
    - Sets up a mock user profile (role: admin)
-   - Saves auth state to localStorage via Zustand
+   - Saves auth state to localStorage via Zustand persist middleware
    - Redirects you to the dashboard
 
 2. The auth state persists across page refreshes using localStorage
 
 3. Protected routes require authentication - if not logged in, you'll be redirected to `/login`
+
+## Recent Fixes
+
+**Authentication Fix (2025-10-31)**: Fixed login redirect bug where users were being redirected back to login after entering demo credentials. The issue was caused by incorrectly calling `setState()` on the Zustand hook instead of using the store's proper update mechanism. Now uses dedicated `loginDemo()` method that properly triggers Zustand's persist middleware.
 
 ## Testing the Dashboard
 
