@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../api/client';
+import mockDataService from '../services/mockDataService';
 
 const DashboardHome = () => {
   const [stats, setStats] = useState({
@@ -8,6 +9,9 @@ const DashboardHome = () => {
     activeConsents: 0,
     revocationRate: 0,
     pendingAnchors: 0,
+    thisMonthNew: 0,
+    growthPercentage: 0,
+    activeRatePercentage: 0,
   });
 
   const [isLoading, setIsLoading] = useState(true);
@@ -21,14 +25,22 @@ const DashboardHome = () => {
           activeConsents: analytics.activeConsents,
           revocationRate: analytics.revocationRate,
           pendingAnchors: analytics.anchoringStatus.pending,
+          thisMonthNew: analytics.trends?.thisMonth || 0,
+          growthPercentage: analytics.trends?.growthRate || 0,
+          activeRatePercentage: (analytics.activeConsents / analytics.totalConsents) * 100,
         });
       } catch (error) {
         console.error('Failed to fetch analytics:', error);
+        // Use calculated mock data instead of hardcoded values
+        const mockStats = mockDataService.getStats();
         setStats({
-          totalConsents: 15247,
-          activeConsents: 14891,
-          revocationRate: 2.3,
-          pendingAnchors: 89,
+          totalConsents: mockStats.totalConsents,
+          activeConsents: mockStats.activeConsents,
+          revocationRate: mockStats.revocationRate,
+          pendingAnchors: mockStats.pendingAnchors,
+          thisMonthNew: mockStats.thisMonthNew,
+          growthPercentage: mockStats.growthPercentage,
+          activeRatePercentage: (mockStats.activeConsents / mockStats.totalConsents) * 100,
         });
       } finally {
         setIsLoading(false);
@@ -107,11 +119,11 @@ const DashboardHome = () => {
                 <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                   <div>
                     <p className="text-xs text-white/60 tracking-tight uppercase mb-1">This Month</p>
-                    <p className="text-xl font-bold text-white tracking-tight">+1,852</p>
+                    <p className="text-xl font-bold text-white tracking-tight">+{stats.thisMonthNew.toLocaleString()}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-white/60 tracking-tight uppercase mb-1">Growth</p>
-                    <p className="text-xl font-bold text-emerald-400 tracking-tight">↑ 12.5%</p>
+                    <p className="text-xl font-bold text-emerald-400 tracking-tight">↑ {stats.growthPercentage.toFixed(1)}%</p>
                   </div>
                 </div>
               </div>
@@ -141,7 +153,7 @@ const DashboardHome = () => {
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
                   <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
-                  <span className="text-xs font-medium text-emerald-400 tracking-wider uppercase">Active Rate: 97.7%</span>
+                  <span className="text-xs font-medium text-emerald-400 tracking-wider uppercase">Active Rate: {stats.activeRatePercentage.toFixed(1)}%</span>
                 </div>
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
                   <svg className="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -156,7 +168,7 @@ const DashboardHome = () => {
 
                 <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                   <div className="flex-1 h-3 bg-white/5 rounded-full overflow-hidden relative mb-2">
-                    <div className="h-full bg-gradient-to-r from-emerald-400 via-emerald-500 to-green-400 rounded-full transition-all duration-1000 ease-out" style={{ width: '97.7%' }}></div>
+                    <div className="h-full bg-gradient-to-r from-emerald-400 via-emerald-500 to-green-400 rounded-full transition-all duration-1000 ease-out" style={{ width: `${stats.activeRatePercentage.toFixed(1)}%` }}></div>
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer"></div>
                   </div>
                   <p className="text-xs text-white/60 tracking-tight text-center uppercase">Active consent rate</p>
