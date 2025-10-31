@@ -48,30 +48,14 @@ const DashboardHome = () => {
         <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }}></div>
       </div>
 
-      {/* Floating Particles - FULL PAGE */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        {[...Array(35)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-pink-400/50 rounded-full animate-float"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${i * 0.3}s`,
-              animationDuration: `${3 + Math.random() * 3}s`
-            }}
-          />
-        ))}
-      </div>
-
       {/* Hero Section with Sophisticated Typography */}
       <div className="relative space-y-6 text-center w-full px-4 z-10">
         <div className="flex items-center justify-center gap-4">
-          <div className="h-px w-16 bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent animate-pulse"></div>
-          <span className="text-indigo-400/70 text-sm font-medium tracking-[0.3em] uppercase">
+          <div className="h-px w-16 bg-gradient-to-r from-transparent via-violet-400/70 to-transparent animate-pulse"></div>
+          <span className="animate-gradient bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-[length:200%_auto] bg-clip-text text-transparent text-sm font-medium tracking-[0.3em] uppercase">
             Dashboard Overview
           </span>
-          <div className="h-px w-16 bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent animate-pulse"></div>
+          <div className="h-px w-16 bg-gradient-to-r from-transparent via-violet-400/70 to-transparent animate-pulse"></div>
         </div>
         <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.04em' }}>
           <span className="bg-gradient-to-br from-white via-white to-gray-400 bg-clip-text text-transparent block">
