@@ -16,7 +16,7 @@ const Login = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuthStore();
+  const { login, loginDemo } = useAuthStore();
 
   const locationState = location.state as LocationState;
   const from = locationState?.from?.pathname || '/dashboard';
@@ -29,24 +29,7 @@ const Login = () => {
     try {
       // For demo purposes: bypass auth if using demo credentials
       if (email === 'demo@tracebase.io' && password === 'demo123') {
-        // Mock successful login
-        const mockToken = 'demo-token-' + Date.now();
-        const mockUser = {
-          id: 'demo-user-id',
-          email: 'demo@tracebase.io',
-          company_id: 'demo-company',
-          role: 'admin' as const
-        };
-
-        // Manually set auth state
-        useAuthStore.setState({
-          isAuthenticated: true,
-          user: mockUser,
-          token: mockToken,
-          error: null,
-          isLoading: false,
-        });
-
+        loginDemo();
         navigate(from, { replace: true });
         return;
       }

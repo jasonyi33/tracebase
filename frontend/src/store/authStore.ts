@@ -16,6 +16,7 @@ interface AuthState {
   error: string | null;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
+  loginDemo: () => void;
   logout: () => Promise<void>;
   checkAuth: () => Promise<boolean>;
   clearError: () => void;
@@ -32,12 +33,12 @@ export const useAuthStore = create<AuthState>()(
       
       login: async (email: string, password: string) => {
         set({ isLoading: true, error: null });
-        
+
         try {
           const { token, user } = await apiClient.login(email, password);
-          
+
           apiClient.setAuthToken(token);
-          
+
           set({
             isLoading: false,
             isAuthenticated: true,
@@ -57,7 +58,25 @@ export const useAuthStore = create<AuthState>()(
           throw error;
         }
       },
-      
+
+      loginDemo: () => {
+        const mockToken = 'demo-token-' + Date.now();
+        const mockUser: User = {
+          id: 'demo-user-id',
+          email: 'demo@tracebase.io',
+          company_id: 'demo-company',
+          role: 'admin'
+        };
+
+        set({
+          isAuthenticated: true,
+          user: mockUser,
+          token: mockToken,
+          error: null,
+          isLoading: false,
+        });
+      },
+
       logout: async () => {
         set({ isLoading: true });
         
