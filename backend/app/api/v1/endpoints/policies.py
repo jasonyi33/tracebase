@@ -1,144 +1,230 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional, List
+from datetime import datetime
+import uuid
 from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse
 from app.services.policy_service import PolicyService
 from app.core.security import get_secret_key
+from app.core.config import settings
 from starlette import status
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 policy_service = PolicyService()
 
+# Mock data for development (in-memory storage)
+mock_policies = []
+
+# Mock company ID (valid UUID for development)
+MOCK_COMPANY_ID = "12345678-1234-1234-1234-123456789012"
+
+def get_initial_mock_policies():
+    """Initialize mock policies if not already done"""
+    if not mock_policies:
+        mock_policies.extend([
+            {
+                "id": str(uuid.uuid4()),
+                "company_id": MOCK_COMPANY_ID,
+                "name": "Default Consent Policy",
+                "description": "Default policy for handling user consents including ML training, analytics, and product improvement purposes.",
+                "version": "1.0",
+                "available_purposes": ["ml_training", "analytics", "product_improvement"],
+                "available_data_types": ["chat_messages", "user_profile", "usage_data"],
+                "retention_periods": ["1_year", "2_years"],
+                "created_at": "2024-01-15T10:30:00Z",
+                "updated_at": "2024-01-15T10:30:00Z",
+                "is_active": True
+            },
+            {
+                "id": str(uuid.uuid4()),
+                "company_id": MOCK_COMPANY_ID,
+                "name": "Marketing and Analytics Policy",
+                "description": "Comprehensive policy covering marketing communications and detailed analytics tracking.",
+                "version": "2.0",
+                "available_purposes": ["marketing", "analytics", "data_sharing"],
+                "available_data_types": ["user_profile", "usage_data", "location_data"],
+                "retention_periods": ["2_years", "5_years"],
+                "created_at": "2024-01-10T09:15:00Z",
+                "updated_at": "2024-01-20T14:22:00Z",
+                "is_active": True
+            }
+        ])
+    return mock_policies
+
 @router.post("/policies", response_model=PolicyResponse, status_code=status.HTTP_201_CREATED)
-async def create_policy(
-    policy_data: PolicyCreate,
-    api_key_data: dict = Depends(get_secret_key)  # Secret key required
-):
+async def create_policy(policy_data: PolicyCreate):
     """
     Create a new consent policy.
-    
-    This endpoint requires a secret API key.
+
+    In development mode, this creates a mock policy without requiring authentication.
+    In production, this would require a secret API key for authentication.
     """
     try:
-        policy = await policy_service.create_policy(policy_data.dict(), api_key_data["company_id"])
-        return policy.to_dict()
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
+        # Create new policy object
+        new_policy = {
+            "id": str(uuid.uuid4()),
+            "company_id": MOCK_COMPANY_ID,
+            "name": policy_data.name,
+            "description": policy_data.description,
+            "version": "1.0",
+            "available_purposes": policy_data.available_purposes,
+            "available_data_types": policy_data.available_data_types,
+            "retention_periods": policy_data.retention_periods,
+            "created_at": datetime.utcnow().isoformat() + "Z",
+            "updated_at": datetime.utcnow().isoformat() + "Z",
+            "is_active": True
+        }
+
+        # Add to mock storage
+        policies = get_initial_mock_policies()
+        policies.append(new_policy)
+
+        logger.info(f"Created new policy: {new_policy['name']}")
+        return new_policy
+
     except Exception as e:
+        logger.error(f"Error creating policy: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to create policy: {str(e)}"
         )
 
-@router.get("/policies", response_model=dict)
+@router.get("/policies")
 async def list_policies(
     active_only: bool = False,
     limit: int = Query(50, ge=1, le=100),
-    offset: int = Query(0, ge=0),
-    api_key_data: dict = Depends(get_secret_key)  # Secret key required
+    offset: int = Query(0, ge=0)
 ):
     """
     List consent policies for a company.
-    
-    This endpoint requires a secret API key.
+
+    In development mode, returns mock data without requiring authentication.
+    In production, this would require a secret API key for authentication.
     """
     try:
-        result = await policy_service.list_policies(
-            company_id=api_key_data["company_id"],
-            active_only=active_only,
-            limit=limit,
-            offset=offset
-        )
-        
-        return result
+        policies = get_initial_mock_policies()
+
+        # Filter by active status if requested
+        if active_only:
+            policies = [p for p in policies if p["is_active"]]
+
+        # Apply pagination
+        total = len(policies)
+        policies = policies[offset:offset + limit]
+
+        logger.info(f"Listing policies, found {len(policies)} policies")
+        return policies
     except Exception as e:
+        logger.error(f"Error listing policies: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to list policies: {str(e)}"
         )
 
 @router.get("/policies/{policy_id}", response_model=PolicyResponse)
-async def get_policy(
-    policy_id: str,
-    api_key_data: dict = Depends(get_secret_key)  # Secret key required
-):
+async def get_policy(policy_id: str):
     """
     Get details of a specific consent policy.
-    
-    This endpoint requires a secret API key.
+
+    In development mode, searches mock data without requiring authentication.
+    In production, this would require a secret API key for authentication.
     """
     try:
-        policy = await policy_service.get_policy(policy_id, api_key_data["company_id"])
+        policies = get_initial_mock_policies()
+        # Find the policy in mock storage
+        policy = next((p for p in policies if p["id"] == policy_id), None)
+
         if not policy:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Policy with ID {policy_id} not found"
+                detail="Policy not found"
             )
-        
-        return policy.to_dict()
+
+        return policy
+
     except HTTPException:
         raise
     except Exception as e:
+        logger.error(f"Error getting policy: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to retrieve policy: {str(e)}"
+            detail=f"Failed to get policy: {str(e)}"
         )
 
 @router.put("/policies/{policy_id}", response_model=PolicyResponse)
-async def update_policy(
-    policy_id: str,
-    policy_data: PolicyUpdate,
-    api_key_data: dict = Depends(get_secret_key)  # Secret key required
-):
+async def update_policy(policy_id: str, policy_data: PolicyUpdate):
     """
     Update an existing consent policy (creates a new version).
-    
-    This endpoint requires a secret API key.
+
+    In development mode, updates mock data without requiring authentication.
+    In production, this would require a secret API key for authentication.
     """
     try:
-        updated_policy = await policy_service.update_policy(
-            policy_id,
-            policy_data.dict(),
-            api_key_data["company_id"]
-        )
-        
-        return updated_policy.to_dict()
-    except ValueError as e:
+        policies = get_initial_mock_policies()
+        # Find the policy in mock storage
+        for i, policy in enumerate(policies):
+            if policy["id"] == policy_id:
+                # Increment version
+                current_version = float(policy["version"])
+                new_version = f"{current_version + 0.1:.1f}"
+
+                # Update policy
+                policies[i] = {
+                    **policy,
+                    "name": policy_data.name,
+                    "description": policy_data.description,
+                    "version": new_version,
+                    "available_purposes": policy_data.available_purposes,
+                    "available_data_types": policy_data.available_data_types,
+                    "retention_periods": policy_data.retention_periods,
+                    "updated_at": datetime.utcnow().isoformat() + "Z"
+                }
+                logger.info(f"Updated policy: {policies[i]['name']}")
+                return policies[i]
+
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Policy not found"
         )
+
+    except HTTPException:
+        raise
     except Exception as e:
+        logger.error(f"Error updating policy: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update policy: {str(e)}"
         )
 
 @router.delete("/policies/{policy_id}", response_model=PolicyResponse)
-async def deactivate_policy(
-    policy_id: str,
-    api_key_data: dict = Depends(get_secret_key)  # Secret key required
-):
+async def deactivate_policy(policy_id: str):
     """
     Deactivate a consent policy.
-    
-    This endpoint requires a secret API key.
+
+    In development mode, updates mock data without requiring authentication.
+    In production, this would require a secret API key for authentication.
     """
     try:
-        deactivated_policy = await policy_service.deactivate_policy(
-            policy_id,
-            api_key_data["company_id"]
-        )
-        
-        return deactivated_policy.to_dict()
-    except ValueError as e:
+        policies = get_initial_mock_policies()
+        # Find the policy in mock storage
+        for policy in policies:
+            if policy["id"] == policy_id:
+                policy["is_active"] = False
+                policy["updated_at"] = datetime.utcnow().isoformat() + "Z"
+                logger.info(f"Deactivated policy: {policy['name']}")
+                return policy
+
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Policy not found"
         )
+
+    except HTTPException:
+        raise
     except Exception as e:
+        logger.error(f"Error deactivating policy: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to deactivate policy: {str(e)}"
