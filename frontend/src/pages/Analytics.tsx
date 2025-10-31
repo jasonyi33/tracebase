@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useConsentsList } from '../hooks/useConsents';
 import { usePolicies } from '../hooks/usePolicies';
 import { useApiKeys } from '../hooks/useApiKeys';
 import mockDataService from '../services/mockDataService';
+import apiClient from '../api/client';
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -42,16 +43,38 @@ const Analytics = () => {
   // Date range state for filtering
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d' | 'all'>('30d');
 
-  // Get calculated mock data
+  // State for analytics data from backend
+  const [analyticsData, setAnalyticsData] = useState<any>(null);
+
+  // Fetch analytics data from backend
+  useEffect(() => {
+    const fetchAnalytics = async () => {
+      try {
+        const response = await apiClient.getAnalytics(dateRange);
+        setAnalyticsData(response.data);
+      } catch (error) {
+        console.error('Failed to fetch analytics from backend:', error);
+        // Fallback to mock data
+        setAnalyticsData(mockDataService.getAnalyticsData());
+      }
+    };
+
+    fetchAnalytics();
+  }, [dateRange]);
+
+  // Get calculated mock data as fallback
   const mockStats = mockDataService.getStats();
   const mockAnalytics = mockDataService.getAnalyticsData();
 
-  // Calculate metrics (use API data if available, otherwise use calculated mock data)
-  const totalConsents = consentsData?.total || mockStats.totalConsents;
-  const activeConsents = mockStats.activeConsents;
-  const revocationRate = mockStats.revocationRate;
-  const anchoringRate = mockStats.anchoringSuccessRate;
-  const growthRate = mockStats.growthPercentage;
+  // Use backend data if available, otherwise use mock data
+  const backendSummary = analyticsData?.summary;
+
+  // Calculate metrics (use backend data if available, otherwise use calculated mock data)
+  const totalConsents = backendSummary?.total_consents || consentsData?.total || mockStats.totalConsents;
+  const activeConsents = backendSummary?.active_consents || mockStats.activeConsents;
+  const revocationRate = backendSummary?.revocation_rate || mockStats.revocationRate;
+  const anchoringRate = backendSummary?.anchoring_success_rate || mockStats.anchoringSuccessRate;
+  const growthRate = backendSummary?.growth_percentage || mockStats.growthPercentage;
 
   // Enhanced time-series data (30 days)
   const consentsByDay = [
@@ -94,15 +117,26 @@ const Analytics = () => {
     revocations: day.revocations
   }));
 
-  const statusBreakdown = [
-    { name: 'Anchored', value: mockStats.anchoredConsents, color: '#34d399' },
-    { name: 'Pending', value: mockStats.pendingAnchors, color: '#60a5fa' },
-    { name: 'Revoked', value: mockStats.revokedConsents, color: '#fbbf24' },
-  ];
+  // Use backend status breakdown if available, otherwise use mock
+  const statusBreakdown = analyticsData?.status_breakdown
+    ? analyticsData.status_breakdown.map((item: any) => ({
+        name: item.status,
+        value: item.count,
+        color: item.status === 'Active' ? '#34d399' : '#fbbf24',
+      })).concat([{
+        name: 'Pending',
+        value: backendSummary?.pending_anchors || mockStats.pendingAnchors,
+        color: '#60a5fa',
+      }])
+    : [
+        { name: 'Anchored', value: mockStats.anchoredConsents, color: '#34d399' },
+        { name: 'Pending', value: mockStats.pendingAnchors, color: '#60a5fa' },
+        { name: 'Revoked', value: mockStats.revokedConsents, color: '#fbbf24' },
+      ];
 
-  // Use calculated breakdowns from mock data service
-  const purposesBreakdown = mockAnalytics.purposeBreakdown;
-  const dataTypeBreakdown = mockAnalytics.dataTypeBreakdown;
+  // Use backend breakdowns if available, otherwise use mock data
+  const purposesBreakdown = analyticsData?.purpose_breakdown || mockAnalytics.purposeBreakdown;
+  const dataTypeBreakdown = analyticsData?.data_type_breakdown || mockAnalytics.dataTypeBreakdown;
 
   // Purpose + Data Type cross-analysis
   const crossAnalysisData = [
