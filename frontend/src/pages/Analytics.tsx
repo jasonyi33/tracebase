@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useConsentsList } from '../hooks/useConsents';
 import { usePolicies } from '../hooks/usePolicies';
 import { useApiKeys } from '../hooks/useApiKeys';
+import mockDataService from '../services/mockDataService';
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -41,12 +42,16 @@ const Analytics = () => {
   // Date range state for filtering
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d' | 'all'>('30d');
 
-  // Calculate metrics
-  const totalConsents = consentsData?.total || 15247;
-  const activeConsents = 14891;
-  const revocationRate = 2.3;
-  const anchoringRate = 97.7;
-  const growthRate = 12.4;
+  // Get calculated mock data
+  const mockStats = mockDataService.getStats();
+  const mockAnalytics = mockDataService.getAnalyticsData();
+
+  // Calculate metrics (use API data if available, otherwise use calculated mock data)
+  const totalConsents = consentsData?.total || mockStats.totalConsents;
+  const activeConsents = mockStats.activeConsents;
+  const revocationRate = mockStats.revocationRate;
+  const anchoringRate = mockStats.anchoringSuccessRate;
+  const growthRate = mockStats.growthPercentage;
 
   // Enhanced time-series data (30 days)
   const consentsByDay = [
@@ -90,26 +95,14 @@ const Analytics = () => {
   }));
 
   const statusBreakdown = [
-    { name: 'Anchored', value: 14891, color: '#34d399' },
-    { name: 'Pending', value: 89, color: '#60a5fa' },
-    { name: 'Revoked', value: 267, color: '#fbbf24' },
+    { name: 'Anchored', value: mockStats.anchoredConsents, color: '#34d399' },
+    { name: 'Pending', value: mockStats.pendingAnchors, color: '#60a5fa' },
+    { name: 'Revoked', value: mockStats.revokedConsents, color: '#fbbf24' },
   ];
 
-  const purposesBreakdown = [
-    { purpose: 'ML Training', count: 6450 },
-    { purpose: 'Product Improvement', count: 3820 },
-    { purpose: 'Analytics', count: 2680 },
-    { purpose: 'Marketing', count: 1480 },
-    { purpose: 'Research', count: 817 },
-  ];
-
-  const dataTypeBreakdown = [
-    { type: 'User Profiles', count: 5240 },
-    { type: 'Behavioral Data', count: 4180 },
-    { type: 'Usage Metrics', count: 3120 },
-    { type: 'Preferences', count: 1850 },
-    { type: 'Location Data', count: 857 },
-  ];
+  // Use calculated breakdowns from mock data service
+  const purposesBreakdown = mockAnalytics.purposeBreakdown;
+  const dataTypeBreakdown = mockAnalytics.dataTypeBreakdown;
 
   // Purpose + Data Type cross-analysis
   const crossAnalysisData = [
@@ -129,13 +122,13 @@ const Analytics = () => {
     { timeframe: '3+ months', count: 13 },
   ];
 
-  // User engagement
-  const engagementData = [
-    { segment: 'Power Users', consents: 4850, avgConsents: 12.4, revocationRate: 1.2 },
-    { segment: 'Active Users', consents: 6720, avgConsents: 6.8, revocationRate: 1.8 },
-    { segment: 'Regular Users', consents: 2480, avgConsents: 3.2, revocationRate: 2.9 },
-    { segment: 'Occasional Users', consents: 1197, avgConsents: 1.4, revocationRate: 4.1 },
-  ];
+  // User engagement (use calculated data from mockDataService)
+  const engagementData = mockAnalytics.userSegments.map(segment => ({
+    segment: segment.segment,
+    consents: segment.consents,
+    avgConsents: segment.avgPerUser,
+    revocationRate: segment.revocationRate,
+  }));
 
   // CCPA opt-out tracking
   const ccpaData = [
