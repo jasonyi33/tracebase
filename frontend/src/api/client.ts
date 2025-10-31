@@ -238,8 +238,15 @@ export class ApiClient {
   }
 
   // Analytics APIs
-  public async getAnalytics(): Promise<AnalyticsData> {
-    const response = await this.client.get('/api/v1/analytics/consents');
+  public async getAnalytics(timeRange: string = '30d'): Promise<any> {
+    const response = await this.client.get('/api/v1/analytics', {
+      params: { time_range: timeRange }
+    });
+    return response.data;
+  }
+
+  public async getDashboardAnalytics(): Promise<any> {
+    const response = await this.client.get('/api/v1/analytics/dashboard');
     return response.data;
   }
 }
