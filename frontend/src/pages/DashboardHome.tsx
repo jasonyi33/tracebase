@@ -19,15 +19,16 @@ const DashboardHome = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const analytics = await apiClient.getAnalytics();
+        const response = await apiClient.getDashboardAnalytics();
+        const analytics = response.data;
         setStats({
-          totalConsents: analytics.totalConsents,
-          activeConsents: analytics.activeConsents,
-          revocationRate: analytics.revocationRate,
-          pendingAnchors: analytics.anchoringStatus.pending,
-          thisMonthNew: analytics.trends?.thisMonth || 0,
-          growthPercentage: analytics.trends?.growthRate || 0,
-          activeRatePercentage: (analytics.activeConsents / analytics.totalConsents) * 100,
+          totalConsents: analytics.total_consents,
+          activeConsents: analytics.active_consents,
+          revocationRate: analytics.revocation_rate,
+          pendingAnchors: analytics.pending_anchors,
+          thisMonthNew: analytics.this_month_new,
+          growthPercentage: analytics.growth_percentage,
+          activeRatePercentage: analytics.active_rate_percentage,
         });
       } catch (error) {
         console.error('Failed to fetch analytics:', error);
