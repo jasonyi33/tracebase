@@ -15,6 +15,8 @@ interface AuthState {
   isLoading: boolean;
   error: string | null;
   token: string | null;
+  _hasHydrated: boolean;
+  setHasHydrated: (state: boolean) => void;
   login: (email: string, password: string) => Promise<void>;
   loginDemo: () => void;
   logout: () => Promise<void>;
@@ -30,7 +32,12 @@ export const useAuthStore = create<AuthState>()(
       isLoading: false,
       error: null,
       token: null,
-      
+      _hasHydrated: false,
+
+      setHasHydrated: (state: boolean) => {
+        set({ _hasHydrated: state });
+      },
+
       login: async (email: string, password: string) => {
         set({ isLoading: true, error: null });
 
@@ -146,6 +153,9 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         isAuthenticated: state.isAuthenticated,
       }),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     }
   )
 );
