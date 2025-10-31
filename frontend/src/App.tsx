@@ -13,6 +13,8 @@ import PolicyEdit from './pages/PolicyEdit';
 import Consents from './pages/Consents';
 import ConsentDetail from './pages/ConsentDetail';
 import Analytics from './pages/Analytics';
+import CompanySettings from './pages/CompanySettings';
+import AccountSettings from './pages/AccountSettings';
 import ProofPage from './pages/ProofPage';
 
 // Import components
@@ -48,6 +50,8 @@ function App() {
               <Route path="consents" element={<Consents />} />
               <Route path="consents/:consentId" element={<ConsentDetail />} />
               <Route path="analytics" element={<Analytics />} />
+              <Route path="settings/company" element={<CompanySettings />} />
+              <Route path="settings/account" element={<AccountSettings />} />
             </Route>
           </Route>
           
