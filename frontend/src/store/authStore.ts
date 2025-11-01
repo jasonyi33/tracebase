@@ -86,16 +86,16 @@ export const useAuthStore = create<AuthState>()(
 
       logout: async () => {
         set({ isLoading: true });
-        
+
         try {
           await apiClient.logout();
         } catch (error) {
           console.error('Logout error:', error);
           // Continue with local logout even if API call fails
         }
-        
+
         apiClient.clearAuthToken();
-        
+
         set({
           isLoading: false,
           isAuthenticated: false,
@@ -104,28 +104,28 @@ export const useAuthStore = create<AuthState>()(
           error: null,
         });
       },
-      
+
       checkAuth: async () => {
         const { token, isAuthenticated } = get();
-        
+
         // If we already have auth state, return it
         if (token && isAuthenticated) {
           return true;
         }
-        
+
         set({ isLoading: true });
-        
+
         try {
           // Get user profile to validate token
           const user = await apiClient.getProfile();
-          
+
           set({
             isLoading: false,
             isAuthenticated: true,
             user,
             error: null,
           });
-          
+
           return true;
         } catch (error) {
           set({
@@ -135,11 +135,11 @@ export const useAuthStore = create<AuthState>()(
             token: null,
             error: null, // Don't show error on automatic auth check
           });
-          
+
           return false;
         }
       },
-      
+
       clearError: () => {
         set({ error: null });
       },
@@ -153,8 +153,14 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         isAuthenticated: state.isAuthenticated,
       }),
-      onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
+      onRehydrateStorage: () => {
+        // Return a function that will be called after rehydration
+        return (state, error) => {
+          if (!error && state) {
+            // Use get/set from the store, not the rehydrated state object
+            useAuthStore.setState({ _hasHydrated: true });
+          }
+        };
       },
     }
   )
