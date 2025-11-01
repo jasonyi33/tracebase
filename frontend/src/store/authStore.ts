@@ -156,10 +156,9 @@ export const useAuthStore = create<AuthState>()(
       onRehydrateStorage: () => {
         // Return a function that will be called after rehydration
         return (state, error) => {
-          if (!error && state) {
-            // Use get/set from the store, not the rehydrated state object
-            useAuthStore.setState({ _hasHydrated: true });
-          }
+          // Always set hydrated to true after rehydration completes
+          // This ensures the app doesn't get stuck in loading state for first-time users
+          useAuthStore.setState({ _hasHydrated: true });
         };
       },
     }
