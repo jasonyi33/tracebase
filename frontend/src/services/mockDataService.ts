@@ -83,23 +83,37 @@ const calculateStats = () => {
 
 // Purpose breakdown (must add up to totalConsents)
 const generatePurposeBreakdown = (totalConsents: number) => {
+  // Calculate first 4 normally, set last to remainder to ensure exact sum
+  const countMl = Math.round(totalConsents * 0.42);
+  const countAnalytics = Math.round(totalConsents * 0.28);
+  const countProduct = Math.round(totalConsents * 0.18);
+  const countMarketing = Math.round(totalConsents * 0.08);
+  const countSharing = totalConsents - (countMl + countAnalytics + countProduct + countMarketing);
+  
   return [
-    { purpose: 'ML Training', count: Math.round(totalConsents * 0.42), percentage: 42 },
-    { purpose: 'Analytics', count: Math.round(totalConsents * 0.28), percentage: 28 },
-    { purpose: 'Product Improvement', count: Math.round(totalConsents * 0.18), percentage: 18 },
-    { purpose: 'Marketing', count: Math.round(totalConsents * 0.08), percentage: 8 },
-    { purpose: 'Data Sharing', count: Math.round(totalConsents * 0.04), percentage: 4 },
+    { purpose: 'ML Training', count: countMl, percentage: 42 },
+    { purpose: 'Analytics', count: countAnalytics, percentage: 28 },
+    { purpose: 'Product Improvement', count: countProduct, percentage: 18 },
+    { purpose: 'Marketing', count: countMarketing, percentage: 8 },
+    { purpose: 'Data Sharing', count: countSharing, percentage: 4 },
   ];
 };
 
 // Data type breakdown (must add up to totalConsents)
 const generateDataTypeBreakdown = (totalConsents: number) => {
+  // Calculate first 4 normally, set last to remainder to ensure exact sum
+  const countChat = Math.round(totalConsents * 0.38);
+  const countProfile = Math.round(totalConsents * 0.25);
+  const countUsage = Math.round(totalConsents * 0.20);
+  const countVoice = Math.round(totalConsents * 0.12);
+  const countLocation = totalConsents - (countChat + countProfile + countUsage + countVoice);
+  
   return [
-    { type: 'Chat Messages', count: Math.round(totalConsents * 0.38), percentage: 38 },
-    { type: 'User Profile', count: Math.round(totalConsents * 0.25), percentage: 25 },
-    { type: 'Usage Data', count: Math.round(totalConsents * 0.20), percentage: 20 },
-    { type: 'Voice Recordings', count: Math.round(totalConsents * 0.12), percentage: 12 },
-    { type: 'Location Data', count: Math.round(totalConsents * 0.05), percentage: 5 },
+    { type: 'Chat Messages', count: countChat, percentage: 38 },
+    { type: 'User Profile', count: countProfile, percentage: 25 },
+    { type: 'Usage Data', count: countUsage, percentage: 20 },
+    { type: 'Voice Recordings', count: countVoice, percentage: 12 },
+    { type: 'Location Data', count: countLocation, percentage: 5 },
   ];
 };
 
