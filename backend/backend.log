@@ -1,1 +1,15 @@
-
+INFO:     Will watch for changes in these directories: ['/Users/IshrithG/tracebase/backend']
+INFO:     Uvicorn running on http://127.0.0.1:8088 (Press CTRL+C to quit)
+INFO:     Started reloader process [34768] using StatReload
+INFO:     Started server process [34809]
+INFO:     Waiting for application startup.
+Using MockMerkleTools implementation
+2025-11-02 12:48:39,770 - main - INFO - Starting Tracebase API server
+2025-11-02 12:48:39,770 - main - INFO - Connected to Supabase
+2025-11-02 12:48:39,770 - main - INFO - Database connection available
+2025-11-02 12:48:39,770 - main - INFO - Initialized mock blockchain service (development mode)
+2025-11-02 12:48:39,770 - main - INFO - Anchoring job scheduler disabled for initial setup
+INFO:     Application startup complete.
+INFO:     127.0.0.1:57618 - "GET /health HTTP/1.1" 200 OK
+2025-11-02 12:49:17,806 - app.core.security - INFO - Demo token authentication in development mode
+INFO:     127.0.0.1:57620 - "GET /api/v1/analytics/dashboard HTTP/1.1" 200 OK

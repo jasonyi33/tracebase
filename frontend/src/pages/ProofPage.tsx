@@ -14,6 +14,7 @@ const ProofPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState<boolean>(false);
   const [generatingPdf, setGeneratingPdf] = useState<boolean>(false);
+  const [merkleProofExpanded, setMerkleProofExpanded] = useState<boolean>(false);
   const [verificationResult, setVerificationResult] = useState<{
     verified: boolean;
     message: string;
@@ -236,6 +237,12 @@ const ProofPage: React.FC = () => {
                 <dd className="mt-1 text-sm text-gray-900 font-mono">{consent.consent_id}</dd>
               </div>
               <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">User ID (Hashed)</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-mono text-xs break-all">
+                  {consent.user_id_hash}
+                </dd>
+              </div>
+              <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">Created Date</dt>
                 <dd className="mt-1 text-sm text-gray-900">
                   {new Date(consent.created_at).toLocaleString()}
@@ -316,6 +323,110 @@ const ProofPage: React.FC = () => {
               )}
             </dl>
           </div>
+        </div>
+
+        {/* Merkle Proof Visualization */}
+        {consent.merkle_path && consent.merkle_path.length > 0 && (
+          <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+            <div className="px-4 py-5 sm:p-6">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg leading-6 font-medium text-gray-900">
+                  Merkle Proof Path
+                </h3>
+                <button
+                  onClick={() => setMerkleProofExpanded(!merkleProofExpanded)}
+                  className="text-sm text-indigo-600 hover:text-indigo-900 flex items-center gap-1"
+                >
+                  {merkleProofExpanded ? (
+                    <>
+                      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                      </svg>
+                      Hide Details
+                    </>
+                  ) : (
+                    <>
+                      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                      Show Details
+                    </>
+                  )}
+                </button>
+              </div>
+              
+              {merkleProofExpanded && (
+                <div className="mt-4 space-y-3">
+                  <p className="text-sm text-gray-600">
+                    This consent record is part of a batch verification using a Merkle tree structure. 
+                    The proof path below shows the cryptographic hashes needed to verify this consent's 
+                    inclusion in the blockchain-anchored batch.
+                  </p>
+                  
+                  <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div className="flex flex-col space-y-2">
+                      {/* Root Node */}
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-gray-500 w-16">ROOT</span>
+                        <div className="flex-1 bg-green-100 border border-green-300 rounded px-3 py-2">
+                          <p className="text-xs font-mono text-green-900 break-all">
+                            {consent.proof_hash}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      {/* Merkle Path Nodes */}
+                      {consent.merkle_path.map((hash, index) => (
+                        <div key={index} className="flex items-center gap-2 pl-8">
+                          <div className="flex flex-col items-center">
+                            <div className="w-px h-4 bg-gray-300"></div>
+                            <div className="w-2 h-2 rounded-full bg-gray-400"></div>
+                            {index < consent.merkle_path!.length - 1 && (
+                              <div className="w-px h-4 bg-gray-300"></div>
+                            )}
+                          </div>
+                          <span className="text-xs font-semibold text-gray-500 w-16">
+                            LEVEL {index + 1}
+                          </span>
+                          <div className="flex-1 bg-blue-50 border border-blue-200 rounded px-3 py-2">
+                            <p className="text-xs font-mono text-blue-900 break-all">
+                              {hash}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                      
+                      {/* Leaf Node */}
+                      <div className="flex items-center gap-2 pl-16">
+                        <div className="flex flex-col items-center">
+                          <div className="w-px h-4 bg-gray-300"></div>
+                          <div className="w-2 h-2 rounded-full bg-indigo-500"></div>
+                        </div>
+                        <span className="text-xs font-semibold text-gray-500 w-16">LEAF</span>
+                        <div className="flex-1 bg-indigo-50 border border-indigo-300 rounded px-3 py-2">
+                          <p className="text-xs font-mono text-indigo-900 break-all">
+                            {consent.consent_id}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="text-xs text-gray-500 mt-2">
+                    <p><strong>Merkle Proof Depth:</strong> {consent.merkle_path.length} levels</p>
+                    <p className="mt-1">
+                      Each hash in the path is combined with the consent ID to reconstruct 
+                      the root hash, proving this consent is part of the verified batch.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Consent Details */}
+        <div className="bg-white shadow overflow-hidden sm:rounded-lg">
           
           {/* QR Code Section */}
           <div className="px-4 py-5 sm:p-6 border-t border-gray-200">
