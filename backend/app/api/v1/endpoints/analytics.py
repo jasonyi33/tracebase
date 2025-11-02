@@ -64,21 +64,35 @@ def get_analytics_data():
         current = current / (1 + monthly_avg_rate)
 
     # Purpose breakdown (must add up to total_consents)
+    # Calculate first 4 normally, set last to remainder to ensure exact sum
+    count_ml = round(total_consents * 0.42)
+    count_analytics = round(total_consents * 0.28)
+    count_product = round(total_consents * 0.18)
+    count_marketing = round(total_consents * 0.08)
+    count_sharing = total_consents - (count_ml + count_analytics + count_product + count_marketing)
+    
     purpose_breakdown = [
-        {'purpose': 'ML Training', 'count': round(total_consents * 0.42), 'percentage': 42},
-        {'purpose': 'Analytics', 'count': round(total_consents * 0.28), 'percentage': 28},
-        {'purpose': 'Product Improvement', 'count': round(total_consents * 0.18), 'percentage': 18},
-        {'purpose': 'Marketing', 'count': round(total_consents * 0.08), 'percentage': 8},
-        {'purpose': 'Data Sharing', 'count': round(total_consents * 0.04), 'percentage': 4},
+        {'purpose': 'ML Training', 'count': count_ml, 'percentage': 42},
+        {'purpose': 'Analytics', 'count': count_analytics, 'percentage': 28},
+        {'purpose': 'Product Improvement', 'count': count_product, 'percentage': 18},
+        {'purpose': 'Marketing', 'count': count_marketing, 'percentage': 8},
+        {'purpose': 'Data Sharing', 'count': count_sharing, 'percentage': 4},
     ]
 
     # Data type breakdown (must add up to total_consents)
+    # Calculate first 4 normally, set last to remainder to ensure exact sum
+    count_chat = round(total_consents * 0.38)
+    count_profile = round(total_consents * 0.25)
+    count_usage = round(total_consents * 0.20)
+    count_voice = round(total_consents * 0.12)
+    count_location = total_consents - (count_chat + count_profile + count_usage + count_voice)
+    
     data_type_breakdown = [
-        {'type': 'Chat Messages', 'count': round(total_consents * 0.38), 'percentage': 38},
-        {'type': 'User Profile', 'count': round(total_consents * 0.25), 'percentage': 25},
-        {'type': 'Usage Data', 'count': round(total_consents * 0.20), 'percentage': 20},
-        {'type': 'Voice Recordings', 'count': round(total_consents * 0.12), 'percentage': 12},
-        {'type': 'Location Data', 'count': round(total_consents * 0.05), 'percentage': 5},
+        {'type': 'Chat Messages', 'count': count_chat, 'percentage': 38},
+        {'type': 'User Profile', 'count': count_profile, 'percentage': 25},
+        {'type': 'Usage Data', 'count': count_usage, 'percentage': 20},
+        {'type': 'Voice Recordings', 'count': count_voice, 'percentage': 12},
+        {'type': 'Location Data', 'count': count_location, 'percentage': 5},
     ]
 
     # Status breakdown
