@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
+import { loginSchema, getZodErrors } from '../utils/validation';
 
 interface LocationState {
   from?: {
@@ -13,6 +14,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [shouldNavigate, setShouldNavigate] = useState(false);
 
   const navigate = useNavigate();
@@ -35,6 +37,15 @@ const Login = () => {
     e.preventDefault();
     setIsLoading(true);
     setErrorMessage(null);
+    setValidationErrors({});
+
+    // Validate form data
+    const validationResult = loginSchema.safeParse({ email, password });
+    if (!validationResult.success) {
+      setValidationErrors(getZodErrors(validationResult.error));
+      setIsLoading(false);
+      return;
+    }
 
     try {
       // For demo purposes: bypass auth if using demo credentials
@@ -112,10 +123,22 @@ const Login = () => {
                 autoComplete="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-dark-400/50 border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all"
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (validationErrors.email) {
+                    const newErrors = { ...validationErrors };
+                    delete newErrors.email;
+                    setValidationErrors(newErrors);
+                  }
+                }}
+                className={`w-full px-4 py-3 bg-dark-400/50 border ${
+                  validationErrors.email ? 'border-red-500' : 'border-white/[0.08]'
+                } rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all`}
                 placeholder="you@company.com"
               />
+              {validationErrors.email && (
+                <p className="mt-1 text-sm text-red-400">{validationErrors.email}</p>
+              )}
             </div>
 
             <div>
@@ -129,10 +152,22 @@ const Login = () => {
                 autoComplete="current-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-dark-400/50 border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all"
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (validationErrors.password) {
+                    const newErrors = { ...validationErrors };
+                    delete newErrors.password;
+                    setValidationErrors(newErrors);
+                  }
+                }}
+                className={`w-full px-4 py-3 bg-dark-400/50 border ${
+                  validationErrors.password ? 'border-red-500' : 'border-white/[0.08]'
+                } rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all`}
                 placeholder="••••••••"
               />
+              {validationErrors.password && (
+                <p className="mt-1 text-sm text-red-400">{validationErrors.password}</p>
+              )}
             </div>
 
             <div className="flex items-center justify-between text-sm">
