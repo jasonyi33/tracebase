@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 
@@ -16,10 +16,17 @@ const Login = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, loginDemo } = useAuthStore();
+  const { login, loginDemo, isAuthenticated, _hasHydrated } = useAuthStore();
 
   const locationState = location.state as LocationState;
   const from = locationState?.from?.pathname || '/dashboard';
+
+  // Redirect to dashboard if already authenticated
+  useEffect(() => {
+    if (_hasHydrated && isAuthenticated) {
+      navigate(from, { replace: true });
+    }
+  }, [_hasHydrated, isAuthenticated, navigate, from]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
