@@ -99,7 +99,7 @@ const Login = () => {
           <div className="mb-6 p-4 rounded-xl bg-violet-500/10 border border-violet-500/20">
             <p className="text-violet-300 text-sm font-medium mb-1">Demo Credentials</p>
             <p className="text-white/60 text-xs">Email: demo@tracebase.io</p>
-            <p className="text-white/60 text-xs">Password: demo123</p>
+            <p className="text-white/60 text-xs">Password: {import.meta.env.VITE_DEMO_PASSWORD || 'Use demo credentials'}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
