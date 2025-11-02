@@ -166,11 +166,16 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
         # Find the policy in mock storage
         for i, policy in enumerate(policies):
             if policy["id"] == policy_id:
+                # Derive local values with fallbacks to preserve omitted fields
+                new_purposes = policy_data.available_purposes if policy_data.available_purposes is not None else policy["available_purposes"]
+                new_data_types = policy_data.available_data_types if policy_data.available_data_types is not None else policy["available_data_types"]
+                new_retention = policy_data.retention_periods if policy_data.retention_periods is not None else policy["retention_periods"]
+                
                 # Determine if major or minor version change
                 # Major change: available_purposes or available_data_types changed
                 is_major_change = (
-                    set(policy_data.available_purposes) != set(policy["available_purposes"]) or
-                    set(policy_data.available_data_types) != set(policy["available_data_types"])
+                    set(new_purposes) != set(policy["available_purposes"]) or
+                    set(new_data_types) != set(policy["available_data_types"])
                 )
                 
                 # Increment version
@@ -178,17 +183,17 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
                 if is_major_change:
                     new_version = f"{int(major) + 1}.0"
                 else:
-                    new_version = f"{major}.{int(minor) + 1}"
+                    new_version = f"{int(major)}.{int(minor) + 1}"
 
-                # Update policy
+                # Update policy using local variables to preserve omitted fields
                 policies[i] = {
                     **policy,
                     "name": policy_data.name,
                     "description": policy_data.description,
                     "version": new_version,
-                    "available_purposes": policy_data.available_purposes,
-                    "available_data_types": policy_data.available_data_types,
-                    "retention_periods": policy_data.retention_periods,
+                    "available_purposes": new_purposes,
+                    "available_data_types": new_data_types,
+                    "retention_periods": new_retention,
                     "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
                 }
                 logger.info(f"Updated policy: {policies[i]['name']}")
