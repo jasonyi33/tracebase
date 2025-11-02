@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import './App.css'
+import useAuthStore from './store/authStore';
 
 // Import pages
 import Login from './pages/Login';
@@ -32,6 +33,20 @@ const queryClient = new QueryClient({
 });
 
 function App() {
+  const { _hasHydrated } = useAuthStore();
+
+  // Show loading screen while Zustand rehydrates from localStorage
+  if (!_hasHydrated) {
+    return (
+      <div className="min-h-screen bg-dark-500 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-t-violet-500 rounded-full animate-spin mx-auto"></div>
+          <p className="mt-4 text-gray-300">loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <Router>
