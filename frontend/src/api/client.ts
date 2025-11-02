@@ -262,6 +262,21 @@ export class ApiClient {
     const response = await this.client.get('/api/v1/analytics/dashboard');
     return response.data;
   }
+
+  // Search APIs
+  public async searchConsents(query: string): Promise<{ data: ConsentRecord[] }> {
+    const response = await this.client.get('/api/v1/search/consents', {
+      params: { q: query }
+    });
+    return response.data;
+  }
+
+  public async searchPolicies(query: string): Promise<{ data: ConsentPolicy[] }> {
+    const response = await this.client.get('/api/v1/search/policies', {
+      params: { q: query }
+    });
+    return response.data;
+  }
 }
 
 // Create and export a singleton instance

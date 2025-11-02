@@ -1,14 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
+import SearchDropdown from './SearchDropdown';
 
 const Header = () => {
   const { user, logout } = useAuthStore();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const toggleProfileMenu = () => {
     setIsProfileMenuOpen(!isProfileMenuOpen);
+  };
+
+  const toggleSearch = () => {
+    setIsSearchOpen(!isSearchOpen);
   };
 
   const handleLogout = async () => {
@@ -49,14 +55,14 @@ const Header = () => {
           <div className="flex items-center space-x-4">
             {/* Search */}
             <div className="relative">
-              <input
-                type="text"
-                placeholder="Search..."
+              <button
+                onClick={toggleSearch}
                 className="w-48 py-1.5 px-4 rounded-lg bg-dark-300/50 border border-violet-600/20 text-white/70
-                           focus:outline-none focus:ring-1 focus:ring-violet-500 text-sm tracking-tight placeholder:text-white/40"
+                           hover:bg-dark-300 transition-colors duration-200 text-sm tracking-tight text-left
+                           flex items-center justify-between"
                 style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}
-              />
-              <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+              >
+                <span className="text-white/40">Search...</span>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-4 w-4 text-white/40"
@@ -71,7 +77,9 @@ const Header = () => {
                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                   />
                 </svg>
-              </div>
+              </button>
+              
+              <SearchDropdown isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
             </div>
             
             {/* Notification button */}
