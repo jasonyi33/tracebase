@@ -17,7 +17,34 @@ import { OfflineQueue } from './queue';
 import { logger } from './logger';
 
 /**
- * Main client for the Tracebase SDK
+ * Main client for the Tracebase SDK - blockchain-verified consent management
+ * 
+ * Provides methods for recording, retrieving, and revoking user consent with
+ * automatic blockchain anchoring for immutable verification. Supports offline
+ * queue for network resilience and automatic retry with exponential backoff.
+ * 
+ * @example
+ * ```typescript
+ * // Initialize client with API key
+ * const client = new TracebaseClient({
+ *   apiKey: 'tb_live_pk_...',
+ *   environment: 'production',
+ *   offlineQueue: true,
+ *   retries: 5
+ * });
+ * 
+ * // Record user consent
+ * const consent = await client.recordConsent({
+ *   user_id: 'user-123',
+ *   policy_id: 'policy-uuid',
+ *   purposes: ['ml_training', 'analytics'],
+ *   data_types: ['chat_messages'],
+ *   retention_period: '2_years'
+ * });
+ * 
+ * console.log('Proof URL:', consent.proof_url);
+ * // https://tracebase.io/proof/consent-uuid
+ * ```
  */
 export class TracebaseClient {
   private api: any;
@@ -28,8 +55,33 @@ export class TracebaseClient {
   private retryDelays: number[];
   
   /**
-   * Create a new TracebaseClient
-   * @param config - Configuration for the client
+   * Create a new TracebaseClient for blockchain-verified consent management
+   * 
+   * @param config - Configuration object for API connection and behavior
+   * @param config.apiKey - Your Tracebase API key (tb_live_pk_... or tb_test_pk_...)
+   * @param config.environment - Environment mode: 'production' or 'test' (optional, default: 'production')
+   * @param config.baseUrl - Custom API base URL (optional, default: https://api.tracebase.io/v1)
+   * @param config.offlineQueue - Enable offline queue for network resilience (optional, default: true)
+   * @param config.retries - Maximum retry attempts for failed requests (optional, default: 5)
+   * 
+   * @throws {Error} If apiKey is missing or invalid
+   * 
+   * @example
+   * ```typescript
+   * // Production client with offline support
+   * const client = new TracebaseClient({
+   *   apiKey: 'tb_live_pk_abc123...',
+   *   environment: 'production',
+   *   offlineQueue: true
+   * });
+   * 
+   * // Test client pointing to custom backend
+   * const testClient = new TracebaseClient({
+   *   apiKey: 'tb_test_pk_xyz789...',
+   *   environment: 'test',
+   *   baseUrl: 'http://localhost:8088/v1'
+   * });
+   * ```
    */
   constructor(config: ApiConfig) {
     this.apiKey = config.apiKey;
@@ -90,9 +142,45 @@ export class TracebaseClient {
   }
   
   /**
-   * Record user consent
+   * Record user consent with blockchain verification
+   * 
+   * Creates a new consent record anchored to the blockchain for immutable verification.
+   * User identity is hashed for privacy. Consent includes purposes, data types, and
+   * retention period. If offline, consent is queued and submitted when connection restored.
+   * 
    * @param consentRequest - The consent data to record
-   * @returns Promise resolving to the created consent response
+   * @param consentRequest.user_id - Your internal user identifier (will be hashed for privacy)
+   * @param consentRequest.policy_id - UUID of the consent policy this consent references
+   * @param consentRequest.purposes - Array of consented purposes (e.g., ['ml_training', 'analytics'])
+   * @param consentRequest.data_types - Array of data types user consents to collect (e.g., ['chat_messages'])
+   * @param consentRequest.retention_period - How long data will be stored (optional, e.g., '2_years')
+   * 
+   * @returns Promise resolving to consent response with blockchain proof URL
+   * 
+   * @throws {ValidationError} When required fields are missing or invalid
+   * @throws {TracebaseError} When API request fails (after retries)
+   * 
+   * @example
+   * ```typescript
+   * // Record consent for ML training
+   * const consent = await client.recordConsent({
+   *   user_id: 'user-123',
+   *   policy_id: '550e8400-e29b-41d4-a716-446655440000',
+   *   purposes: ['ml_training', 'product_improvement'],
+   *   data_types: ['chat_messages', 'usage_statistics'],
+   *   retention_period: '2_years'
+   * });
+   * 
+   * console.log('Consent ID:', consent.consent_id);
+   * console.log('Blockchain proof:', consent.proof_url);
+   * console.log('Status:', consent.status); // 'pending_anchor' or 'anchored'
+   * 
+   * // Share proof URL with user for verification
+   * await sendEmail(user, {
+   *   subject: 'Your Consent Receipt',
+   *   body: `Verify your consent: ${consent.proof_url}`
+   * });
+   * ```
    */
   async recordConsent(consentRequest: ConsentRequest): Promise<ConsentResponse> {
     try {
@@ -147,9 +235,19 @@ export class TracebaseClient {
   }
   
   /**
-   * Validates a consent request
+   * Validates a consent request before submission
+   * 
+   * Ensures all required fields are present and non-empty. Prevents invalid
+   * requests from being sent to API or queued offline.
+   * 
    * @param request - The consent request to validate
-   * @throws Error if validation fails
+   * 
+   * @throws {Error} If user_id is missing or empty
+   * @throws {Error} If policy_id is missing or empty
+   * @throws {Error} If purposes array is missing or empty
+   * @throws {Error} If data_types array is missing or empty
+   * 
+   * @private
    */
   private validateConsentRequest(request: ConsentRequest): void {
     if (!request.user_id || request.user_id.trim() === '') {
@@ -170,9 +268,23 @@ export class TracebaseClient {
   }
   
   /**
-   * Get consent record by ID
-   * @param consentId - ID of the consent record to retrieve
-   * @returns Promise resolving to the consent record
+   * Get a specific consent record by ID
+   * 
+   * @param consentId - UUID of the consent record to retrieve
+   * @returns Promise resolving to the full consent record with blockchain info
+   * 
+   * @throws {TracebaseError} If consent not found (404) or request fails
+   * 
+   * @example
+   * ```typescript
+   * const consent = await client.getConsent('consent-uuid-123');
+   * 
+   * console.log('User ID Hash:', consent.user_id_hash);
+   * console.log('Purposes:', consent.purposes);
+   * console.log('Status:', consent.status);
+   * console.log('Blockchain TX:', consent.blockchain_tx_id);
+   * console.log('Merkle Path:', consent.merkle_path);
+   * ```
    */
   async getConsent(consentId: string): Promise<ConsentRecord> {
     const response = await this.api.get(`/consents/${consentId}`);
@@ -180,9 +292,35 @@ export class TracebaseClient {
   }
   
   /**
-   * Get all consents for a user
-   * @param userId - The user ID to look up consents for
+   * Get all consent records for a specific user
+   * 
+   * Retrieves all consents (active, revoked, expired) for the given user ID.
+   * User ID is hashed on backend for privacy-preserving lookup.
+   * 
+   * @param userId - Your internal user identifier (same as used in recordConsent)
    * @returns Promise resolving to array of consent records
+   * 
+   * @throws {TracebaseError} If request fails or user not found
+   * 
+   * @example
+   * ```typescript
+   * // Get all consents for user
+   * const consents = await client.getUserConsents('user-123');
+   * 
+   * // Filter active consents
+   * const active = consents.filter(c => !c.revoked && c.status === 'anchored');
+   * console.log(`User has ${active.length} active consents`);
+   * 
+   * // Check if user consented to ML training
+   * const mlConsent = consents.find(c => 
+   *   c.purposes.includes('ml_training') && !c.revoked
+   * );
+   * 
+   * if (mlConsent) {
+   *   console.log('User consented to ML training');
+   *   console.log('Proof:', `https://tracebase.io/proof/${mlConsent.consent_id}`);
+   * }
+   * ```
    */
   async getUserConsents(userId: string): Promise<ConsentRecord[]> {
     const response = await this.api.get(`/consents/user/${userId}`);
@@ -190,10 +328,36 @@ export class TracebaseClient {
   }
   
   /**
-   * Revoke a consent record
-   * @param consentId - ID of the consent to revoke
-   * @param reason - Optional reason for revocation (e.g., "user_request", "account_deletion")
-   * @returns Promise resolving to the revocation response
+   * Revoke a specific consent record
+   * 
+   * Marks consent as revoked with blockchain verification. Once revoked, data
+   * covered by this consent should be deleted according to retention policy.
+   * Revocation is permanent and cannot be undone.
+   * 
+   * @param consentId - UUID of the consent to revoke
+   * @param reason - Optional reason for revocation (e.g., 'user_request', 'account_deletion', 'policy_update')
+   * @returns Promise resolving to revocation confirmation with timestamp
+   * 
+   * @throws {Error} If consentId is missing or empty
+   * @throws {TracebaseError} If consent not found or already revoked
+   * 
+   * @example
+   * ```typescript
+   * // User requests to revoke consent
+   * const revocation = await client.revokeConsent(
+   *   'consent-uuid-123',
+   *   'user_request'
+   * );
+   * 
+   * console.log('Revoked at:', revocation.revoked_at);
+   * console.log('Status:', revocation.status); // 'revoked'
+   * 
+   * // Now delete user data according to policy
+   * await deleteUserData(userId, {
+   *   dataTypes: consent.data_types,
+   *   reason: 'consent_revoked'
+   * });
+   * ```
    */
   async revokeConsent(consentId: string, reason?: string): Promise<RevocationResponse> {
     if (!consentId || consentId.trim() === '') {
@@ -215,10 +379,37 @@ export class TracebaseClient {
   }
   
   /**
-   * Revoke all consents for a user (for account deletion scenarios)
-   * @param userId - ID of the user whose consents should be revoked
-   * @param reason - Optional reason for revocation
-   * @returns Promise resolving to an array of revocation responses
+   * Revoke all consents for a user (CCPA/GDPR account deletion)
+   * 
+   * Revokes every consent record associated with a user, typically used when
+   * a user deletes their account or exercises CCPA/GDPR right to be forgotten.
+   * This is a destructive operation that cannot be undone.
+   * 
+   * @param userId - Your internal user identifier
+   * @param reason - Optional reason for bulk revocation (e.g., 'account_deletion', 'gdpr_erasure')
+   * @returns Promise resolving to array of revocation responses for each consent
+   * 
+   * @throws {Error} If userId is missing or empty
+   * @throws {TracebaseError} If request fails
+   * 
+   * @example
+   * ```typescript
+   * // User deletes account - revoke all consents
+   * const revocations = await client.revokeUserConsents(
+   *   'user-123',
+   *   'account_deletion'
+   * );
+   * 
+   * console.log(`Revoked ${revocations.length} consents`);
+   * 
+   * // Delete all user data
+   * for (const revocation of revocations) {
+   *   console.log('Revoked:', revocation.consent_id);
+   * }
+   * 
+   * // Complete account deletion
+   * await deleteUserAccount(userId);
+   * ```
    */
   async revokeUserConsents(userId: string, reason?: string): Promise<RevocationResponse[]> {
     if (!userId || userId.trim() === '') {
@@ -236,8 +427,37 @@ export class TracebaseClient {
   
   /**
    * Get a consent policy by ID
-   * @param policyId - ID of the policy to retrieve
-   * @returns Promise resolving to the policy
+   * 
+   * Retrieves policy details including available purposes, data types, and
+   * retention periods. Used to build consent UI or validate consent requests.
+   * 
+   * @param policyId - UUID of the policy to retrieve
+   * @returns Promise resolving to the consent policy
+   * 
+   * @throws {TracebaseError} If policy not found (404) or request fails
+   * 
+   * @example
+   * ```typescript
+   * const policy = await client.getPolicy('policy-uuid');
+   * 
+   * console.log('Policy:', policy.name);
+   * console.log('Version:', policy.version);
+   * console.log('Available purposes:', policy.available_purposes);
+   * console.log('Available data types:', policy.available_data_types);
+   * 
+   * // Use policy to build consent modal
+   * const modal = new ConsentModal({
+   *   policyId: policy.id,
+   *   purposes: policy.available_purposes.map(p => ({
+   *     id: p,
+   *     label: formatPurpose(p)
+   *   })),
+   *   dataTypes: policy.available_data_types.map(dt => ({
+   *     id: dt,
+   *     label: formatDataType(dt)
+   *   }))
+   * });
+   * ```
    */
   async getPolicy(policyId: string): Promise<ConsentPolicy> {
     const response = await this.api.get(`/policies/${policyId}`);
@@ -245,8 +465,27 @@ export class TracebaseClient {
   }
   
   /**
-   * List all active policies
-   * @returns Promise resolving to array of policies
+   * List all active consent policies for your company
+   * 
+   * @returns Promise resolving to array of active policies
+   * 
+   * @throws {TracebaseError} If request fails
+   * 
+   * @example
+   * ```typescript
+   * const policies = await client.listPolicies();
+   * 
+   * console.log(`Found ${policies.length} active policies`);
+   * 
+   * // Show user available policies
+   * policies.forEach(policy => {
+   *   console.log(`${policy.name} (v${policy.version})`);
+   *   console.log('  Description:', policy.description);
+   * });
+   * 
+   * // Find default policy
+   * const defaultPolicy = policies.find(p => p.name === 'Default Consent Policy');
+   * ```
    */
   async listPolicies(): Promise<ConsentPolicy[]> {
     const response = await this.api.get('/policies');
@@ -254,9 +493,35 @@ export class TracebaseClient {
   }
   
   /**
-   * Verify a consent record
-   * @param request - The verification request
+   * Verify a consent record with blockchain proof
+   * 
+   * Validates that a consent exists on-chain with correct Merkle proof.
+   * Used by third parties to independently verify consent claims.
+   * 
+   * @param request - The verification request with consent details
+   * @param request.consent_id - UUID of consent to verify
+   * @param request.merkle_proof - Optional Merkle proof for batch-anchored consents
    * @returns Promise resolving to verification result
+   * 
+   * @throws {TracebaseError} If verification fails or consent not found
+   * 
+   * @example
+   * ```typescript
+   * // Verify consent before using data for training
+   * const verification = await client.verifyConsent({
+   *   consent_id: 'consent-uuid-123'
+   * });
+   * 
+   * if (verification.verified && verification.status === 'anchored') {
+   *   console.log('Consent verified on blockchain!');
+   *   console.log('TX ID:', verification.blockchain_tx_id);
+   *   
+   *   // Safe to use data for ML training
+   *   await addToTrainingDataset(userData);
+   * } else {
+   *   console.warn('Consent not verified, cannot use data');
+   * }
+   * ```
    */
   async verifyConsent(request: VerificationRequest): Promise<VerificationResponse> {
     const response = await this.api.post('/verify', request);
@@ -264,8 +529,19 @@ export class TracebaseClient {
   }
   
   /**
-   * Get the number of items in the offline queue
-   * @returns Promise resolving to the queue length
+   * Get the number of consent records currently in offline queue
+   * 
+   * @returns Promise resolving to queue length (0 if offline queue disabled)
+   * 
+   * @example
+   * ```typescript
+   * const queueLength = await client.getQueueLength();
+   * console.log(`${queueLength} consents waiting to sync`);
+   * 
+   * if (queueLength > 0) {
+   *   console.log('Some consents recorded offline, will sync when online');
+   * }
+   * ```
    */
   async getQueueLength(): Promise<number> {
     if (!this.offlineQueue) return 0;
@@ -273,7 +549,19 @@ export class TracebaseClient {
   }
   
   /**
-   * Clear the offline queue
+   * Clear all pending consents from offline queue
+   * 
+   * WARNING: This permanently deletes queued consents that haven't been
+   * submitted to the API yet. Use with caution.
+   * 
+   * @returns Promise that resolves when queue is cleared
+   * 
+   * @example
+   * ```typescript
+   * // Clear queue if user logs out
+   * await client.clearQueue();
+   * console.log('Offline queue cleared');
+   * ```
    */
   async clearQueue(): Promise<void> {
     if (!this.offlineQueue) return;
@@ -281,8 +569,16 @@ export class TracebaseClient {
   }
   
   /**
-   * Process a queued consent record
+   * Process a queued consent record by submitting to API
+   * 
+   * Called automatically by offline queue processor when network restored.
+   * Dispatches custom event 'tracebase:consent:processed' on success.
+   * 
    * @param consent - The queued consent to process
+   * 
+   * @throws {TracebaseError} Re-throws API errors for queue retry logic
+   * 
+   * @private
    */
   private async processQueuedConsent(consent: QueuedConsent): Promise<void> {
     logger.debug(`Processing queued consent ${consent.id} from ${new Date(consent.timestamp).toISOString()}`);
@@ -318,8 +614,12 @@ export class TracebaseClient {
   }
   
   /**
-   * Handle coming back online
-   * Start processing the offline queue automatically
+   * Handle network coming back online
+   * 
+   * Automatically triggered by 'online' event listener. Starts processing
+   * offline queue if it contains pending consents.
+   * 
+   * @private
    */
   private async handleOnline(): Promise<void> {
     if (this.offlineQueue) {

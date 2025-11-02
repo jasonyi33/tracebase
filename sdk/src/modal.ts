@@ -1,6 +1,36 @@
 /**
- * ConsentModal provides a UI for collecting user consent
- * via a customizable modal interface.
+ * ConsentModal provides a blockchain-verified UI for collecting user consent
+ * via a customizable modal interface with CCPA compliance support.
+ * 
+ * @example
+ * ```typescript
+ * // Create a consent modal with custom branding
+ * const modal = new ConsentModal({
+ *   title: 'Your Privacy Choices',
+ *   description: 'Control how we use your data for AI training',
+ *   companyName: 'Acme AI Corp',
+ *   logoUrl: 'https://acme.ai/logo.png',
+ *   primaryColor: '#6366f1',
+ *   userId: 'user-123',
+ *   policyId: 'policy-uuid',
+ *   purposes: [
+ *     { id: 'ml_training', label: 'Machine Learning Training' },
+ *     { id: 'analytics', label: 'Product Analytics' }
+ *   ],
+ *   dataTypes: [
+ *     { id: 'chat_messages', label: 'Chat Messages' }
+ *   ],
+ *   ccpaEnabled: true,
+ *   showDoNotSellToggle: true
+ * });
+ * 
+ * // Show modal and get user selection
+ * const selection = await modal.show();
+ * if (selection) {
+ *   console.log('User consented to:', selection.purposes);
+ *   console.log('CCPA opt-out:', selection.doNotSell);
+ * }
+ * ```
  */
 export class ConsentModal {
   private container: HTMLElement | null = null;
@@ -10,6 +40,21 @@ export class ConsentModal {
   private onConsentCallback: ((consent: ConsentSelection) => void) | null = null;
   private onCancelCallback: (() => void) | null = null;
   
+  /**
+   * Create a new ConsentModal instance
+   * 
+   * @param options - Configuration options for the modal appearance and behavior
+   * 
+   * @example
+   * ```typescript
+   * const modal = new ConsentModal({
+   *   theme: 'dark',
+   *   position: 'bottom',
+   *   animation: true,
+   *   ccpaEnabled: true
+   * });
+   * ```
+   */
   constructor(options: ConsentModalOptions = {}) {
     this.options = {
       title: options.title || 'Consent Preferences',
@@ -35,8 +80,39 @@ export class ConsentModal {
   }
   
   /**
-   * Show the consent modal
-   * @returns Promise that resolves when user submits or cancels
+   * Show the blockchain-verified consent modal to collect user preferences
+   * 
+   * Displays an interactive modal allowing users to select:
+   * - Purposes for data collection (e.g., ML training, analytics)
+   * - Data types to be collected (e.g., chat messages, user profile)
+   * - Retention period for data storage
+   * - CCPA "Do Not Sell My Personal Information" option (if enabled)
+   * 
+   * User selections are blockchain-anchored for immutable verification.
+   * 
+   * @returns Promise resolving to user's consent selection, or null if cancelled
+   * 
+   * @throws {Error} If modal cannot be rendered (e.g., invalid container selector)
+   * 
+   * @example
+   * ```typescript
+   * // Show modal and handle consent
+   * const selection = await modal.show();
+   * 
+   * if (selection) {
+   *   // User accepted - record consent to blockchain
+   *   await tracebaseClient.recordConsent({
+   *     user_id: selection.userId,
+   *     policy_id: selection.policyId,
+   *     purposes: selection.purposes,
+   *     data_types: selection.dataTypes,
+   *     retention_period: selection.retentionPeriod
+   *   });
+   * } else {
+   *   // User cancelled - handle rejection
+   *   console.log('User declined consent');
+   * }
+   * ```
    */
   show(): Promise<ConsentSelection | null> {
     return new Promise((resolve) => {
@@ -56,7 +132,22 @@ export class ConsentModal {
   }
   
   /**
-   * Hide the consent modal
+   * Hide and destroy the consent modal
+   * 
+   * Removes modal from DOM with optional animation. Called automatically
+   * when user submits or cancels. Can be called manually to programmatically
+   * dismiss the modal.
+   * 
+   * @example
+   * ```typescript
+   * // Programmatically hide modal after 5 seconds
+   * const modal = new ConsentModal(options);
+   * modal.show();
+   * 
+   * setTimeout(() => {
+   *   modal.hide();
+   * }, 5000);
+   * ```
    */
   hide(): void {
     if (!this.modal || !this.overlay) return;
@@ -74,7 +165,18 @@ export class ConsentModal {
   }
   
   /**
-   * Create the modal DOM elements
+   * Create and render the modal DOM elements with consent options
+   * 
+   * Builds complete modal structure including:
+   * - Header with logo/company name and close button
+   * - Description and privacy policy link
+   * - Checkboxes for purposes and data types
+   * - Radio buttons for retention period selection
+   * - CCPA "Do Not Sell" toggle (if enabled)
+   * - Blockchain verification badge
+   * - Action buttons (Cancel, Save Preferences)
+   * 
+   * @private
    */
   private createModal(): void {
     // Find container
@@ -331,7 +433,17 @@ export class ConsentModal {
   }
   
   /**
-   * Create a checkbox section
+   * Create a checkbox section for multi-select options
+   * 
+   * Generates a group of checkboxes for selecting multiple purposes or data types.
+   * Each option can have an optional description displayed below the checkbox.
+   * 
+   * @param title - Section heading (e.g., "Purposes", "Data Types")
+   * @param name - Base name for checkbox inputs (used for form data)
+   * @param items - Array of consent options with id, label, and optional description
+   * @returns HTMLElement containing the checkbox section
+   * 
+   * @private
    */
   private createSection(title: string, name: string, items: ConsentOption[]): HTMLElement {
     const section = document.createElement('div');
@@ -376,7 +488,17 @@ export class ConsentModal {
   }
   
   /**
-   * Create a radio button section
+   * Create a radio button section for single-select options
+   * 
+   * Generates a group of radio buttons for selecting exactly one retention period.
+   * First option is automatically selected by default.
+   * 
+   * @param title - Section heading (e.g., "Retention Period")
+   * @param name - Name for radio button group (ensures mutual exclusivity)
+   * @param items - Array of consent options with id, label, and optional description
+   * @returns HTMLElement containing the radio button section
+   * 
+   * @private
    */
   private createRadioSection(title: string, name: string, items: ConsentOption[]): HTMLElement {
     const section = document.createElement('div');
@@ -425,7 +547,12 @@ export class ConsentModal {
   }
   
   /**
-   * Destroy the modal elements
+   * Destroy and cleanup modal DOM elements
+   * 
+   * Removes modal and overlay from DOM, clears references to prevent memory leaks.
+   * Called automatically after hide animation completes.
+   * 
+   * @private
    */
   private destroyModal(): void {
     if (this.overlay && this.container) {
@@ -436,10 +563,24 @@ export class ConsentModal {
   }
   
   /**
-   * Helper method to adjust a color's brightness
-   * @param hex - Hex color code (e.g. #4f46e5)
-   * @param percent - Percentage to adjust (-100 to 100)
-   * @returns Adjusted hex color
+   * Adjust hex color brightness for hover states and theming
+   * 
+   * @param hex - Hex color code with or without # prefix (e.g., "#4f46e5" or "4f46e5")
+   * @param percent - Brightness adjustment percentage (-100 to 100, negative darkens, positive lightens)
+   * @returns Adjusted hex color with # prefix
+   * 
+   * @private
+   * 
+   * @example
+   * ```typescript
+   * // Darken primary color by 15% for hover state
+   * const hoverColor = this.adjustColor('#6366f1', -15);
+   * // Result: "#4f46d8" (darker)
+   * 
+   * // Lighten for disabled state
+   * const disabledColor = this.adjustColor('#6366f1', 30);
+   * // Result: "#9395f6" (lighter)
+   * ```
    */
   private adjustColor(hex: string, percent: number): string {
     // Remove # if present
@@ -460,7 +601,21 @@ export class ConsentModal {
   }
   
   /**
-   * Add required CSS styles
+   * Inject required CSS styles for modal appearance and animations
+   * 
+   * Adds comprehensive styles for:
+   * - Modal overlay and positioning
+   * - Light/dark theme support
+   * - Animation transitions
+   * - Responsive design
+   * - Custom primary color theming
+   * - CCPA section styling
+   * - Blockchain verification badge
+   * 
+   * Styles are added only once to avoid duplication. Uses custom primary color
+   * from options for branding consistency.
+   * 
+   * @private
    */
   private addStyles(): void {
     const styleId = 'tb-modal-styles';
