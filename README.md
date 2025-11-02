@@ -56,13 +56,40 @@ For detailed documentation, see the [docs](./docs) directory:
 - **Blockchain**: Midnight, Compact smart contracts
 - **Testing**: Pytest, Jest, Playwright
 
-## 📦 Installation
+## 🚀 Quick Start (Demo Mode)
+
+For local development without database setup, Tracebase supports demo mode:
+
+```bash
+# Clone the repository
+git clone https://github.com/jasonyi33/tracebase.git
+cd tracebase
+
+# Start backend (demo mode automatically activates when no database)
+cd backend
+python -m venv venv
+source venv/bin/activate  # or .\venv\Scripts\activate on Windows
+pip install -r requirements.txt
+python -m uvicorn main:app --reload --port 8000
+
+# In a new terminal, start frontend
+cd frontend
+npm install
+npm run dev
+
+# Open browser to http://localhost:5174
+# Login with: demo@tracebase.io / demo123
+```
+
+All API endpoints work in demo mode with mock data - no database or Supabase required!
+
+## 📦 Full Installation
 
 ### Prerequisites
 
 - Python 3.11+
 - Node.js 20+
-- PostgreSQL 15+
+- PostgreSQL 15+ (or Supabase account)
 - Midnight SDK (for blockchain integration)
 
 ### Backend Setup
