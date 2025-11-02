@@ -62,3 +62,45 @@ OSError: [Errno 9] Bad file descriptor
 
 Current thread 0x000000020234a080 (most recent call first):
   <no Python frame>
+WARNING:  StatReload detected changes in 'tests/integration/test_batch_anchoring.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
