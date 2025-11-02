@@ -166,9 +166,19 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
         # Find the policy in mock storage
         for i, policy in enumerate(policies):
             if policy["id"] == policy_id:
+                # Determine if major or minor version change
+                # Major change: available_purposes or available_data_types changed
+                is_major_change = (
+                    set(policy_data.available_purposes) != set(policy["available_purposes"]) or
+                    set(policy_data.available_data_types) != set(policy["available_data_types"])
+                )
+                
                 # Increment version
-                current_version = float(policy["version"])
-                new_version = f"{current_version + 0.1:.1f}"
+                major, minor = policy["version"].split(".")
+                if is_major_change:
+                    new_version = f"{int(major) + 1}.0"
+                else:
+                    new_version = f"{major}.{int(minor) + 1}"
 
                 # Update policy
                 policies[i] = {
