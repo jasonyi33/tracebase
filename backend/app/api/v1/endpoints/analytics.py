@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, timedelta
 import math
 
-from app.core.security import get_api_key
+from app.core.security import get_api_key, get_current_user, get_current_user_or_api_key
 
 logger = logging.getLogger(__name__)
 
@@ -140,37 +140,38 @@ def get_analytics_data():
 
 @router.get("/analytics")
 async def get_analytics(
-    time_range: Optional[str] = Query(default="30d", description="Time range for analytics (e.g., 7d, 30d, 90d)"),
-    api_key: dict = Depends(get_api_key)
+    time_range: str = Query(default="30d", regex="^(7d|30d|90d|1y)$"),
+    current_user: dict = Depends(get_current_user_or_api_key)
 ):
     """
-    Get comprehensive analytics data with calculated statistics.
-    All values are properly calculated from base configuration.
+    Get comprehensive analytics data for the Analytics page.
+    
+    Supports both JWT token (dashboard) and API key (SDK) authentication.
     """
     try:
         analytics_data = get_analytics_data()
-
         return {
             'success': True,
             'data': analytics_data,
             'time_range': time_range,
-            'timestamp': datetime.utcnow().isoformat(),
+            'timestamp': datetime.utcnow().isoformat()
         }
     except Exception as e:
         logger.error(f"Error fetching analytics: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch analytics data: {str(e)}"
+            detail=f"Failed to fetch analytics: {str(e)}"
         )
-
 
 @router.get("/analytics/dashboard")
 async def get_dashboard_analytics(
-    api_key: dict = Depends(get_api_key)
+    current_user: dict = Depends(get_current_user_or_api_key)
 ):
     """
     Get simplified analytics data for dashboard home page.
     Returns key metrics with calculated values.
+    
+    Now supports both JWT token (dashboard) and API key (SDK) authentication.
     """
     try:
         analytics_data = get_analytics_data()

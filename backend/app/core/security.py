@@ -1,14 +1,18 @@
 from datetime import datetime, timedelta
 from typing import Any, Optional, Union
-from jose import jwt
+from jose import jwt, JWTError
 from passlib.context import CryptContext
 from fastapi import HTTPException, Depends, status
-from fastapi.security import APIKeyHeader
+from fastapi.security import APIKeyHeader, HTTPBearer, HTTPAuthorizationCredentials
 from app.core.config import settings
 from app.db.database import get_supabase
+import logging
+
+logger = logging.getLogger(__name__)
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 API_KEY_HEADER = APIKeyHeader(name="Authorization", auto_error=False)
+bearer_scheme = HTTPBearer(auto_error=False)
 
 def create_access_token(subject: Union[str, Any], expires_delta: Optional[timedelta] = None) -> str:
     """
@@ -91,3 +95,88 @@ async def get_secret_key(api_key_data: dict = Depends(get_api_key)) -> dict:
             detail="This endpoint requires a secret API key",
         )
     return api_key_data
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)) -> dict:
+    """
+    Validate JWT token and return the current authenticated user.
+    This is for dashboard users (different from API key authentication).
+    
+    PRD FR-37: Dashboard uses Supabase Auth with JWT tokens
+    """
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing authentication token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    token = credentials.credentials
+    
+    try:
+        # Decode JWT token
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
+        user_id: str = payload.get("sub")
+        
+        if user_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid authentication token",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        
+        # Get user's company from database
+        supabase = get_supabase()
+        company_response = supabase.table("companies").select("*").eq("id", user_id).execute()
+        
+        if not company_response.data:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Company not found",
+            )
+        
+        return {
+            "user_id": user_id,
+            "company_id": user_id,  # For now, user_id == company_id
+            "company": company_response.data[0]
+        }
+        
+    except JWTError as e:
+        logger.error(f"JWT validation error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Authentication error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Authentication failed",
+        )
+
+async def get_current_user_or_api_key(
+    bearer_creds: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    api_key: str = Depends(API_KEY_HEADER)
+) -> dict:
+    """
+    Support both JWT token (dashboard users) and API key (SDK clients) authentication.
+    Try JWT first, fall back to API key.
+    """
+    # Try JWT token first
+    if bearer_creds:
+        try:
+            return await get_current_user(bearer_creds)
+        except HTTPException:
+            pass  # Fall through to API key check
+    
+    # Fall back to API key
+    if api_key:
+        return await get_api_key(api_key)
+    
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Missing authentication credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )

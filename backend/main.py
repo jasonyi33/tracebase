@@ -5,7 +5,7 @@ import logging
 import sys
 from contextlib import asynccontextmanager
 
-from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications
+from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth
 from app.api.v1.endpoints import settings as settings_router
 from app.core.config import settings
 from app.db.database import get_supabase
@@ -80,6 +80,7 @@ app.add_middleware(
 )
 
 # Include API routers
+app.include_router(auth.router, prefix="/api/v1", tags=["auth"])
 app.include_router(consent.router, prefix="/api/v1", tags=["consents"])
 app.include_router(policies.router, prefix="/api/v1", tags=["policies"])
 app.include_router(verification.router, prefix="/api/v1", tags=["verification"])

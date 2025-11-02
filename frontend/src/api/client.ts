@@ -146,7 +146,32 @@ export class ApiClient {
   // Authentication APIs
   public async login(email: string, password: string): Promise<{ token: string; user: any }> {
     const response = await this.client.post('/api/v1/auth/login', { email, password });
-    return response.data;
+    // Backend returns: { access_token, token_type, user, company }
+    const { access_token, user, company } = response.data;
+    return {
+      token: access_token,
+      user: {
+        ...user,
+        company_id: company.id
+      }
+    };
+  }
+
+  public async signup(email: string, password: string, companyName: string, fullName?: string): Promise<{ token: string; user: any }> {
+    const response = await this.client.post('/api/v1/auth/signup', {
+      email,
+      password,
+      company_name: companyName,
+      full_name: fullName
+    });
+    const { access_token, user, company } = response.data;
+    return {
+      token: access_token,
+      user: {
+        ...user,
+        company_id: company.id
+      }
+    };
   }
 
   public async logout(): Promise<void> {

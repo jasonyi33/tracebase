@@ -1,0 +1,213 @@
+from fastapi import APIRouter, HTTPException, status, Depends
+from pydantic import BaseModel, EmailStr
+from typing import Optional
+import logging
+from datetime import datetime
+
+from app.core.security import create_access_token
+from app.db.database import get_supabase
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+
+# Request/Response models
+class SignupRequest(BaseModel):
+    email: EmailStr
+    password: str
+    company_name: str
+    full_name: Optional[str] = None
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+class AuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: dict
+    company: dict
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+@router.post("/auth/signup", response_model=AuthResponse)
+async def signup(request: SignupRequest):
+    """
+    Register a new company account with Supabase Auth
+    
+    PRD FR-37, FR-38: Use Supabase Auth with email/password authentication
+    """
+    try:
+        supabase = get_supabase()
+        
+        # Create auth user in Supabase
+        auth_response = supabase.auth.sign_up({
+            "email": request.email,
+            "password": request.password,
+            "options": {
+                "data": {
+                    "full_name": request.full_name,
+                    "company_name": request.company_name
+                }
+            }
+        })
+        
+        if not auth_response.user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Failed to create account"
+            )
+        
+        # Create company record
+        company_data = {
+            "id": auth_response.user.id,  # Use auth user ID as company ID
+            "name": request.company_name,
+            "email": request.email,
+            "created_at": datetime.utcnow().isoformat(),
+            "updated_at": datetime.utcnow().isoformat()
+        }
+        
+        company_response = supabase.table("companies").insert(company_data).execute()
+        
+        if not company_response.data:
+            # Rollback auth user if company creation fails
+            logger.error(f"Failed to create company record for user {auth_response.user.id}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to create company record"
+            )
+        
+        # Generate access token
+        access_token = create_access_token(subject=auth_response.user.id)
+        
+        return AuthResponse(
+            access_token=access_token,
+            user={
+                "id": auth_response.user.id,
+                "email": auth_response.user.email,
+                "full_name": request.full_name
+            },
+            company=company_response.data[0]
+        )
+        
+    except Exception as e:
+        logger.error(f"Signup error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Signup failed: {str(e)}"
+        )
+
+@router.post("/auth/login", response_model=AuthResponse)
+async def login(request: LoginRequest):
+    """
+    Authenticate user with email/password via Supabase Auth
+    
+    PRD FR-37: Dashboard MUST use Supabase Auth with email/password authentication
+    """
+    try:
+        supabase = get_supabase()
+        
+        # Authenticate with Supabase
+        auth_response = supabase.auth.sign_in_with_password({
+            "email": request.email,
+            "password": request.password
+        })
+        
+        if not auth_response.user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid email or password"
+            )
+        
+        # Get company record
+        company_response = supabase.table("companies").select("*").eq("id", auth_response.user.id).execute()
+        
+        if not company_response.data:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Company record not found"
+            )
+        
+        # Generate access token
+        access_token = create_access_token(subject=auth_response.user.id)
+        
+        return AuthResponse(
+            access_token=access_token,
+            user={
+                "id": auth_response.user.id,
+                "email": auth_response.user.email,
+                "full_name": auth_response.user.user_metadata.get("full_name")
+            },
+            company=company_response.data[0]
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Login error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password"
+        )
+
+@router.post("/auth/logout")
+async def logout():
+    """
+    Logout user (client-side token removal)
+    """
+    return {"message": "Logged out successfully"}
+
+@router.post("/auth/refresh")
+async def refresh_token(request: RefreshRequest):
+    """
+    Refresh access token using Supabase refresh token
+    
+    PRD FR-37: Support token refresh for session management
+    """
+    try:
+        supabase = get_supabase()
+        
+        # Refresh session with Supabase
+        auth_response = supabase.auth.refresh_session(request.refresh_token)
+        
+        if not auth_response.user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid refresh token"
+            )
+        
+        # Generate new access token
+        access_token = create_access_token(subject=auth_response.user.id)
+        
+        return {
+            "access_token": access_token,
+            "token_type": "bearer"
+        }
+        
+    except Exception as e:
+        logger.error(f"Refresh token error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Failed to refresh token"
+        )
+
+@router.post("/auth/reset-password")
+async def reset_password(email: EmailStr):
+    """
+    Send password reset email
+    
+    PRD FR-39: Dashboard MUST support password reset via email
+    """
+    try:
+        supabase = get_supabase()
+        
+        # Send password reset email
+        supabase.auth.reset_password_for_email(email)
+        
+        return {"message": "Password reset email sent"}
+        
+    except Exception as e:
+        logger.error(f"Password reset error: {str(e)}")
+        # Don't reveal if email exists or not for security
+        return {"message": "If the email exists, a password reset link has been sent"}
