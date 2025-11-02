@@ -7,32 +7,65 @@ from app.db.database import get_supabase
 from app.models.consent import ConsentRecord
 from app.services.mock_blockchain_service import MockBlockchainService
 from app.services.merkle_tree import MerkleTreeService
+from app.core.config import settings
+import logging
+
+logger = logging.getLogger(__name__)
 
 class ConsentService:
     """
     Service for managing consent records, including creation, verification,
     and blockchain anchoring.
     """
-    
+
     def __init__(self):
-        self.supabase = get_supabase()
+        self.supabase = get_supabase() if not settings.DEBUG else None
         # Use mock blockchain service for initial development
         self.blockchain_service = MockBlockchainService()
         self.merkle_tree = MerkleTreeService()
         self.pending_consents = []
         self.batch_anchoring_lock = asyncio.Lock()
+        # Demo mode: use in-memory storage
+        self.demo_mode = settings.DEBUG and self.supabase is None
+        if self.demo_mode:
+            logger.info("Consent service running in demo mode with in-memory storage")
     
     async def create_consent(self, consent_data: Dict[str, Any], company_id: str) -> ConsentRecord:
         """
         Create a new consent record and queue it for blockchain anchoring.
-        
+
         Args:
             consent_data: Validated consent data from the API
             company_id: ID of the company creating the consent
-            
+
         Returns:
             ConsentRecord: The created consent record
         """
+        # Demo mode: return mock consent without database operations
+        if self.demo_mode:
+            logger.info(f"Demo mode: creating mock consent for user {consent_data['user_id']}")
+            consent_id = str(uuid.uuid4())
+            user_id_hash = self._hash_user_id(consent_data["user_id"], company_id)
+
+            consent_record = ConsentRecord(
+                consent_id=consent_id,
+                user_id=consent_data["user_id"],
+                user_id_hash=user_id_hash,
+                company_id=company_id,
+                policy_id=consent_data["policy_id"],
+                policy_version="1.0",
+                purposes=consent_data["purposes"],
+                data_types=consent_data["data_types"],
+                retention_period=consent_data.get("retention_period", "2_years"),
+                status="pending_anchor",
+                proof_hash=f"0x{uuid.uuid4().hex}",
+                blockchain_tx_id=None,
+                created_at=datetime.utcnow(),
+                anchored_at=None,
+                revoked=False
+            )
+            return consent_record
+
         # Get the policy to validate and get the version
         policy = await self._get_policy(consent_data["policy_id"], company_id)
         if not policy:
@@ -437,15 +470,30 @@ class ConsentService:
     
     async def _get_policy(self, policy_id: str, company_id: str) -> Optional[Dict[str, Any]]:
         """Get a policy by ID and company ID"""
+        # Demo mode: return mock policy
+        if self.demo_mode:
+            logger.info(f"Demo mode: returning mock policy for {policy_id}")
+            return {
+                "id": policy_id,
+                "company_id": company_id,
+                "name": "Demo Policy",
+                "version": "1.0",
+                "available_purposes": ["ml_training", "analytics", "product_improvement"],
+                "available_data_types": ["chat_messages", "user_profile", "usage_data"],
+                "retention_periods": ["1_year", "2_years"],
+                "created_at": datetime.utcnow().isoformat(),
+                "is_active": True
+            }
+
         result = self.supabase.table("consent_policies") \
             .select("*") \
             .eq("id", policy_id) \
             .eq("company_id", company_id) \
             .execute()
-        
+
         if not result.data:
             return None
-        
+
         return result.data[0]
     
     def _hash_user_id(self, user_id: str, company_id: str) -> str:
