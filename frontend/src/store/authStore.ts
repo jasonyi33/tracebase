@@ -160,13 +160,22 @@ export const useAuthStore = create<AuthState>()(
       }),
       onRehydrateStorage: () => {
         // Return a function that will be called after rehydration
-        return (state) => {
+        return (state, error) => {
+          if (error) {
+            console.error('[AuthStore] Rehydration error:', error);
+          }
+          
+          // Always set hydrated to true, even if there was an error
           if (state) {
             state.setHasHydrated(true);
             // Restore token in API client if it exists
             if (state.token) {
               apiClient.setAuthToken(state.token);
             }
+          } else {
+            // If state is null, we still need to signal hydration is complete
+            // We'll rely on the App.tsx timeout to handle this case
+            console.warn('[AuthStore] Rehydration completed but state is null');
           }
         };
       },

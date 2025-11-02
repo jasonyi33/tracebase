@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import './App.css'
 import useAuthStore from './store/authStore';
 
@@ -33,7 +34,18 @@ const queryClient = new QueryClient({
 });
 
 function App() {
-  const { _hasHydrated } = useAuthStore();
+  const { _hasHydrated, setHasHydrated } = useAuthStore();
+
+  // Failsafe: Force hydration after 1 second if it hasn't completed
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!_hasHydrated) {
+        console.warn('[App] Forcing hydration after timeout');
+        setHasHydrated(true);
+      }
+    }, 1000);
+    return () => clearTimeout(timeout);
+  }, [_hasHydrated, setHasHydrated]);
 
   // Show loading screen while Zustand rehydrates from localStorage
   if (!_hasHydrated) {
