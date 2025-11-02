@@ -29,8 +29,21 @@ export class ApiClient {
     // Add request interceptor for authentication
     this.client.interceptors.request.use(
       (config) => {
-        // Add token from localStorage if it exists and not already set
-        const authToken = token || localStorage.getItem('authToken');
+        // Try to get token from Zustand persist storage first
+        let authToken = token;
+        if (!authToken) {
+          try {
+            const stored = localStorage.getItem('tracebase-auth');
+            if (stored) {
+              const parsed = JSON.parse(stored);
+              authToken = parsed.state?.token;
+            }
+          } catch (e) {
+            // Fallback to direct authToken key
+            authToken = localStorage.getItem('authToken');
+          }
+        }
+        
         if (authToken && !config.headers.Authorization) {
           config.headers.Authorization = `Bearer ${authToken}`;
         }
@@ -92,9 +105,9 @@ export class ApiClient {
         if (error.response) {
           // Handle API error responses
           if (error.response.status === 401) {
-            // Unauthorized - clear token and redirect to login
+            // Unauthorized - clear auth tokens
             localStorage.removeItem('authToken');
-            window.location.href = '/login';
+            // Don't redirect here - let React Router handle it via ProtectedRoute
           }
 
           // Return the error response for handling by the caller
