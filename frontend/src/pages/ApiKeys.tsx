@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Copy, Eye, EyeOff, RefreshCw, Key, Shield, Code, Lock, CheckCircle, AlertTriangle, Book, Terminal, FileCode, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import apiClient from '../api/client';
 
 interface ApiKey {
   id: string;
@@ -17,62 +18,8 @@ interface ApiKey {
 }
 
 const ApiKeysPage: React.FC = () => {
-  // Mock data - in a real app this would come from the backend
-  const [apiKeys, setApiKeys] = useState<ApiKey[]>([
-    {
-      id: '1',
-      company_id: 'dev-company-123',
-      name: 'Production Publishable Key',
-      key_prefix: 'tb_live_pk_dGVzdF9rZXlfMQ==',
-      key_hash: 'hash123',
-      type: 'publishable',
-      environment: 'live',
-      created_at: '2024-01-15T10:30:00Z',
-      last_used_at: '2024-01-28T14:22:00Z',
-      revoked: false,
-      revoked_at: null
-    },
-    {
-      id: '2',
-      company_id: 'dev-company-123',
-      name: 'Production Secret Key',
-      key_prefix: 'tb_live_sk_c2VjcmV0X2tleV8x',
-      key_hash: 'hash456',
-      type: 'secret',
-      environment: 'live',
-      created_at: '2024-01-15T10:30:00Z',
-      last_used_at: '2024-01-28T14:22:00Z',
-      revoked: false,
-      revoked_at: null
-    },
-    {
-      id: '3',
-      company_id: 'dev-company-123',
-      name: 'Test Publishable Key',
-      key_prefix: 'tb_test_pk_dGVzdF9rZXlfMg==',
-      key_hash: 'hash789',
-      type: 'publishable',
-      environment: 'test',
-      created_at: '2024-01-10T09:15:00Z',
-      last_used_at: '2024-01-28T16:45:00Z',
-      revoked: false,
-      revoked_at: null
-    },
-    {
-      id: '4',
-      company_id: 'dev-company-123',
-      name: 'Test Secret Key',
-      key_prefix: 'tb_test_sk_c2VjcmV0X2tleV8y',
-      key_hash: 'hash101112',
-      type: 'secret',
-      environment: 'test',
-      created_at: '2024-01-10T09:15:00Z',
-      last_used_at: '2024-01-28T16:45:00Z',
-      revoked: false,
-      revoked_at: null
-    }
-  ]);
-
+  const [apiKeys, setApiKeys] = useState<ApiKey[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [showSecretKey, setShowSecretKey] = useState<Record<string, boolean>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
@@ -85,56 +32,70 @@ const ApiKeysPage: React.FC = () => {
     type: 'publishable'
   });
 
+  // load api keys on mount
+  useEffect(() => {
+    loadApiKeys();
+  }, []);
+
+  const loadApiKeys = async () => {
+    try {
+      const keys = await apiClient.listApiKeys();
+      setApiKeys(keys);
+    } catch (error) {
+      console.error('failed to load api keys:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const currentKeys = apiKeys.filter(key => key.environment === activeEnvironment);
   const publishableKey = currentKeys.find(k => k.type === 'publishable' && !k.revoked);
   const secretKey = currentKeys.find(k => k.type === 'secret' && !k.revoked);
 
-  const handleCreateKey = () => {
+  const handleCreateKey = async () => {
     if (!newKeyForm.name.trim()) return;
 
-    const newKey: ApiKey = {
-      id: Date.now().toString(),
-      company_id: 'dev-company-123',
-      name: newKeyForm.name,
-      key_prefix: `tb_${activeEnvironment}_${newKeyForm.type === 'publishable' ? 'pk' : 'sk'}_${Math.random().toString(36).substring(7)}`,
-      key_hash: `hash_${Math.random().toString(36).substring(7)}`,
-      type: newKeyForm.type as 'publishable' | 'secret',
-      environment: activeEnvironment,
-      created_at: new Date().toISOString(),
-      last_used_at: null,
-      revoked: false,
-      revoked_at: null
-    };
-
-    setApiKeys([...apiKeys, newKey]);
-    setShowCreateModal(false);
-    setNewKeyForm({ name: '', type: 'publishable' });
+    try {
+      const newKey = await apiClient.createApiKey({
+        name: newKeyForm.name,
+        type: newKeyForm.type,
+        environment: activeEnvironment
+      });
+      
+      // reload keys to show the new one
+      await loadApiKeys();
+      
+      setShowCreateModal(false);
+      setNewKeyForm({ name: '', type: 'publishable' });
+    } catch (error) {
+      console.error('failed to create api key:', error);
+      alert('failed to create api key. please try again.');
+    }
   };
 
-  const handleRegenerateKey = () => {
+  const handleRegenerateKey = async () => {
     if (!selectedKey) return;
 
-    const newKey: ApiKey = {
-      ...selectedKey,
-      id: Date.now().toString(),
-      key_prefix: `tb_${selectedKey.environment}_${selectedKey.type === 'publishable' ? 'pk' : 'sk'}_${Math.random().toString(36).substring(7)}`,
-      key_hash: `hash_${Math.random().toString(36).substring(7)}`,
-      created_at: new Date().toISOString(),
-      last_used_at: null
-    };
-
-    // Revoke old key and add new one
-    setApiKeys([
-      ...apiKeys.map(key =>
-        key.id === selectedKey.id
-          ? { ...key, revoked: true, revoked_at: new Date().toISOString() }
-          : key
-      ),
-      newKey
-    ]);
-
-    setShowRegenerateModal(false);
-    setSelectedKey(null);
+    try {
+      // revoke the old key
+      await apiClient.revokeApiKey(selectedKey.id);
+      
+      // create a new key with the same name and type
+      await apiClient.createApiKey({
+        name: selectedKey.name,
+        type: selectedKey.type,
+        environment: selectedKey.environment
+      });
+      
+      // reload keys
+      await loadApiKeys();
+      
+      setShowRegenerateModal(false);
+      setSelectedKey(null);
+    } catch (error) {
+      console.error('failed to regenerate api key:', error);
+      alert('failed to regenerate api key. please try again.');
+    }
   };
 
   const toggleShowSecretKey = (keyId: string) => {
