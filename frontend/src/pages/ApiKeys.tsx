@@ -174,10 +174,10 @@ curl -X POST https://api.tracebase.io/api/v1/verify/dataset \\
     <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden">
       {/* Animated background blobs */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-40 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }}></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute top-40 right-20 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }}></div>
       </div>
 
       {/* Hero Section */}
@@ -266,7 +266,7 @@ curl -X POST https://api.tracebase.io/api/v1/verify/dataset \\
               <>
                 <div className="mb-4">
                   <div className="flex items-center justify-between bg-black/40 rounded-xl p-4 border border-white/[0.05]">
-                    <code className="text-sm font-mono text-purple-300 flex-1 overflow-x-auto">
+                    <code className="text-sm font-mono text-violet-300 flex-1 overflow-x-auto">
                       {publishableKey.key_prefix}
                     </code>
                     <button
@@ -338,7 +338,7 @@ curl -X POST https://api.tracebase.io/api/v1/verify/dataset \\
               <>
                 <div className="mb-4">
                   <div className="flex items-center justify-between bg-black/40 rounded-xl p-4 border border-white/[0.05]">
-                    <code className="text-sm font-mono text-pink-300 flex-1 overflow-x-auto">
+                    <code className="text-sm font-mono text-indigo-300 flex-1 overflow-x-auto">
                       {showSecretKey[secretKey.id] ? secretKey.key_prefix : maskSecretKey(secretKey.key_prefix, 'secret')}
                     </code>
                     <div className="flex items-center gap-2 ml-3">
@@ -570,7 +570,7 @@ curl -X POST https://api.tracebase.io/api/v1/verify/dataset \\
                 </li>
                 <li className="flex items-start gap-2">
                   <Shield className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
-                  <span className="tracking-tight">Prefix: <code className="text-pink-300 bg-pink-500/10 px-2 py-0.5 rounded">tb_live_sk_*</code> or <code className="text-orange-300 bg-orange-500/10 px-2 py-0.5 rounded">tb_test_sk_*</code></span>
+                  <span className="tracking-tight">Prefix: <code className="text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded">tb_live_sk_*</code> or <code className="text-orange-300 bg-orange-500/10 px-2 py-0.5 rounded">tb_test_sk_*</code></span>
                 </li>
               </ul>
             </div>
