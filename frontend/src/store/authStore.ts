@@ -67,6 +67,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       loginDemo: () => {
+        console.log('[AuthStore] loginDemo called');
         const mockToken = 'demo-token-' + Date.now();
         const mockUser: User = {
           id: 'demo-user-id',
@@ -85,6 +86,7 @@ export const useAuthStore = create<AuthState>()(
           error: null,
           isLoading: false,
         });
+        console.log('[AuthStore] loginDemo completed, isAuthenticated set to true');
       },
 
       logout: async () => {
