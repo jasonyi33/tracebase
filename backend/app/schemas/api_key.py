@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional
 from datetime import datetime
 
@@ -10,6 +10,8 @@ class ApiKeyCreate(BaseModel):
 
 class ApiKeyResponse(BaseModel):
     """Schema for API key response"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     company_id: str
     name: str
@@ -21,9 +23,6 @@ class ApiKeyResponse(BaseModel):
     last_used_at: Optional[str] = None
     revoked: bool = False
     revoked_at: Optional[str] = None
-
-    class Config:
-        from_attributes = True
 
 class ApiKeyWithFullKey(ApiKeyResponse):
     """Schema for API key response that includes the full key (only returned on creation)"""

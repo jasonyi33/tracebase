@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional
 from datetime import datetime
 from uuid import UUID
@@ -41,7 +41,8 @@ class ConsentBase(BaseModel):
     retention_period: Optional[str] = Field(None, description="How long data will be stored")
     metadata: Optional[dict] = Field(None, description="Custom key-value pairs")
 
-    @validator("purposes")
+    @field_validator("purposes")
+    @classmethod
     def validate_purposes(cls, v):
         valid_purposes = [
             ConsentPurposeEnum.ML_TRAINING,
@@ -55,7 +56,8 @@ class ConsentBase(BaseModel):
                 raise ValueError(f"Invalid purpose: {purpose}. Valid values: {valid_purposes}")
         return v
 
-    @validator("data_types")
+    @field_validator("data_types")
+    @classmethod
     def validate_data_types(cls, v):
         valid_data_types = [
             DataTypeEnum.CHAT_MESSAGES,
@@ -70,7 +72,8 @@ class ConsentBase(BaseModel):
                 raise ValueError(f"Invalid data type: {data_type}. Valid values: {valid_data_types}")
         return v
 
-    @validator("retention_period")
+    @field_validator("retention_period")
+    @classmethod
     def validate_retention_period(cls, v):
         if v is None:
             return v

@@ -140,7 +140,7 @@ def get_analytics_data():
 
 @router.get("/analytics")
 async def get_analytics(
-    time_range: str = Query(default="30d", regex="^(7d|30d|90d|1y)$"),
+    time_range: str = Query(default="30d", pattern="^(7d|30d|90d|1y)$"),
     current_user: dict = Depends(get_current_user_or_api_key)
 ):
     """

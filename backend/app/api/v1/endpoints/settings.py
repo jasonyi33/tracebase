@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict
 from typing import Optional
 import logging
 from datetime import datetime
@@ -26,6 +26,8 @@ class CompanyUpdate(BaseModel):
     industry: Optional[str] = None
 
 class CompanyResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     name: str
     email: str
@@ -42,9 +44,6 @@ class CompanyResponse(BaseModel):
     industry: Optional[str] = None
     created_at: str
     updated_at: str
-
-    class Config:
-        from_attributes = True
 
 class AccountUpdate(BaseModel):
     email: Optional[EmailStr] = None
