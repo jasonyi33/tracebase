@@ -1,9 +1,12 @@
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from typing import List, Optional
 import logging
+import uuid
+from datetime import datetime
 
 from app.db.database import get_supabase
 from app.core.security import get_current_user_or_api_key
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -19,9 +22,39 @@ async def search_consents(
     Supports both JWT token (dashboard) and API key (SDK) authentication.
     """
     try:
+        # Demo mode: return mock search results
+        if settings.DEBUG or current_user.get("company_id") == "demo-company":
+            logger.info(f"Demo mode: returning mock consent search results for query '{q}'")
+            return {
+                "data": [
+                    {
+                        "consent_id": str(uuid.uuid4()),
+                        "user_id": f"user_{q}",
+                        "user_id_hash": f"hash_{q}_123",
+                        "company_id": current_user.get("company_id"),
+                        "policy_id": str(uuid.uuid4()),
+                        "policy_version": "1.0",
+                        "purposes": ["ml_training", "analytics"],
+                        "data_types": ["chat_messages", "user_profile"],
+                        "retention_period": "2_years",
+                        "status": "anchored",
+                        "proof_hash": f"0x{uuid.uuid4().hex}",
+                        "blockchain_tx_id": f"simulated_tx_{uuid.uuid4().hex[:16]}",
+                        "merkle_path": [f"0x{uuid.uuid4().hex[:8]}", f"0x{uuid.uuid4().hex[:8]}"],
+                        "created_at": datetime.utcnow().isoformat() + "Z",
+                        "anchored_at": datetime.utcnow().isoformat() + "Z",
+                        "revoked": False,
+                        "revoked_at": None,
+                        "revocation_reason": None,
+                        "expires_at": None,
+                        "metadata": {}
+                    }
+                ]
+            }
+
         supabase = get_supabase()
         company_id = current_user.get("company_id")
-        
+
         # Search by user_id_hash or consent_id (case insensitive)
         response = supabase.table("consent_records")\
             .select("*")\
@@ -29,7 +62,7 @@ async def search_consents(
             .or_(f"user_id_hash.ilike.%{q}%,consent_id.ilike.%{q}%")\
             .limit(limit)\
             .execute()
-        
+
         return {
             "data": response.data or []
         }
@@ -51,9 +84,30 @@ async def search_policies(
     Supports both JWT token (dashboard) and API key (SDK) authentication.
     """
     try:
+        # Demo mode: return mock search results
+        if settings.DEBUG or current_user.get("company_id") == "demo-company":
+            logger.info(f"Demo mode: returning mock policy search results for query '{q}'")
+            return {
+                "data": [
+                    {
+                        "id": str(uuid.uuid4()),
+                        "company_id": current_user.get("company_id"),
+                        "name": f"Policy matching '{q}'",
+                        "description": f"Demo policy description for search query: {q}",
+                        "version": "1.0",
+                        "available_purposes": ["ml_training", "analytics", "product_improvement"],
+                        "available_data_types": ["chat_messages", "user_profile", "usage_data"],
+                        "retention_periods": ["1_year", "2_years"],
+                        "created_at": datetime.utcnow().isoformat() + "Z",
+                        "updated_at": datetime.utcnow().isoformat() + "Z",
+                        "is_active": True
+                    }
+                ]
+            }
+
         supabase = get_supabase()
         company_id = current_user.get("company_id")
-        
+
         # Search by name or description (case insensitive)
         response = supabase.table("consent_policies")\
             .select("*")\
@@ -61,7 +115,7 @@ async def search_policies(
             .or_(f"name.ilike.%{q}%,description.ilike.%{q}%")\
             .limit(limit)\
             .execute()
-        
+
         return {
             "data": response.data or []
         }

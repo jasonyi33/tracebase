@@ -3,9 +3,11 @@ from typing import List
 import logging
 from datetime import datetime, timedelta
 from uuid import UUID
+import uuid
 
 from app.db.database import get_supabase
 from app.core.security import get_current_user_or_api_key
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -20,8 +22,44 @@ async def get_notifications(
     Supports both JWT token (dashboard) and API key (SDK) authentication.
     """
     try:
-        supabase = get_supabase()
         company_id = current_user.get("company_id")
+
+        # Demo mode: return mock notifications
+        if settings.DEBUG or company_id == "demo-company":
+            logger.info("Demo mode: returning mock notifications")
+            return {
+                "data": [
+                    {
+                        "id": f"consent_{uuid.uuid4()}",
+                        "type": "consent_created",
+                        "title": "new consent recorded",
+                        "message": "consent abc12345 for user hash_demo_user_123...",
+                        "timestamp": datetime.utcnow().isoformat() + "Z",
+                        "read": False,
+                        "link": "/dashboard/consents/abc12345"
+                    },
+                    {
+                        "id": f"anchored_{uuid.uuid4()}",
+                        "type": "consent_anchored",
+                        "title": "consent anchored to blockchain",
+                        "message": "consent def67890 anchored with tx simulated_tx_abc...",
+                        "timestamp": (datetime.utcnow() - timedelta(hours=2)).isoformat() + "Z",
+                        "read": False,
+                        "link": "/dashboard/consents/def67890"
+                    },
+                    {
+                        "id": f"policy_{uuid.uuid4()}",
+                        "type": "policy_created",
+                        "title": "new policy created",
+                        "message": "policy 'Demo Policy' version 1.0 created",
+                        "timestamp": (datetime.utcnow() - timedelta(days=1)).isoformat() + "Z",
+                        "read": False,
+                        "link": "/dashboard/policies"
+                    }
+                ]
+            }
+
+        supabase = get_supabase()
         notifications = []
         
         # Get cutoff date (last 7 days)
