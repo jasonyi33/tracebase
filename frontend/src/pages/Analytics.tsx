@@ -570,20 +570,33 @@ const Analytics = () => {
           <div className="relative z-10">
             <p className="text-lg text-white/80 font-medium tracking-tight uppercase mb-6">Export & Reporting</p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                              className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
+              <button
+                onClick={handleExportPDF}
+                className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
               >
                 <span className="text-gray-300">Export Detailed Report</span>
                 <svg className="w-5 h-5 text-white/40 group-hover/btn:text-indigo-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-
-                              className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                </svg>
+              </button>
+              <button
+                onClick={handleScheduleReport}
+                className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
               >
                 <span className="text-gray-300">Schedule Analysis</span>
                 <svg className="w-5 h-5 text-white/40 group-hover/btn:text-indigo-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-
-                              className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </button>
+              <button
+                onClick={handleExportCSV}
+                className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
               >
                 <span className="text-gray-300">View Trends</span>
                 <svg className="w-5 h-5 text-white/40 group-hover/btn:text-indigo-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </button>
             </div>
           </div>
         </div>
