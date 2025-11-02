@@ -75,6 +75,9 @@ export const useAuthStore = create<AuthState>()(
           role: 'admin'
         };
 
+        // Set token in API client
+        apiClient.setAuthToken(mockToken);
+
         set({
           isAuthenticated: true,
           user: mockUser,
@@ -158,6 +161,10 @@ export const useAuthStore = create<AuthState>()(
         return (state) => {
           if (state) {
             state.setHasHydrated(true);
+            // Restore token in API client if it exists
+            if (state.token) {
+              apiClient.setAuthToken(state.token);
+            }
           }
         };
       },
