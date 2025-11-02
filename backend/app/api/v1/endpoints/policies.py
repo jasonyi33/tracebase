@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional, List
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse
 from app.services.policy_service import PolicyService
