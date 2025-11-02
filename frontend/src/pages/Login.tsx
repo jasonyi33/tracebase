@@ -48,7 +48,8 @@ const Login = () => {
 
     try {
       // For demo purposes: bypass auth if using demo credentials
-      if (email === 'demo@tracebase.io' && password === 'demo123') {
+      const demoPassword = import.meta.env.VITE_DEMO_PASSWORD || 'demo123';
+      if (email === 'demo@tracebase.io' && password === demoPassword) {
         loginDemo();
         setShouldNavigate(true);
         return;
@@ -99,7 +100,7 @@ const Login = () => {
           <div className="mb-6 p-4 rounded-xl bg-violet-500/10 border border-violet-500/20">
             <p className="text-violet-300 text-sm font-medium mb-1">Demo Credentials</p>
             <p className="text-white/60 text-xs">Email: demo@tracebase.io</p>
-            <p className="text-white/60 text-xs">Password: {import.meta.env.VITE_DEMO_PASSWORD || 'Use demo credentials'}</p>
+            <p className="text-white/60 text-xs">Password: See DEMO_CREDENTIALS.md</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
