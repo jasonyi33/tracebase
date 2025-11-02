@@ -167,18 +167,28 @@ class ConsentService:
     async def batch_revoke_user_consents(self, user_id: str, company_id: str, reason: Optional[str] = None) -> Dict[str, Any]:
         """
         Revoke all consents for a specific user.
-        
+
         Args:
             user_id: ID of the user
             company_id: ID of the company
             reason: Optional reason for revocation
-            
+
         Returns:
             Dict: Information about the revoked consents
         """
+        # Demo mode: return mock data
+        if self.demo_mode:
+            logger.info(f"Demo mode: simulating batch revoke for user {user_id}")
+            # Simulate revoking 2 consents
+            mock_consent_ids = [str(uuid.uuid4()), str(uuid.uuid4())]
+            return {
+                "revoked_count": 2,
+                "consent_ids": mock_consent_ids
+            }
+
         # Hash the user ID for privacy
         user_id_hash = self._hash_user_id(user_id, company_id)
-        
+
         # Find all consents for this user
         result = self.supabase.table("consent_records") \
             .select("consent_id") \
@@ -186,13 +196,13 @@ class ConsentService:
             .eq("company_id", company_id) \
             .eq("revoked", False) \
             .execute()
-        
+
         if not result.data:
             return {"revoked_count": 0, "consent_ids": []}
-        
+
         # Get all consent IDs
         consent_ids = [record["consent_id"] for record in result.data]
-        
+
         # Update all consents
         now = datetime.utcnow()
         update_data = {
@@ -201,18 +211,18 @@ class ConsentService:
             "revoked_at": now.isoformat(),
             "revocation_reason": reason or "user_account_deletion"
         }
-        
+
         result = self.supabase.table("consent_records") \
             .update(update_data) \
             .in_("consent_id", consent_ids) \
             .execute()
-        
+
         # For each revocation, we would anchor to blockchain
         # Here we'll just simulate it
         for consent_id in consent_ids:
             revocation_hash = f"0x{hashlib.sha256(f'{consent_id}:{now.isoformat()}:{reason}'.encode()).hexdigest()}"
             asyncio.create_task(self._simulate_revocation_anchoring(consent_id, revocation_hash))
-        
+
         return {
             "revoked_count": len(consent_ids),
             "consent_ids": consent_ids
@@ -221,18 +231,40 @@ class ConsentService:
     async def get_consent(self, consent_id: str) -> Optional[ConsentRecord]:
         """
         Retrieve a consent record by ID.
-        
+
         Args:
             consent_id: ID of the consent to retrieve
-            
+
         Returns:
             ConsentRecord: The consent record or None if not found
         """
+        # Demo mode: return mock consent
+        if self.demo_mode:
+            logger.info(f"Demo mode: returning mock consent for {consent_id}")
+            return ConsentRecord(
+                consent_id=consent_id,
+                user_id="demo-user",
+                user_id_hash=self._hash_user_id("demo-user", "demo-company"),
+                company_id="demo-company",
+                policy_id="demo-policy",
+                policy_version="1.0",
+                purposes=["ml_training", "analytics"],
+                data_types=["chat_messages", "user_profile"],
+                retention_period="2_years",
+                status="anchored",
+                proof_hash=f"0x{uuid.uuid4().hex}",
+                blockchain_tx_id="simulated_tx_" + uuid.uuid4().hex[:16],
+                merkle_path=[f"0x{uuid.uuid4().hex[:8]}", f"0x{uuid.uuid4().hex[:8]}"],
+                created_at=datetime.utcnow(),
+                anchored_at=datetime.utcnow(),
+                revoked=False
+            )
+
         result = self.supabase.table("consent_records").select("*").eq("consent_id", consent_id).execute()
-        
+
         if not result.data:
             return None
-        
+
         return ConsentRecord.from_dict(result.data[0])
     
     async def list_consents(
