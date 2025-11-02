@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test API Flow</title>
+</head>
+<body>
+  <h1>Testing Dashboard API</h1>
+  <div id="output"></div>
+  <script>
+    const output = document.getElementById('output');
+    
+    // Test 1: Login with demo credentials
+    async function testFlow() {
+      try {
+        output.innerHTML += '<p>Step 1: Testing demo token with analytics endpoint...</p>';
+        
+        const response = await fetch('http://localhost:8088/api/v1/analytics/dashboard', {
+          headers: {
+            'Authorization': 'Bearer demo-token-123',
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const data = await response.json();
+        output.innerHTML += '<p>✅ Analytics response: ' + JSON.stringify(data).substring(0, 200) + '...</p>';
+        
+        if (data.success && data.data) {
+          output.innerHTML += '<p>✅ Total consents: ' + data.data.total_consents + '</p>';
+        }
+      } catch (error) {
+        output.innerHTML += '<p>❌ Error: ' + error.message + '</p>';
+      }
+    }
+    
+    testFlow();
+  </script>
+</body>
+</html>

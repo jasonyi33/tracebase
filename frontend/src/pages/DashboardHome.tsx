@@ -20,7 +20,8 @@ const DashboardHome = () => {
     const fetchStats = async () => {
       try {
         const response = await apiClient.getDashboardAnalytics();
-        const analytics = response.data;
+        // Backend returns {success: true, data: {...}, timestamp: ...}
+        const analytics = response.data || response;
         setStats({
           totalConsents: analytics.total_consents,
           activeConsents: analytics.active_consents,

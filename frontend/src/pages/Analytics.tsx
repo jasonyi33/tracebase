@@ -51,7 +51,9 @@ const Analytics = () => {
     const fetchAnalytics = async () => {
       try {
         const response = await apiClient.getAnalytics(dateRange);
-        setAnalyticsData(response.data);
+        // Backend returns {success: true, data: {...}, timestamp: ...}
+        const data = response.data || response;
+        setAnalyticsData(data);
       } catch (error) {
         console.error('Failed to fetch analytics from backend:', error);
         // Fallback to mock data
