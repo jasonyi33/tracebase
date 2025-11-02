@@ -107,11 +107,11 @@ const ConsentsPage: React.FC = () => {
 
   const getPurposeColor = (purpose: string) => {
     const colors: Record<string, string> = {
-      'ml_training': 'from-purple-500/20 to-violet-500/20 border-purple-500/30 text-purple-400',
+            'ml_training': 'from-indigo-500/20 to-violet-500/20 border-indigo-500/30 text-indigo-400',
       'analytics': 'from-blue-500/20 to-cyan-500/20 border-blue-500/30 text-blue-400',
-      'product_improvement': 'from-green-500/20 to-emerald-500/20 border-green-500/30 text-green-400',
-      'marketing': 'from-orange-500/20 to-yellow-500/20 border-orange-500/30 text-orange-400',
-      'research': 'from-pink-500/20 to-rose-500/20 border-pink-500/30 text-pink-400'
+      'product_improvement': 'from-violet-500/20 to-purple-500/20 border-violet-500/30 text-violet-400',
+      'marketing': 'from-cyan-500/20 to-sky-500/20 border-cyan-500/30 text-cyan-400',
+      'research': 'from-indigo-500/20 to-blue-500/20 border-indigo-500/30 text-indigo-400'
     };
     return colors[purpose] || 'from-gray-500/20 to-gray-500/20 border-gray-500/30 text-gray-400';
   };
@@ -122,7 +122,7 @@ const ConsentsPage: React.FC = () => {
       'user_profile': 'from-cyan-500/20 to-teal-500/20 border-cyan-500/30 text-cyan-400',
       'usage_data': 'from-emerald-500/20 to-green-500/20 border-emerald-500/30 text-emerald-400',
       'behavioral_data': 'from-amber-500/20 to-orange-500/20 border-amber-500/30 text-amber-400',
-      'generated_content': 'from-purple-500/20 to-pink-500/20 border-purple-500/30 text-purple-400',
+      'generated_content': 'from-violet-500/20 to-indigo-500/20 border-violet-500/30 text-violet-400',
       'voice_recordings': 'from-rose-500/20 to-red-500/20 border-rose-500/30 text-rose-400',
       'location_data': 'from-lime-500/20 to-green-500/20 border-lime-500/30 text-lime-400'
     };
