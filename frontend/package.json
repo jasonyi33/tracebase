@@ -8,9 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
+    "test": "NODE_OPTIONS='--max_old_space_size=4096' vitest run",
+    "test:watch": "NODE_OPTIONS='--max_old_space_size=4096' vitest",
+    "test:coverage": "NODE_OPTIONS='--max_old_space_size=4096' vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:debug": "playwright test --debug"
   },
