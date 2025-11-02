@@ -29,3 +29,36 @@ INFO:     127.0.0.1:61063 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Foun
 INFO:     127.0.0.1:61082 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
 2025-11-02 13:05:45,094 - app.core.security - INFO - Demo token authentication in development mode
 INFO:     127.0.0.1:61105 - "GET /api/v1/analytics/dashboard HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'tests/integration/test_batch_anchoring.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2025-11-02 13:08:19,456 - main - INFO - Shutting down Tracebase API server
+INFO:     Application shutdown complete.
+INFO:     Finished server process [34809]
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'tests/integration/test_batch_anchoring.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'tests/integration/test_dataset_verification.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'tests/integration/test_policy_versioning.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
