@@ -56,10 +56,10 @@ const DashboardHome = () => {
     <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden">
       {/* Animated Background Elements - FULL PAGE */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-40 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }}></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute top-40 right-20 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }}></div>
       </div>
 
       {/* Hero Section with Sophisticated Typography */}
@@ -90,11 +90,11 @@ const DashboardHome = () => {
         {/* KPI Cards - 2 Large Cards */}
         <div className="col-span-12 grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Total Consents - LARGE */}
-          <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-8 transition-all duration-500 hover:border-purple-500/40 hover:bg-white/[0.05] hover:scale-[1.02] hover:shadow-2xl hover:shadow-purple-500/20">
+          <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-8 transition-all duration-500 hover:border-violet-500/40 hover:bg-white/[0.05] hover:scale-[1.02] hover:shadow-2xl hover:shadow-violet-500/20">
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 via-violet-500/20 to-purple-500/20 bg-[length:200%_100%] animate-gradient rounded-3xl"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-violet-500/20 via-indigo-500/20 to-violet-500/20 bg-[length:200%_100%] animate-gradient rounded-3xl"></div>
             </div>
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
             {/* Shimmer effect */}
             <div className="absolute inset-0 overflow-hidden">
@@ -107,8 +107,8 @@ const DashboardHome = () => {
                   <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
                   <span className="text-xs font-medium text-emerald-400 tracking-wider uppercase">Live</span>
                 </div>
-                <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                  <svg className="w-6 h-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="p-3 rounded-xl bg-violet-500/10 border border-violet-500/20">
+                  <svg className="w-6 h-6 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                 </div>
@@ -130,7 +130,7 @@ const DashboardHome = () => {
                 </div>
               </div>
 
-              <Link to="/dashboard/consents" className="inline-flex items-center justify-center text-sm font-medium text-purple-400 hover:text-purple-300 transition-colors group mt-4 py-2 px-4 rounded-lg bg-purple-500/5 hover:bg-purple-500/10 border border-purple-500/20">
+              <Link to="/dashboard/consents" className="inline-flex items-center justify-center text-sm font-medium text-violet-400 hover:text-violet-300 transition-colors group mt-4 py-2 px-4 rounded-lg bg-violet-500/5 hover:bg-violet-500/10 border border-violet-500/20">
                 View All Records
                 <svg className="w-4 h-4 ml-2 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -327,11 +327,11 @@ const DashboardHome = () => {
           </div>
 
           {/* Recent Activity */}
-          <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-6 transition-all duration-500 hover:border-pink-500/40 hover:bg-white/[0.03] hover:scale-[1.01] font-sans">
+          <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-6 transition-all duration-500 hover:border-indigo-500/40 hover:bg-white/[0.03] hover:scale-[1.01] font-sans">
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <div className="absolute inset-0 bg-gradient-to-r from-pink-400/10 via-pink-400/8 to-pink-400/10 bg-[length:200%_100%] animate-gradient rounded-2xl"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-indigo-400/10 via-indigo-400/8 to-indigo-400/10 bg-[length:200%_100%] animate-gradient rounded-2xl"></div>
             </div>
-            <div className="absolute inset-0 bg-gradient-to-br from-pink-400/8 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-indigo-400/8 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
             {/* Shimmer effect */}
             <div className="absolute inset-0 overflow-hidden">
