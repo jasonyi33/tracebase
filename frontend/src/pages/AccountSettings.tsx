@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { User, Mail, Lock, Trash2, Save, Check, AlertTriangle, Shield, Bell } from 'lucide-react';
+import apiClient from '../api/client';
 
 const AccountSettings = () => {
   const [email, setEmail] = useState('');
@@ -10,39 +11,85 @@ const AccountSettings = () => {
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [securityAlerts, setSecurityAlerts] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
 
+  // load account settings on mount
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const data = await apiClient.getAccountSettings();
+        setEmail(data.email || '');
+        setTwoFactorEnabled(data.two_factor_enabled || false);
+        setEmailNotifications(data.email_notifications !== false);
+        setSecurityAlerts(data.security_alerts !== false);
+      } catch (error) {
+        console.error('failed to load account settings:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadSettings();
+  }, []);
+
   const handleSave = async () => {
     setIsSaving(true);
-    // TODO: Connect to backend API
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      await apiClient.updateAccountSettings({
+        email,
+        two_factor_enabled: twoFactorEnabled,
+        email_notifications: emailNotifications,
+        security_alerts: securityAlerts
+      });
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-    }, 1000);
+    } catch (error) {
+      console.error('failed to save account settings:', error);
+      alert('failed to save settings. please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
-      alert('Passwords do not match');
+      alert('passwords do not match');
       return;
     }
-    alert('Password changed successfully');
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
+    try {
+      await apiClient.updateAccountSettings({
+        current_password: currentPassword,
+        new_password: newPassword
+      });
+      alert('password changed successfully');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (error) {
+      console.error('failed to change password:', error);
+      alert('failed to change password. please check your current password.');
+    }
   };
 
   const handleDeleteAccount = async () => {
     if (deleteConfirmation !== 'DELETE') {
-      alert('Please type DELETE to confirm');
+      alert('please type DELETE to confirm');
       return;
     }
-    alert('Account deletion requested. You will be logged out.');
+    alert('account deletion requested. you will be logged out.');
     setShowDeleteModal(false);
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-white/50">loading settings...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden">

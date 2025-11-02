@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Building2, Upload, Mail, Save, Check, Globe, Phone, MapPin, Users } from 'lucide-react';
+import apiClient from '../api/client';
 
 const CompanySettings = () => {
   const [companyName, setCompanyName] = useState('');
@@ -15,7 +16,35 @@ const CompanySettings = () => {
   const [industry, setIndustry] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // load company settings on mount
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const data = await apiClient.getCompanySettings();
+        setCompanyName(data.name || '');
+        setContactEmail(data.email || '');
+        setPhoneNumber(data.phone || '');
+        setWebsite(data.website || '');
+        setAddress(data.address || '');
+        setCity(data.city || '');
+        setState(data.state || '');
+        setZipCode(data.zip_code || '');
+        setCountry(data.country || '');
+        setTeamSize(data.team_size || '');
+        setIndustry(data.industry || '');
+        setLogoUrl(data.logo_url || '');
+      } catch (error) {
+        console.error('failed to load company settings:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadSettings();
+  }, []);
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -27,13 +56,38 @@ const CompanySettings = () => {
 
   const handleSave = async () => {
     setIsSaving(true);
-    // TODO: Connect to backend API
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      await apiClient.updateCompanySettings({
+        name: companyName,
+        email: contactEmail,
+        phone: phoneNumber,
+        website,
+        address,
+        city,
+        state,
+        zip_code: zipCode,
+        country,
+        team_size: teamSize,
+        industry,
+        logo_url: logoUrl
+      });
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-    }, 1000);
+    } catch (error) {
+      console.error('failed to save company settings:', error);
+      alert('failed to save settings. please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-white/50">loading settings...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden">

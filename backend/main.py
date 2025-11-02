@@ -6,6 +6,7 @@ import sys
 from contextlib import asynccontextmanager
 
 from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications
+from app.api.v1.endpoints import settings as settings_router
 from app.core.config import settings
 from app.db.database import get_supabase
 from app.services.mock_blockchain_service import MockBlockchainService
@@ -87,6 +88,7 @@ app.include_router(api_keys.router, prefix="/api/v1", tags=["api-keys"])
 app.include_router(analytics.router, prefix="/api/v1", tags=["analytics"])
 app.include_router(search.router, prefix="/api/v1/search", tags=["search"])
 app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["notifications"])
+app.include_router(settings_router.router, prefix="/api/v1/settings", tags=["settings"])
 
 @app.get("/")
 def root():
