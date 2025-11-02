@@ -19,7 +19,6 @@ import ProofPage from './pages/ProofPage';
 
 // Import components
 import ProtectedRoute from './components/common/ProtectedRoute';
-import RootRedirect from './components/common/RootRedirect';
 
 // Create React Query client
 const queryClient = new QueryClient({
@@ -60,8 +59,8 @@ function App() {
           {/* Public verification page */}
           <Route path="/verify/:consentId" element={<ProofPage />} />
           
-          {/* Redirect root based on auth status */}
-          <Route path="/" element={<RootRedirect />} />
+          {/* Redirect root to login - dashboard is protected */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
           
           {/* Catch-all route for 404 */}
           <Route path="*" element={
