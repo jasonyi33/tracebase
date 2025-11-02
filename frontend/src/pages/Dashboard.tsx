@@ -1,17 +1,8 @@
-import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from '../components/common/Header';
 import Sidebar from '../components/common/Sidebar';
-import useAuthStore from '../store/authStore';
 
 const Dashboard = () => {
-  const { checkAuth } = useAuthStore();
-  
-  // Check auth on mount
-  useEffect(() => {
-    checkAuth();
-  }, [checkAuth]);
-  
   return (
     <div className="h-screen flex overflow-hidden bg-[#0a0a0f] relative">
       {/* Sophisticated gradient mesh background */}
