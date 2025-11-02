@@ -49,3 +49,21 @@ Using MockMerkleTools implementation
 2025-11-02 11:23:43,532 - main - INFO - Initialized mock blockchain service (development mode)
 2025-11-02 11:23:43,532 - main - INFO - Anchoring job scheduler disabled for initial setup
 INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'tests/integration/test_policy_versioning.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2025-11-02 11:28:59,629 - main - INFO - Shutting down Tracebase API server
+INFO:     Application shutdown complete.
+INFO:     Finished server process [11161]
+/opt/anaconda3/lib/python3.13/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [12696]
+INFO:     Waiting for application startup.
+Using MockMerkleTools implementation
+2025-11-02 11:29:00,325 - main - INFO - Starting Tracebase API server
+2025-11-02 11:29:00,325 - main - INFO - Connected to Supabase
+2025-11-02 11:29:00,325 - main - INFO - Database connection available
+2025-11-02 11:29:00,325 - main - INFO - Initialized mock blockchain service (development mode)
+2025-11-02 11:29:00,325 - main - INFO - Anchoring job scheduler disabled for initial setup
+INFO:     Application startup complete.

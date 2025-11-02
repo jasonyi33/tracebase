@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 import asyncio
 from datetime import datetime
 
-from app.main import app
+from main import app
 from app.services.blockchain_service import BlockchainService
 from app.schemas.consent import ConsentCreate
 

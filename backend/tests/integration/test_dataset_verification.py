@@ -2,7 +2,7 @@ import pytest
 import uuid
 from fastapi.testclient import TestClient
 
-from app.main import app
+from main import app
 
 # Setup test client
 client = TestClient(app)
