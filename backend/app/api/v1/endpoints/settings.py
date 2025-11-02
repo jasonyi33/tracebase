@@ -1,11 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr
 from typing import Optional
-from app.db.database import get_db
-from app.core.security import get_current_company
-from app.models.company import Company
+import logging
+from datetime import datetime
 
+from app.db.database import get_supabase
+from app.core.security import get_current_user, verify_password, get_password_hash
+
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 class CompanyUpdate(BaseModel):
@@ -27,17 +29,17 @@ class CompanyResponse(BaseModel):
     id: str
     name: str
     email: str
-    domain: Optional[str]
-    logo_url: Optional[str]
-    phone: Optional[str]
-    website: Optional[str]
-    address: Optional[str]
-    city: Optional[str]
-    state: Optional[str]
-    zip_code: Optional[str]
-    country: Optional[str]
-    team_size: Optional[str]
-    industry: Optional[str]
+    domain: Optional[str] = None
+    logo_url: Optional[str] = None
+    phone: Optional[str] = None
+    website: Optional[str] = None
+    address: Optional[str] = None
+    city: Optional[str] = None
+    state: Optional[str] = None
+    zip_code: Optional[str] = None
+    country: Optional[str] = None
+    team_size: Optional[str] = None
+    industry: Optional[str] = None
     created_at: str
     updated_at: str
 
@@ -54,83 +56,167 @@ class AccountUpdate(BaseModel):
 
 @router.get("/company")
 async def get_company_settings(
-    db: Session = Depends(get_db),
-    company: Company = Depends(get_current_company)
+    current_user: dict = Depends(get_current_user)
 ):
     """
-    get current company settings
+    Get current company settings.
+    Requires JWT token authentication (dashboard only).
     """
-    return CompanyResponse.from_orm(company)
+    try:
+        company = current_user.get("company")
+        if not company:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Company not found"
+            )
+        return company
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to fetch company settings: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch company settings: {str(e)}"
+        )
 
 @router.put("/company")
 async def update_company_settings(
     updates: CompanyUpdate,
-    db: Session = Depends(get_db),
-    company: Company = Depends(get_current_company)
+    current_user: dict = Depends(get_current_user)
 ):
     """
-    update company settings
+    Update company settings.
+    Requires JWT token authentication (dashboard only).
     """
-    # update only fields that were provided
-    for field, value in updates.dict(exclude_unset=True).items():
-        setattr(company, field, value)
-    
-    db.commit()
-    db.refresh(company)
-    
-    return CompanyResponse.from_orm(company)
+    try:
+        supabase = get_supabase()
+        company_id = current_user.get("company_id")
+        
+        # Build update dict with only provided fields
+        update_data = updates.dict(exclude_unset=True)
+        if not update_data:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No fields to update"
+            )
+        
+        # Add updated_at timestamp
+        update_data["updated_at"] = datetime.utcnow().isoformat()
+        
+        # Update company record
+        response = supabase.table("companies")\
+            .update(update_data)\
+            .eq("id", company_id)\
+            .execute()
+        
+        if not response.data:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Company not found"
+            )
+        
+        return response.data[0]
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to update company settings: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to update company settings: {str(e)}"
+        )
 
 @router.get("/account")
 async def get_account_settings(
-    db: Session = Depends(get_db),
-    company: Company = Depends(get_current_company)
+    current_user: dict = Depends(get_current_user)
 ):
     """
-    get current user account settings
-    for now, returns company info since we don't have separate user accounts yet
+    Get current user account settings.
+    Returns basic account info and preferences.
     """
-    return {
-        "email": company.email,
-        "two_factor_enabled": False,
-        "email_notifications": True,
-        "security_alerts": True
-    }
+    try:
+        company = current_user.get("company")
+        return {
+            "email": company.get("email") if company else None,
+            "two_factor_enabled": False,  # TODO: implement 2FA
+            "email_notifications": True,
+            "security_alerts": True
+        }
+    except Exception as e:
+        logger.error(f"Failed to fetch account settings: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch account settings: {str(e)}"
+        )
 
 @router.put("/account")
 async def update_account_settings(
     updates: AccountUpdate,
-    db: Session = Depends(get_db),
-    company: Company = Depends(get_current_company)
+    current_user: dict = Depends(get_current_user)
 ):
     """
-    update account settings
+    Update account settings.
+    Supports email change and password change via Supabase Auth.
     """
-    # for now, only allow email update since we don't have user model yet
-    if updates.email:
-        company.email = updates.email
-        db.commit()
-    
-    # password change would go here once we have auth system
-    if updates.current_password and updates.new_password:
-        # TODO: implement password change logic
-        pass
-    
-    return {
-        "email": company.email,
-        "two_factor_enabled": updates.two_factor_enabled if updates.two_factor_enabled is not None else False,
-        "email_notifications": updates.email_notifications if updates.email_notifications is not None else True,
-        "security_alerts": updates.security_alerts if updates.security_alerts is not None else True
-    }
+    try:
+        supabase = get_supabase()
+        user_id = current_user.get("user_id")
+        
+        # Handle password change via Supabase Auth
+        if updates.current_password and updates.new_password:
+            try:
+                # Update password in Supabase Auth
+                supabase.auth.update_user({
+                    "password": updates.new_password
+                })
+            except Exception as e:
+                logger.error(f"Password change failed: {str(e)}")
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Password change failed. Please verify your current password."
+                )
+        
+        # Handle email change
+        if updates.email:
+            company_id = current_user.get("company_id")
+            update_data = {
+                "email": updates.email,
+                "updated_at": datetime.utcnow().isoformat()
+            }
+            supabase.table("companies")\
+                .update(update_data)\
+                .eq("id", company_id)\
+                .execute()
+        
+        company = current_user.get("company")
+        return {
+            "email": updates.email if updates.email else (company.get("email") if company else None),
+            "two_factor_enabled": updates.two_factor_enabled if updates.two_factor_enabled is not None else False,
+            "email_notifications": updates.email_notifications if updates.email_notifications is not None else True,
+            "security_alerts": updates.security_alerts if updates.security_alerts is not None else True
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to update account settings: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to update account settings: {str(e)}"
+        )
 
 @router.post("/account/delete")
 async def delete_account(
-    db: Session = Depends(get_db),
-    company: Company = Depends(get_current_company)
+    current_user: dict = Depends(get_current_user)
 ):
     """
-    delete account
-    this is a destructive action that should require additional verification
+    Delete account.
+    This is a destructive action that should require additional verification.
+    PRD: Support account deletion for GDPR/CCPA compliance.
     """
     # TODO: implement account deletion
     # should soft-delete company and all related data
-    raise HTTPException(status_code=501, detail="account deletion not yet implemented")
+    # should revoke all API keys
+    # should anonymize or delete all consent records
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail="Account deletion not yet implemented"
+    )
