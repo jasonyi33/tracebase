@@ -27,7 +27,6 @@ const Login = () => {
   // Navigate after authentication is confirmed
   useEffect(() => {
     if (shouldNavigate && isAuthenticated) {
-      console.log('[Login] Navigating to:', from);
       navigate(from, { replace: true });
       setShouldNavigate(false);
     }
@@ -50,14 +49,12 @@ const Login = () => {
     try {
       // For demo purposes: bypass auth if using demo credentials
       if (email === 'demo@tracebase.io' && password === 'demo123') {
-        console.log('[Login] Demo login initiated');
         loginDemo();
         setShouldNavigate(true);
         return;
       }
 
       // Otherwise try real auth
-      console.log('[Login] Real login initiated');
       await login(email, password);
       setShouldNavigate(true);
     } catch (error: any) {

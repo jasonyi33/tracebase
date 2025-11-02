@@ -13,3 +13,19 @@ INFO:     Application startup complete.
 INFO:     127.0.0.1:57618 - "GET /health HTTP/1.1" 200 OK
 2025-11-02 12:49:17,806 - app.core.security - INFO - Demo token authentication in development mode
 INFO:     127.0.0.1:57620 - "GET /api/v1/analytics/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60365 - "GET /health HTTP/1.1" 200 OK
+2025-11-02 13:02:01,368 - app.api.v1.endpoints.auth - ERROR - Login error: [Errno 8] nodename nor servname provided, or not known
+INFO:     127.0.0.1:60385 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+2025-11-02 13:04:20,895 - app.api.v1.endpoints.auth - ERROR - Login error: [Errno 8] nodename nor servname provided, or not known
+INFO:     127.0.0.1:60725 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+2025-11-02 13:04:40,861 - app.api.v1.endpoints.policies - INFO - Listing policies, found 2 policies
+INFO:     127.0.0.1:60796 - "GET /api/v1/policies HTTP/1.1" 200 OK
+2025-11-02 13:04:47,560 - app.api.v1.endpoints.policies - INFO - Listing policies, found 2 policies
+INFO:     127.0.0.1:60850 - "GET /api/v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60902 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60964 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61023 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61063 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61082 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+2025-11-02 13:05:45,094 - app.core.security - INFO - Demo token authentication in development mode
+INFO:     127.0.0.1:61105 - "GET /api/v1/analytics/dashboard HTTP/1.1" 200 OK

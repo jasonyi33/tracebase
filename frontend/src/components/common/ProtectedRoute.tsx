@@ -5,18 +5,15 @@ interface ProtectedRouteProps {
   redirectPath?: string;
 }
 
-const ProtectedRoute = ({ redirectPath = '/login' }: ProtectedRouteProps) => {
-  const { isAuthenticated } = useAuthStore();
+const ProtectedRoute: React.FC = () => {
   const location = useLocation();
-
-  console.log('[ProtectedRoute] isAuthenticated:', isAuthenticated, 'location:', location.pathname);
+  const { isAuthenticated } = useAuthStore();
 
   if (!isAuthenticated) {
-    console.log('[ProtectedRoute] Not authenticated, redirecting to:', redirectPath);
+    const redirectPath = `/login?redirect=${encodeURIComponent(location.pathname)}`;
     return <Navigate to={redirectPath} state={{ from: location }} replace />;
   }
 
-  console.log('[ProtectedRoute] Authenticated, rendering Outlet');
   return <Outlet />;
 };
 

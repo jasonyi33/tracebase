@@ -14,7 +14,6 @@ export class ApiClient {
   private client: AxiosInstance;
   
   constructor(baseURL: string, token: string | null = null) {
-    console.log('API Client initialized with baseURL:', baseURL);
     this.client = axios.create({
       baseURL,
       headers: {
@@ -58,49 +57,12 @@ export class ApiClient {
       (error) => {
         // Comprehensive error logging
         console.group('🔴 API Client Error - Full Details');
-        console.error('Error Message:', error.message);
-        console.error('Error Code:', error.code);
-        console.error('Error Name:', error.name);
-
-        // Request details
-        if (error.config) {
-          console.group('📤 Request Details');
-          console.log('Method:', error.config.method?.toUpperCase());
-          console.log('URL:', error.config.url);
-          console.log('Base URL:', error.config.baseURL);
-          console.log('Full URL:', error.config.baseURL ? `${error.config.baseURL}${error.config.url}` : error.config.url);
-          console.log('Headers:', error.config.headers);
-          console.log('Data:', error.config.data);
-          console.groupEnd();
-        }
-
-        // Response details
-        if (error.response) {
-          console.group('📥 Response Details');
-          console.log('Status:', error.response.status);
-          console.log('Status Text:', error.response.statusText);
-          console.log('Headers:', error.response.headers);
-          console.log('Data:', error.response.data);
-          console.groupEnd();
-        } else {
-          console.warn('❌ No response received from server');
-          console.log('Possible causes:');
-          console.log('  1. Server is not running');
-          console.log('  2. CORS blocking the request');
-          console.log('  3. Network connectivity issue');
-          console.log('  4. Request timeout');
-          console.log('  5. Proxy misconfiguration');
-        }
-
-        // Additional error properties
-        console.group('🔍 Additional Error Info');
-        console.log('Request:', error.request ? 'Present' : 'Missing');
-        console.log('Stack:', error.stack);
-        console.log('Is Axios Error:', error.isAxiosError);
-        console.log('Error Object:', error);
-        console.groupEnd();
-
-        console.groupEnd();
+        console.error('API Error:', {
+          message: error.message,
+          code: error.code,
+          status: error.response?.status,
+          data: error.response?.data
+        });
 
         if (error.response) {
           // Handle API error responses

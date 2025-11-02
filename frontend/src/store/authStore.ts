@@ -67,27 +67,25 @@ export const useAuthStore = create<AuthState>()(
       },
 
       loginDemo: () => {
-        console.log('[AuthStore] loginDemo called');
-        const mockToken = 'demo-token-' + Date.now();
-        const mockUser: User = {
-          id: 'demo-user-id',
+      set({
+        isAuthenticated: true,
+        token: 'demo-token-' + Date.now(),
+        user: {
           email: 'demo@tracebase.io',
-          company_id: 'demo-company',
+          id: 'demo-user-id',
+          company_id: 'demo-company-id',
           role: 'admin'
-        };
+        }
+      });
 
-        // Set token in API client
-        apiClient.setAuthToken(mockToken);
-
-        set({
-          isAuthenticated: true,
-          user: mockUser,
-          token: mockToken,
-          error: null,
-          isLoading: false,
-        });
-        console.log('[AuthStore] loginDemo completed, isAuthenticated set to true');
-      },
+      // Set token in API client  
+      const token = 'demo-token-' + Date.now();
+      apiClient.setAuthToken(token);
+      
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('tracebase_token', token);
+      }
+    },
 
       logout: async () => {
         set({ isLoading: true });
