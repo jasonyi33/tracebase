@@ -1,57 +1,73 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException, status
 from typing import List, Optional
-from sqlalchemy.orm import Session
-from app.db.database import get_db
-from app.core.security import get_current_company
-from app.models.company import Company
-from app.models.consent import ConsentRecord
-from app.models.policy import ConsentPolicy
-from app.schemas.consent import ConsentDetail
-from app.schemas.policy import PolicyResponse
+import logging
 
+from app.db.database import get_supabase
+from app.core.security import get_current_user_or_api_key
+
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 @router.get("/consents")
 async def search_consents(
     q: str = Query(..., min_length=2, description="search query"),
     limit: int = Query(10, le=50),
-    db: Session = Depends(get_db),
-    company: Company = Depends(get_current_company)
+    current_user: dict = Depends(get_current_user_or_api_key)
 ):
     """
-    search consents by user id hash or consent id
+    Search consents by user id hash or consent id.
+    Supports both JWT token (dashboard) and API key (SDK) authentication.
     """
-    # search by user_id_hash or consent_id
-    results = db.query(ConsentRecord).filter(
-        ConsentRecord.company_id == company.id,
-        (
-            ConsentRecord.user_id_hash.ilike(f"%{q}%") |
-            ConsentRecord.consent_id.ilike(f"%{q}%")
+    try:
+        supabase = get_supabase()
+        company_id = current_user.get("company_id")
+        
+        # Search by user_id_hash or consent_id (case insensitive)
+        response = supabase.table("consent_records")\
+            .select("*")\
+            .eq("company_id", company_id)\
+            .or_(f"user_id_hash.ilike.%{q}%,consent_id.ilike.%{q}%")\
+            .limit(limit)\
+            .execute()
+        
+        return {
+            "data": response.data or []
+        }
+    except Exception as e:
+        logger.error(f"Consent search error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to search consents: {str(e)}"
         )
-    ).limit(limit).all()
-    
-    return {
-        "data": [ConsentDetail.from_orm(r) for r in results]
-    }
 
 @router.get("/policies")
 async def search_policies(
     q: str = Query(..., min_length=2, description="search query"),
     limit: int = Query(10, le=50),
-    db: Session = Depends(get_db),
-    company: Company = Depends(get_current_company)
+    current_user: dict = Depends(get_current_user_or_api_key)
 ):
     """
-    search policies by name or description
+    Search policies by name or description.
+    Supports both JWT token (dashboard) and API key (SDK) authentication.
     """
-    results = db.query(ConsentPolicy).filter(
-        ConsentPolicy.company_id == company.id,
-        (
-            ConsentPolicy.name.ilike(f"%{q}%") |
-            ConsentPolicy.description.ilike(f"%{q}%")
+    try:
+        supabase = get_supabase()
+        company_id = current_user.get("company_id")
+        
+        # Search by name or description (case insensitive)
+        response = supabase.table("consent_policies")\
+            .select("*")\
+            .eq("company_id", company_id)\
+            .or_(f"name.ilike.%{q}%,description.ilike.%{q}%")\
+            .limit(limit)\
+            .execute()
+        
+        return {
+            "data": response.data or []
+        }
+    except Exception as e:
+        logger.error(f"Policy search error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to search policies: {str(e)}"
         )
-    ).limit(limit).all()
-    
-    return {
-        "data": [PolicyResponse.from_orm(p) for p in results]
-    }
