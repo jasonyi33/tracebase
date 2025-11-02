@@ -3,6 +3,7 @@ import { FileText, Plus, Search, Filter, CheckCircle, Clock, AlertCircle, Eye, E
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolicies } from '../hooks/usePolicies';
 import type { ConsentPolicy } from '../types';
+import { policySchema, getZodErrors } from '../utils/validation';
 
 const PoliciesPage: React.FC = () => {
   const { policies, isLoading, error, createPolicy, updatePolicy } = usePolicies();
@@ -47,33 +48,21 @@ const PoliciesPage: React.FC = () => {
     setShowDetailsModal(true);
   };
 
-  const validateForm = (): boolean => {
-    const errors: Record<string, string> = {};
-
-    if (!formData.name.trim()) {
-      errors.name = 'Policy name is required';
-    }
-
-    if (!formData.description.trim()) {
-      errors.description = 'Policy description is required';
-    }
-
-    if (formData.purposes.length === 0) {
-      errors.purposes = 'At least one purpose must be selected';
-    }
-
-    if (formData.data_types.length === 0) {
-      errors.data_types = 'At least one data type must be selected';
-    }
-
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
+    // Validate with Zod
+    const validationResult = policySchema.safeParse({
+      name: formData.name.trim(),
+      description: formData.description.trim(),
+      version: '1.0', // Default version for new policies
+      available_purposes: formData.purposes,
+      available_data_types: formData.data_types,
+      retention_periods: [formData.retention_period],
+    });
+
+    if (!validationResult.success) {
+      setFormErrors(getZodErrors(validationResult.error));
       return;
     }
 
@@ -540,8 +529,8 @@ const PoliciesPage: React.FC = () => {
                       </button>
                     ))}
                   </div>
-                  {formErrors.purposes && (
-                    <p className="mt-2 text-xs text-red-400 tracking-tight">{formErrors.purposes}</p>
+                  {formErrors.available_purposes && (
+                    <p className="mt-2 text-xs text-red-400 tracking-tight">{formErrors.available_purposes}</p>
                   )}
                 </div>
 
@@ -567,8 +556,8 @@ const PoliciesPage: React.FC = () => {
                       </button>
                     ))}
                   </div>
-                  {formErrors.data_types && (
-                    <p className="mt-2 text-xs text-red-400 tracking-tight">{formErrors.data_types}</p>
+                  {formErrors.available_data_types && (
+                    <p className="mt-2 text-xs text-red-400 tracking-tight">{formErrors.available_data_types}</p>
                   )}
                 </div>
 
