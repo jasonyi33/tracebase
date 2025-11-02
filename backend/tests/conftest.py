@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 # Import app modules
 from app.core import config
-from app.db.database import get_db
+from app.db.database import get_supabase
 
 @pytest.fixture
 def mock_db():
@@ -35,13 +35,13 @@ def mock_settings():
 def test_client():
     """Create a test client for the FastAPI app"""
     from fastapi.testclient import TestClient
-    from app.main import app
-    
+    from main import app
+
     # Override the database dependency
-    app.dependency_overrides[get_db] = lambda: MagicMock()
-    
+    app.dependency_overrides[get_supabase] = lambda: MagicMock()
+
     with TestClient(app) as client:
         yield client
-    
+
     # Remove the override after the test
     app.dependency_overrides = {}

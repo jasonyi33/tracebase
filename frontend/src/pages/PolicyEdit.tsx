@@ -158,7 +158,7 @@ const PolicyEdit: React.FC = () => {
     mutateUpdate({
       policyId,
       data: {
-        ...formData,
+        ...formData as any,
         // Increment version number by 0.1
         version: policy ? (parseFloat(policy.version) + 0.1).toString() : '1.0'
       }

@@ -1,38 +1,51 @@
 INFO:     Will watch for changes in these directories: ['/Users/IshrithG/tracebase/backend']
 INFO:     Uvicorn running on http://127.0.0.1:8088 (Press CTRL+C to quit)
-INFO:     Started reloader process [83670] using StatReload
+INFO:     Started reloader process [4356] using StatReload
 /opt/anaconda3/lib/python3.13/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
 * 'orm_mode' has been renamed to 'from_attributes'
   warnings.warn(message, UserWarning)
-INFO:     Started server process [83711]
+INFO:     Started server process [4396]
 INFO:     Waiting for application startup.
 Using MockMerkleTools implementation
-2025-11-01 18:44:46,698 - main - INFO - Starting Tracebase API server
-2025-11-01 18:44:46,699 - main - INFO - Connected to Supabase
-2025-11-01 18:44:46,699 - main - INFO - Database connection available
-2025-11-01 18:44:46,699 - main - INFO - Initialized mock blockchain service (development mode)
-2025-11-01 18:44:46,699 - main - INFO - Anchoring job scheduler disabled for initial setup
+2025-11-02 11:07:19,969 - main - INFO - Starting Tracebase API server
+2025-11-02 11:07:19,969 - main - INFO - Connected to Supabase
+2025-11-02 11:07:19,969 - main - INFO - Database connection available
+2025-11-02 11:07:19,969 - main - INFO - Initialized mock blockchain service (development mode)
+2025-11-02 11:07:19,969 - main - INFO - Anchoring job scheduler disabled for initial setup
 INFO:     Application startup complete.
-2025-11-01 18:45:53,341 - app.core.security - INFO - Demo token authentication in development mode
-INFO:     127.0.0.1:61797 - "GET /api/v1/analytics/dashboard HTTP/1.1" 200 OK
-INFO:     127.0.0.1:62369 - "GET /health HTTP/1.1" 200 OK
-WARNING:  StatReload detected changes in 'main.py'. Reloading...
+WARNING:  StatReload detected changes in 'tests/conftest.py'. Reloading...
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
-2025-11-01 18:53:29,615 - main - INFO - Shutting down Tracebase API server
+2025-11-02 11:23:35,127 - main - INFO - Shutting down Tracebase API server
 INFO:     Application shutdown complete.
-INFO:     Finished server process [83711]
+INFO:     Finished server process [4396]
 /opt/anaconda3/lib/python3.13/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
 * 'orm_mode' has been renamed to 'from_attributes'
   warnings.warn(message, UserWarning)
-INFO:     Started server process [86646]
+INFO:     Started server process [11126]
 INFO:     Waiting for application startup.
 Using MockMerkleTools implementation
-2025-11-01 18:53:30,442 - main - INFO - Starting Tracebase API server
-2025-11-01 18:53:30,442 - main - INFO - Connected to Supabase
-2025-11-01 18:53:30,442 - main - INFO - Database connection available
-2025-11-01 18:53:30,442 - main - INFO - Initialized mock blockchain service (development mode)
-2025-11-01 18:53:30,442 - main - INFO - Anchoring job scheduler disabled for initial setup
+2025-11-02 11:23:36,133 - main - INFO - Starting Tracebase API server
+2025-11-02 11:23:36,133 - main - INFO - Connected to Supabase
+2025-11-02 11:23:36,133 - main - INFO - Database connection available
+2025-11-02 11:23:36,133 - main - INFO - Initialized mock blockchain service (development mode)
+2025-11-02 11:23:36,133 - main - INFO - Anchoring job scheduler disabled for initial setup
 INFO:     Application startup complete.
-2025-11-01 18:56:52,511 - app.core.security - INFO - Demo token authentication in development mode
-INFO:     127.0.0.1:63808 - "GET /api/v1/analytics/dashboard HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'tests/conftest.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2025-11-02 11:23:42,909 - main - INFO - Shutting down Tracebase API server
+INFO:     Application shutdown complete.
+INFO:     Finished server process [11126]
+/opt/anaconda3/lib/python3.13/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [11161]
+INFO:     Waiting for application startup.
+Using MockMerkleTools implementation
+2025-11-02 11:23:43,532 - main - INFO - Starting Tracebase API server
+2025-11-02 11:23:43,532 - main - INFO - Connected to Supabase
+2025-11-02 11:23:43,532 - main - INFO - Database connection available
+2025-11-02 11:23:43,532 - main - INFO - Initialized mock blockchain service (development mode)
+2025-11-02 11:23:43,532 - main - INFO - Anchoring job scheduler disabled for initial setup
+INFO:     Application startup complete.

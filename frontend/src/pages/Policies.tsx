@@ -83,9 +83,9 @@ const PoliciesPage: React.FC = () => {
       await createPolicy.mutateAsync({
         name: formData.name.trim(),
         description: formData.description.trim(),
-        available_purposes: formData.purposes,
-        available_data_types: formData.data_types,
-        retention_periods: [formData.retention_period], // Backend expects array
+        available_purposes: formData.purposes as any,
+        available_data_types: formData.data_types as any,
+        retention_periods: [formData.retention_period] as any, // Backend expects array
       });
 
       // Reset form and close modal

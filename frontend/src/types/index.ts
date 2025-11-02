@@ -4,6 +4,7 @@ export const ConsentPurpose = {
   PRODUCT_IMPROVEMENT: 'product_improvement',
   MARKETING: 'marketing',
   RESEARCH: 'research',
+  DATA_SHARING: 'data_sharing',
 } as const;
 
 export type ConsentPurpose = typeof ConsentPurpose[keyof typeof ConsentPurpose];
@@ -13,6 +14,7 @@ export const DataType = {
   USER_PROFILE: 'user_profile',
   BEHAVIORAL_DATA: 'behavioral_data',
   USAGE_STATISTICS: 'usage_statistics',
+  USAGE_DATA: 'usage_data',
   GENERATED_CONTENT: 'generated_content',
   VOICE_RECORDINGS: 'voice_recordings',
   LOCATION_DATA: 'location_data',
