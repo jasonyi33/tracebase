@@ -277,6 +277,20 @@ export class ApiClient {
     });
     return response.data;
   }
+
+  // Notifications APIs
+  public async getNotifications(): Promise<{ data: any[] }> {
+    const response = await this.client.get('/api/v1/notifications');
+    return response.data;
+  }
+
+  public async markNotificationRead(notificationId: string): Promise<void> {
+    await this.client.put(`/api/v1/notifications/${notificationId}/read`);
+  }
+
+  public async markAllNotificationsRead(): Promise<void> {
+    await this.client.put('/api/v1/notifications/read-all');
+  }
 }
 
 // Create and export a singleton instance
