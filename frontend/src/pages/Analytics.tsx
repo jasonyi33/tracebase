@@ -198,10 +198,16 @@ const Analytics = () => {
 
   const isLoading = isLoadingConsents || isLoadingPolicies || isLoadingApiKeys;
 
-  // Export handlers
-  const handleExportCSV = () => console.log('Exporting CSV...');
-  const handleExportPDF = () => console.log('Exporting PDF...');
-  const handleScheduleReport = () => console.log('Scheduling report...');
+  // Export handlers with proper user feedback
+  const handleExportCSV = () => {
+    alert('CSV export feature coming soon');
+  };
+  const handleExportPDF = () => {
+    alert('PDF export feature coming soon');
+  };
+  const handleScheduleReport = () => {
+    alert('Report scheduling feature coming soon');
+  };
 
   // Shared tooltip style
   const tooltipStyle = {
