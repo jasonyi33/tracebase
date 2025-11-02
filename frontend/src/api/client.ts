@@ -196,8 +196,10 @@ export class ApiClient {
   }
 
   public async getUserConsents(userId: string): Promise<ConsentRecord[]> {
-    const response = await this.client.get(`/api/v1/consent/user/${userId}`);
-    return response.data;
+    const response = await this.client.get('/api/v1/consent', {
+      params: { user_id: userId }
+    });
+    return response.data.data || response.data;
   }
 
   public async getConsents(filters?: {
@@ -266,7 +268,7 @@ export class ApiClient {
 
   // Verification APIs
   public async verifyConsent(consentId: string): Promise<{ valid: boolean; consent?: ConsentRecord }> {
-    const response = await this.client.post(`/api/v1/verify/${consentId}`);
+    const response = await this.client.get(`/api/v1/verify/${consentId}`);
     return response.data;
   }
 
