@@ -1,5 +1,6 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 import { QueuedConsent } from './types';
+import { logger } from './logger';
 
 interface ConsentDB extends DBSchema {
   consents: {
@@ -32,7 +33,7 @@ export class OfflineQueue {
    * Handler for coming back online
    */
   private onOnline() {
-    console.log('Network is online, starting to process queue');
+    logger.debug('Network is online, starting to process queue');
     this.startProcessingQueue();
   }
   
@@ -40,7 +41,7 @@ export class OfflineQueue {
    * Handler for going offline
    */
   private onOffline() {
-    console.log('Network is offline, pausing queue processing');
+    logger.debug('Network is offline, pausing queue processing');
     if (this.processingTimer) {
       clearInterval(this.processingTimer);
       this.processingTimer = null;
@@ -76,7 +77,7 @@ export class OfflineQueue {
         const oldestConsent = await index.getKey(IDBKeyRange.lowerBound(0));
         
         if (oldestConsent) {
-          console.log(`Queue limit (${this.maxQueueSize}) reached, removing oldest item`);
+          logger.warn(`Queue limit (${this.maxQueueSize}) reached, removing oldest item`);
           await store.delete(oldestConsent);
         }
         
@@ -87,11 +88,11 @@ export class OfflineQueue {
       await db.add('consents', consent);
       this.retryAttempts.set(consent.id, 0);
       
-      console.log(`Added consent ${consent.id} to offline queue. Queue size: ${await this.getQueueLength()}`);
+      logger.debug(`Added consent ${consent.id} to offline queue. Queue size: ${await this.getQueueLength()}`);
       this.startProcessingQueue();
       return consent.id;
     } catch (error) {
-      console.error('Failed to add consent to queue:', error);
+      logger.error('Failed to add consent to queue:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       throw new Error(`Failed to queue consent: ${errorMessage}`);
     }
@@ -107,21 +108,21 @@ export class OfflineQueue {
       this.processQueue()
         .then(async () => {
           const remaining = await this.getQueueLength();
-          console.log(`Initial queue processing completed. ${remaining} items remaining.`);
+          logger.debug(`Initial queue processing completed. ${remaining} items remaining.`);
         })
-        .catch(err => console.error('Error during initial queue processing:', err));
+        .catch(err => logger.error('Error during initial queue processing:', err));
 
       // Then set up interval for continuous processing
       this.processingTimer = setInterval(() => {
         if (navigator.onLine) {
           this.processQueue()
-            .catch(err => console.error('Error during scheduled queue processing:', err));
+            .catch(err => logger.error('Error during scheduled queue processing:', err));
         } else {
-          console.log('Network offline, skipping scheduled processing');
+          logger.debug('Network offline, skipping scheduled processing');
         }
       }, this.processingInterval);
       
-      console.log(`Queue processing started, will check every ${this.processingInterval/1000} seconds`);
+      logger.debug(`Queue processing started, will check every ${this.processingInterval/1000} seconds`);
     }
   }
 
@@ -155,7 +156,7 @@ export class OfflineQueue {
         
         // If we've reached max retries, remove from queue and log
         if (retryCount >= this.maxRetries) {
-          console.warn(`Maximum retries (${this.maxRetries}) reached for consent ${consent.id}, removing from queue`);
+          logger.warn(`Maximum retries (${this.maxRetries}) reached for consent ${consent.id}, removing from queue`);
           await store.delete(consent.id);
           this.retryAttempts.delete(consent.id);
           continue;
@@ -168,7 +169,7 @@ export class OfflineQueue {
           const nextRetryTime = (consent.lastRetryTimestamp || consent.timestamp) + backoffTime;
           
           if (now < nextRetryTime) {
-            console.log(`Skipping consent ${consent.id}, next retry in ${(nextRetryTime - now)/1000}s`);
+            logger.debug(`Skipping consent ${consent.id}, next retry in ${(nextRetryTime - now)/1000}s`);
             continue;
           }
         }
@@ -180,7 +181,7 @@ export class OfflineQueue {
           // Success - remove from queue and retry tracking
           await store.delete(consent.id);
           this.retryAttempts.delete(consent.id);
-          console.log(`Successfully processed consent ${consent.id} from queue`);
+          logger.debug(`Successfully processed consent ${consent.id} from queue`);
         } catch (error) {
           // Update retry count and timestamp
           const newRetryCount = retryCount + 1;
@@ -191,7 +192,7 @@ export class OfflineQueue {
           await store.put(consent);
           
           const backoffTime = Math.pow(2, newRetryCount);
-          console.error(`Failed to process consent ${consent.id} (attempt ${newRetryCount}/${this.maxRetries}), next retry in ${backoffTime}s`, error);
+          logger.error(`Failed to process consent ${consent.id} (attempt ${newRetryCount}/${this.maxRetries}), next retry in ${backoffTime}s`, error);
         }
       }
       
@@ -200,10 +201,10 @@ export class OfflineQueue {
       // If we still have items in the queue, schedule the next processing
       const remainingCount = await this.getQueueLength();
       if (remainingCount > 0) {
-        console.log(`${remainingCount} items remaining in queue, scheduling next processing`);
+        logger.debug(`${remainingCount} items remaining in queue, scheduling next processing`);
       }
     } catch (error) {
-      console.error('Error processing offline queue:', error);
+      logger.error('Error processing offline queue:', error);
     } finally {
       this.isProcessing = false;
     }
@@ -216,7 +217,7 @@ export class OfflineQueue {
   async processConsent(consent: QueuedConsent): Promise<void> {
     // This is a placeholder - the actual implementation will be provided
     // by the client that instantiates the queue
-    console.log('Processing queued consent:', consent);
+    logger.debug('Processing queued consent:', consent);
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 500));
   }

@@ -14,6 +14,7 @@ import {
   RevocationResponse
 } from './types';
 import { OfflineQueue } from './queue';
+import { logger } from './logger';
 
 /**
  * Main client for the Tracebase SDK
@@ -64,14 +65,14 @@ export class TracebaseClient {
     
     // Initialize offline queue if enabled
     if (config.offlineQueue !== false) {
-      console.log('Initializing offline queue support');
+      logger.debug('Initializing offline queue support');
       this.offlineQueue = new OfflineQueue();
       this.offlineQueue.setConsentProcessor(this.processQueuedConsent.bind(this));
       
       // Start processing the queue if there are existing items
       this.offlineQueue.getQueueLength().then(length => {
         if (length > 0 && navigator.onLine && this.offlineQueue) {
-          console.log(`Found ${length} consent records in offline queue, starting processing`);
+          logger.debug(`Found ${length} consent records in offline queue, starting processing`);
           this.offlineQueue.startProcessingQueue();
         }
       });
@@ -80,11 +81,11 @@ export class TracebaseClient {
       if (typeof window !== 'undefined') {
         window.addEventListener('online', this.handleOnline.bind(this));
         window.addEventListener('offline', () => {
-          console.log('Network is offline, consent records will be queued');
+          logger.debug('Network is offline, consent records will be queued');
         });
       }
     } else {
-      console.log('Offline queue is disabled, consent recording will only work when online');
+      logger.debug('Offline queue is disabled, consent recording will only work when online');
     }
   }
   
@@ -140,7 +141,7 @@ export class TracebaseClient {
       
       throw new Error('Cannot record consent while offline and offline queue is disabled');
     } catch (error) {
-      console.error('Failed to record consent:', error);
+      logger.error('Failed to record consent:', error);
       throw error;
     }
   }
@@ -284,7 +285,7 @@ export class TracebaseClient {
    * @param consent - The queued consent to process
    */
   private async processQueuedConsent(consent: QueuedConsent): Promise<void> {
-    console.log(`Processing queued consent ${consent.id} from ${new Date(consent.timestamp).toISOString()}`);
+    logger.debug(`Processing queued consent ${consent.id} from ${new Date(consent.timestamp).toISOString()}`);
     
     try {
       // Send the consent data to the API
@@ -296,7 +297,7 @@ export class TracebaseClient {
         retention_period: consent.retention_period
       });
       
-      console.log(`Successfully processed queued consent ${consent.id}, received consent_id: ${response.data.consent_id}`);
+      logger.debug(`Successfully processed queued consent ${consent.id}, received consent_id: ${response.data.consent_id}`);
       
       // You could potentially emit an event here to notify listeners that the offline consent
       // has been successfully processed
@@ -310,7 +311,7 @@ export class TracebaseClient {
         window.dispatchEvent(event);
       }
     } catch (error) {
-      console.error(`Failed to process queued consent ${consent.id}:`, error);
+      logger.error(`Failed to process queued consent ${consent.id}:`, error);
       // Re-throw to allow the queue to handle retry logic
       throw error;
     }
@@ -322,15 +323,15 @@ export class TracebaseClient {
    */
   private async handleOnline(): Promise<void> {
     if (this.offlineQueue) {
-      console.log('Network is back online, starting to process offline queue');
+      logger.debug('Network is back online, starting to process offline queue');
       try {
         const queueLength = await this.offlineQueue.getQueueLength();
         if (queueLength > 0) {
-          console.log(`Found ${queueLength} consent records in offline queue, starting processing`);
+          logger.debug(`Found ${queueLength} consent records in offline queue, starting processing`);
           this.offlineQueue.startProcessingQueue();
         }
       } catch (error) {
-        console.error('Error checking offline queue on reconnect:', error);
+        logger.error('Error checking offline queue on reconnect:', error);
       }
     }
   }
