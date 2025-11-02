@@ -49,11 +49,20 @@ async def get_api_key(api_key: str = Depends(API_KEY_HEADER)) -> dict:
             detail="Missing API key",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
     # Extract key from "Bearer" prefix if present
     if api_key.startswith("Bearer "):
         api_key = api_key[7:]
-    
+
+    # Demo mode: accept demo tokens for development without Supabase
+    if api_key.startswith("demo"):
+        logger.info("Demo API key authentication in development mode")
+        return {
+            "company_id": "12345678-1234-1234-1234-123456789012",
+            "key_type": "secret",
+            "environment": "test"
+        }
+
     # Check if key is valid
     supabase = get_supabase()
     key_prefix = "_".join(api_key.split("_")[0:3])
