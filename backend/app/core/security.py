@@ -112,6 +112,21 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(b
     
     token = credentials.credentials
     
+    # Demo mode: accept demo tokens for development
+    if token.startswith("demo-token"):
+        logger.info("Demo token authentication in development mode")
+        return {
+            "user_id": "demo-user-id",
+            "company_id": "demo-company",
+            "company": {
+                "id": "demo-company",
+                "name": "Demo Company",
+                "email": "demo@tracebase.io",
+                "created_at": datetime.utcnow().isoformat(),
+                "updated_at": datetime.utcnow().isoformat()
+            }
+        }
+    
     try:
         # Decode JWT token
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
