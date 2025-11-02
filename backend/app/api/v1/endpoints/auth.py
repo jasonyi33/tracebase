@@ -73,6 +73,15 @@ async def signup(request: SignupRequest):
         if not company_response.data:
             # Rollback auth user if company creation fails
             logger.error(f"Failed to create company record for user {auth_response.user.id}")
+            
+            # Attempt to delete the orphaned auth user
+            if auth_response and auth_response.user and auth_response.user.id:
+                try:
+                    supabase.auth.admin.delete_user(auth_response.user.id)
+                    logger.info(f"Successfully rolled back auth user {auth_response.user.id}")
+                except Exception as rollback_error:
+                    logger.error(f"Failed to rollback auth user {auth_response.user.id}: {str(rollback_error)}")
+            
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Failed to create company record"
