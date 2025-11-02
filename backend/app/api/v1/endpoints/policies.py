@@ -72,8 +72,8 @@ async def create_policy(policy_data: PolicyCreate):
             "available_purposes": policy_data.available_purposes,
             "available_data_types": policy_data.available_data_types,
             "retention_periods": policy_data.retention_periods,
-            "created_at": datetime.utcnow().isoformat() + "Z",
-            "updated_at": datetime.utcnow().isoformat() + "Z",
+            "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+            "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "is_active": True
         }
 
@@ -189,7 +189,7 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
                     "available_purposes": policy_data.available_purposes,
                     "available_data_types": policy_data.available_data_types,
                     "retention_periods": policy_data.retention_periods,
-                    "updated_at": datetime.utcnow().isoformat() + "Z"
+                    "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
                 }
                 logger.info(f"Updated policy: {policies[i]['name']}")
                 return policies[i]
@@ -222,7 +222,7 @@ async def deactivate_policy(policy_id: str):
         for policy in policies:
             if policy["id"] == policy_id:
                 policy["is_active"] = False
-                policy["updated_at"] = datetime.utcnow().isoformat() + "Z"
+                policy["updated_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
                 logger.info(f"Deactivated policy: {policy['name']}")
                 return policy
 
