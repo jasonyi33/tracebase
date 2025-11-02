@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 
@@ -13,13 +13,23 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [shouldNavigate, setShouldNavigate] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, loginDemo } = useAuthStore();
+  const { login, loginDemo, isAuthenticated } = useAuthStore();
 
   const locationState = location.state as LocationState;
   const from = locationState?.from?.pathname || '/dashboard';
+
+  // Navigate after authentication is confirmed
+  useEffect(() => {
+    if (shouldNavigate && isAuthenticated) {
+      console.log('[Login] Navigating to:', from);
+      navigate(from, { replace: true });
+      setShouldNavigate(false);
+    }
+  }, [shouldNavigate, isAuthenticated, navigate, from]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -29,14 +39,16 @@ const Login = () => {
     try {
       // For demo purposes: bypass auth if using demo credentials
       if (email === 'demo@tracebase.io' && password === 'demo123') {
+        console.log('[Login] Demo login initiated');
         loginDemo();
-        navigate(from, { replace: true });
+        setShouldNavigate(true);
         return;
       }
 
       // Otherwise try real auth
+      console.log('[Login] Real login initiated');
       await login(email, password);
-      navigate(from, { replace: true });
+      setShouldNavigate(true);
     } catch (error: any) {
       setErrorMessage(error.message || 'Invalid email or password');
     } finally {
