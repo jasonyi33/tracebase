@@ -223,8 +223,8 @@ const Analytics = () => {
     <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden">
       {/* Animated Background */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-40 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute top-40 right-20 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
         <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
       </div>
 
@@ -523,11 +523,11 @@ const Analytics = () => {
                   <div key={index} className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-white/80">{version.version}</span>
-                      <span className="text-lg font-bold text-purple-400">{version.percentage}%</span>
+                      <span className="text-lg font-bold text-violet-400">{version.percentage}%</span>
                     </div>
                     <div className="h-2 bg-white/5 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-purple-400 to-violet-400 rounded-full"
+                        className="h-full bg-gradient-to-r from-violet-400 to-indigo-400 rounded-full"
                         style={{ width: `${version.percentage}%` }}
                       ></div>
                     </div>
@@ -570,35 +570,20 @@ const Analytics = () => {
           <div className="relative z-10">
             <p className="text-lg text-white/80 font-medium tracking-tight uppercase mb-6">Export & Reporting</p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <button
-                onClick={handleExportCSV}
-                className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-pink-500/10 hover:to-rose-500/10 hover:border-pink-400/30 transition-all duration-300 group/btn"
+                              className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
               >
-                <span className="text-sm text-white/70 tracking-tight uppercase font-medium">Export as CSV</span>
-                <svg className="w-5 h-5 text-white/40 group-hover/btn:text-pink-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-              </button>
+                <span className="text-gray-300">Export Detailed Report</span>
+                <svg className="w-5 h-5 text-white/40 group-hover/btn:text-indigo-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 
-              <button
-                onClick={handleExportPDF}
-                className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-pink-500/10 hover:to-rose-500/10 hover:border-pink-400/30 transition-all duration-300 group/btn"
+                              className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
               >
-                <span className="text-sm text-white/70 tracking-tight uppercase font-medium">Export as PDF</span>
-                <svg className="w-5 h-5 text-white/40 group-hover/btn:text-pink-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-              </button>
+                <span className="text-gray-300">Schedule Analysis</span>
+                <svg className="w-5 h-5 text-white/40 group-hover/btn:text-indigo-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 
-              <button
-                onClick={handleScheduleReport}
-                className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-pink-500/10 hover:to-rose-500/10 hover:border-pink-400/30 transition-all duration-300 group/btn"
+                              className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
               >
-                <span className="text-sm text-white/70 tracking-tight uppercase font-medium">Schedule Report</span>
-                <svg className="w-5 h-5 text-white/40 group-hover/btn:text-pink-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </button>
+                <span className="text-gray-300">View Trends</span>
+                <svg className="w-5 h-5 text-white/40 group-hover/btn:text-indigo-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             </div>
           </div>
         </div>
