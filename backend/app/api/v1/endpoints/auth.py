@@ -141,12 +141,17 @@ async def login(request: LoginRequest):
         # Generate access token
         access_token = create_access_token(subject=auth_response.user.id)
         
+        # Safely extract full_name from user_metadata
+        full_name = None
+        if auth_response.user.user_metadata and isinstance(auth_response.user.user_metadata, dict):
+            full_name = auth_response.user.user_metadata.get("full_name")
+        
         return AuthResponse(
             access_token=access_token,
             user={
                 "id": auth_response.user.id,
                 "email": auth_response.user.email,
-                "full_name": auth_response.user.user_metadata.get("full_name")
+                "full_name": full_name
             },
             company=company_response.data[0]
         )
