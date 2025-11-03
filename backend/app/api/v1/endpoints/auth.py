@@ -101,10 +101,11 @@ async def signup(request: SignupRequest):
         )
         
     except Exception as e:
-        logger.error(f"Signup error: {str(e)}")
+        # Log full exception with stack trace for internal diagnostics
+        logger.exception("Signup error")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Signup failed: {str(e)}"
+            detail="Signup failed"
         )
 
 @router.post("/auth/login", response_model=AuthResponse)
