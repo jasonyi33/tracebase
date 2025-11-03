@@ -176,16 +176,25 @@ async def get_consent(
                 detail="Consent record not found"
             )
 
+        # Verify tenant isolation - ensure consent belongs to authenticated company
+        if consent["company_id"] != api_key_data["company_id"]:
+            # Return 404 instead of 403 to avoid leaking consent existence
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Consent record not found"
+            )
+
         return consent
 
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error getting consent: {str(e)}")
+        # Use logger.exception to preserve stack trace for diagnostics
+        logger.exception("Error getting consent")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get consent: {str(e)}"
-        )
+        ) from e
 
 @router.delete("/consent/{consent_id}")
 async def revoke_consent(
