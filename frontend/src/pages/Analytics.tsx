@@ -388,7 +388,9 @@ const Analytics = () => {
               <p className="text-lg text-white/80 font-medium tracking-tight uppercase mb-6">Data Type Distribution</p>
               <div className="space-y-4">
                 {dataTypeBreakdown.map((item, index) => {
-                  const percentage = ((item.count / totalConsents) * 100).toFixed(1);
+                  // Guard against division by zero for new tenants
+                  const rawPercentage = totalConsents === 0 ? 0 : (item.count / totalConsents) * 100;
+                  const percentage = Number.isFinite(rawPercentage) ? rawPercentage.toFixed(1) : '0.0';
                   return (
                     <div key={index}>
                       <div className="flex items-center justify-between mb-2">
