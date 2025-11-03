@@ -138,7 +138,7 @@ async def create_consent(
     This endpoint can be called with either publishable or secret API keys.
     """
     try:
-        consent = await consent_service.create_consent(consent_data.dict(), api_key_data["company_id"])
+        consent = await consent_service.create_consent(consent_data.model_dump(), api_key_data["company_id"])
         return {
             "consent_id": consent.consent_id,
             "status": consent.status,

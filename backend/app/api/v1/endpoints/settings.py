@@ -92,7 +92,7 @@ async def update_company_settings(
         company_id = current_user.get("company_id")
         
         # Build update dict with only provided fields
-        update_data = updates.dict(exclude_unset=True)
+        update_data = updates.model_dump(exclude_unset=True)
         if not update_data:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
