@@ -35,6 +35,10 @@ const DashboardHome = () => {
         console.error('Failed to fetch analytics:', error);
         // Use calculated mock data instead of hardcoded values
         const mockStats = mockDataService.getStats();
+        const activeRate =
+          mockStats.totalConsents > 0
+            ? (mockStats.activeConsents / mockStats.totalConsents) * 100
+            : 0;
         setStats({
           totalConsents: mockStats.totalConsents,
           activeConsents: mockStats.activeConsents,
@@ -42,7 +46,7 @@ const DashboardHome = () => {
           pendingAnchors: mockStats.pendingAnchors,
           thisMonthNew: mockStats.thisMonthNew,
           growthPercentage: mockStats.growthPercentage,
-          activeRatePercentage: (mockStats.activeConsents / mockStats.totalConsents) * 100,
+          activeRatePercentage: activeRate,
         });
       } finally {
         setIsLoading(false);
