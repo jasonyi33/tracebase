@@ -559,7 +559,7 @@ const Analytics = () => {
                 onClick={handleExportCSV}
                 className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-violet-500/10 hover:border-indigo-400/30 transition-all duration-300 group/btn"
               >
-                <span className="text-gray-300">View Trends</span>
+                <span className="text-gray-300">Export CSV</span>
                 <svg className="w-5 h-5 text-white/40 group-hover/btn:text-indigo-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
