@@ -212,12 +212,25 @@ def refresh_token(request: RefreshRequest):
             "token_type": "bearer"
         }
         
-    except Exception as e:
-        logger.error(f"Refresh token error: {str(e)}")
+    except HTTPException:
+        raise
+    except AuthApiError as auth_err:
+        if auth_err.status in (status.HTTP_400_BAD_REQUEST, status.HTTP_401_UNAUTHORIZED):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid refresh token",
+            ) from auth_err
+        logger.exception("Supabase refresh failure")
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Failed to refresh token"
-        )
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication service unavailable",
+        ) from auth_err
+    except Exception as unexpected:
+        logger.exception("Unexpected refresh failure")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Authentication service unavailable",
+        ) from unexpected
 
 @router.post("/auth/reset-password")
 def reset_password(email: EmailStr):
