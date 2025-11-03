@@ -88,46 +88,14 @@ const Analytics = () => {
   const anchoringRate = backendSummary?.anchoring_success_rate || mockStats.anchoringSuccessRate;
   const growthRate = backendSummary?.growth_percentage || mockStats.growthPercentage;
 
-  // Enhanced time-series data (30 days)
-  const consentsByDay = [
-    { date: 'Jan 1', consents: 1850, revocations: 45, growth: 2.1 },
-    { date: 'Jan 2', consents: 2180, revocations: 52, growth: 3.2 },
-    { date: 'Jan 3', consents: 2450, revocations: 38, growth: 4.1 },
-    { date: 'Jan 4', consents: 2120, revocations: 61, growth: 3.8 },
-    { date: 'Jan 5', consents: 2680, revocations: 44, growth: 5.2 },
-    { date: 'Jan 6', consents: 2240, revocations: 50, growth: 4.3 },
-    { date: 'Jan 7', consents: 2580, revocations: 47, growth: 4.9 },
-    { date: 'Jan 8', consents: 2340, revocations: 53, growth: 4.2 },
-    { date: 'Jan 9', consents: 2710, revocations: 41, growth: 5.4 },
-    { date: 'Jan 10', consents: 2890, revocations: 48, growth: 5.8 },
-    { date: 'Jan 11', consents: 2620, revocations: 55, growth: 5.1 },
-    { date: 'Jan 12', consents: 2450, revocations: 39, growth: 4.7 },
-    { date: 'Jan 13', consents: 2380, revocations: 46, growth: 4.5 },
-    { date: 'Jan 14', consents: 2720, revocations: 51, growth: 5.3 },
-    { date: 'Jan 15', consents: 2950, revocations: 43, growth: 5.9 },
-    { date: 'Jan 16', consents: 2810, revocations: 49, growth: 5.6 },
-    { date: 'Jan 17', consents: 2680, revocations: 52, growth: 5.2 },
-    { date: 'Jan 18', consents: 2540, revocations: 47, growth: 4.9 },
-    { date: 'Jan 19', consents: 2760, revocations: 44, growth: 5.4 },
-    { date: 'Jan 20', consents: 3020, revocations: 56, growth: 6.1 },
-    { date: 'Jan 21', consents: 2890, revocations: 50, growth: 5.8 },
-    { date: 'Jan 22', consents: 2710, revocations: 45, growth: 5.3 },
-    { date: 'Jan 23', consents: 2640, revocations: 48, growth: 5.1 },
-    { date: 'Jan 24', consents: 2820, revocations: 53, growth: 5.6 },
-    { date: 'Jan 25', consents: 3080, revocations: 46, growth: 6.3 },
-    { date: 'Jan 26', consents: 2950, revocations: 51, growth: 5.9 },
-    { date: 'Jan 27', consents: 2780, revocations: 49, growth: 5.5 },
-    { date: 'Jan 28', consents: 2920, revocations: 44, growth: 5.8 },
-    { date: 'Jan 29', consents: 3150, revocations: 57, growth: 6.5 },
-    { date: 'Jan 30', consents: 3020, revocations: 52, growth: 6.1 },
-  ];
+  // Map dateRange to number of days for dynamic data generation
+  const days = dateRange === '7d' ? 7 : dateRange === '30d' ? 30 : dateRange === '90d' ? 90 : 365;
+
+  // Enhanced time-series data (dynamic based on selected date range)
+  const consentsByDay = mockDataService.getConsentsByDay(days);
 
   // Revocation trend
-  const revocationTrend = consentsByDay.map(day => ({
-    date: day.date,
-    revocationRate: parseFloat(((day.revocations / day.consents) * 100).toFixed(2)),
-    revocations: day.revocations
-  }));
+  const revocationTrend = mockDataService.getRevocationTrend(consentsByDay);
 
   // Use backend status breakdown if available, otherwise use mock
   const statusBreakdown = analyticsData?.status_breakdown
@@ -151,22 +119,10 @@ const Analytics = () => {
   const dataTypeBreakdown = analyticsData?.data_type_breakdown || mockAnalytics.dataTypeBreakdown;
 
   // Purpose + Data Type cross-analysis
-  const crossAnalysisData = [
-    { purpose: 'ML Training', userProfiles: 2850, behavioral: 1920, usage: 1180, preferences: 320, location: 180 },
-    { purpose: 'Product Improvement', userProfiles: 1420, behavioral: 1140, usage: 820, preferences: 280, location: 160 },
-    { purpose: 'Analytics', userProfiles: 680, behavioral: 840, usage: 920, preferences: 180, location: 60 },
-    { purpose: 'Marketing', userProfiles: 240, behavioral: 220, usage: 140, preferences: 680, location: 200 },
-    { purpose: 'Research', userProfiles: 50, behavioral: 60, usage: 60, preferences: 390, location: 257 },
-  ];
+  const crossAnalysisData = mockDataService.getCrossAnalysisData();
 
   // Consent retention analysis
-  const retentionData = [
-    { timeframe: '<24h', count: 45 },
-    { timeframe: '1-7 days', count: 72 },
-    { timeframe: '1-4 weeks', count: 89 },
-    { timeframe: '1-3 months', count: 48 },
-    { timeframe: '3+ months', count: 13 },
-  ];
+  const retentionData = mockDataService.getRetentionData();
 
   // User engagement (use calculated data from mockDataService)
   const engagementData = mockAnalytics.userSegments.map(segment => ({
@@ -177,34 +133,13 @@ const Analytics = () => {
   }));
 
   // CCPA opt-out tracking
-  const ccpaData = [
-    { month: 'Oct', rate: 1.25 },
-    { month: 'Nov', rate: 1.32 },
-    { month: 'Dec', rate: 1.30 },
-    { month: 'Jan', rate: 1.32 },
-  ];
+  const ccpaData = mockDataService.getCcpaData();
 
   // Policy versions
-  const policyVersions = [
-    { version: 'v3.2 (Current)', consents: 12480, percentage: 81.9 },
-    { version: 'v3.1', consents: 2120, percentage: 13.9 },
-    { version: 'v3.0', consents: 520, percentage: 3.4 },
-    { version: 'v2.x (Legacy)', consents: 127, percentage: 0.8 },
-  ];
+  const policyVersions = mockDataService.getPolicyVersions();
 
   // Data deletion metrics
-  const deletionMetrics = {
-    totalRequests: 284,
-    completed: 276,
-    pending: 8,
-    avgTime: '4.2 hours',
-    slaCompliance: 97.2,
-    byType: [
-      { type: 'Full Account Deletion', count: 142, avgTime: '5.1 hours' },
-      { type: 'Partial Data Deletion', count: 98, avgTime: '3.2 hours' },
-      { type: 'Consent Revocation', count: 44, avgTime: '2.8 hours' },
-    ]
-  };
+  const deletionMetrics = mockDataService.getDeletionMetrics();
 
   const isLoading = isLoadingConsents || isLoadingPolicies || isLoadingApiKeys;
 

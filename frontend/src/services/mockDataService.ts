@@ -226,6 +226,94 @@ const generateUserSegments = (totalConsents: number) => {
   ];
 };
 
+// Generate consents by day with dynamic dates (relative to today)
+const generateConsentsByDay = (days: number) => {
+  return Array.from({ length: days }, (_, i) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (days - 1 - i));
+    const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    
+    // Generate realistic data with variation
+    const baseConsents = 2000 + Math.floor(Math.random() * 1200);
+    const baseRevocations = 38 + Math.floor(Math.random() * 20);
+    const growth = parseFloat(((baseConsents / 2500) * 6).toFixed(1));
+    
+    return {
+      date: dateStr,
+      consents: baseConsents,
+      revocations: baseRevocations,
+      growth
+    };
+  });
+};
+
+// Calculate revocation trend from consents data
+const generateRevocationTrend = (consentsByDay: Array<{ date: string; consents: number; revocations: number }>) => {
+  return consentsByDay.map(day => ({
+    date: day.date,
+    revocationRate: parseFloat(((day.revocations / day.consents) * 100).toFixed(2)),
+    revocations: day.revocations
+  }));
+};
+
+// Purpose × Data Type cross-analysis
+const generateCrossAnalysisData = () => {
+  return [
+    { purpose: 'ML Training', userProfiles: 2850, behavioral: 1920, usage: 1180, preferences: 320, location: 180 },
+    { purpose: 'Product Improvement', userProfiles: 1420, behavioral: 1140, usage: 820, preferences: 280, location: 160 },
+    { purpose: 'Analytics', userProfiles: 680, behavioral: 840, usage: 920, preferences: 180, location: 60 },
+    { purpose: 'Marketing', userProfiles: 240, behavioral: 220, usage: 140, preferences: 680, location: 200 },
+    { purpose: 'Research', userProfiles: 50, behavioral: 60, usage: 60, preferences: 390, location: 257 },
+  ];
+};
+
+// Consent retention analysis
+const generateRetentionData = () => {
+  return [
+    { timeframe: '<24h', count: 45 },
+    { timeframe: '1-7 days', count: 72 },
+    { timeframe: '1-4 weeks', count: 89 },
+    { timeframe: '1-3 months', count: 48 },
+    { timeframe: '3+ months', count: 13 },
+  ];
+};
+
+// CCPA opt-out tracking
+const generateCcpaData = () => {
+  return [
+    { month: 'Oct', rate: 1.25 },
+    { month: 'Nov', rate: 1.32 },
+    { month: 'Dec', rate: 1.30 },
+    { month: 'Jan', rate: 1.32 },
+  ];
+};
+
+// Policy version distribution
+const generatePolicyVersions = () => {
+  return [
+    { version: 'v3.2 (Current)', consents: 12480, percentage: 81.9 },
+    { version: 'v3.1', consents: 2120, percentage: 13.9 },
+    { version: 'v3.0', consents: 520, percentage: 3.4 },
+    { version: 'v2.x (Legacy)', consents: 127, percentage: 0.8 },
+  ];
+};
+
+// Data deletion metrics
+const generateDeletionMetrics = () => {
+  return {
+    totalRequests: 284,
+    completed: 276,
+    pending: 8,
+    avgTime: '4.2 hours',
+    slaCompliance: 97.2,
+    byType: [
+      { type: 'Full Account Deletion', count: 142, avgTime: '5.1 hours' },
+      { type: 'Partial Data Deletion', count: 98, avgTime: '3.2 hours' },
+      { type: 'Consent Revocation', count: 44, avgTime: '2.8 hours' },
+    ]
+  };
+};
+
 // Main mock data service
 export const mockDataService = {
   getStats: () => calculateStats(),
@@ -254,6 +342,22 @@ export const mockDataService = {
     const stats = calculateStats();
     return generateUserSegments(stats.totalConsents);
   },
+
+  // New dynamic data methods for Analytics page
+  getConsentsByDay: (days: number) => generateConsentsByDay(days),
+  
+  getRevocationTrend: (consentsByDay: Array<{ date: string; consents: number; revocations: number }>) => 
+    generateRevocationTrend(consentsByDay),
+  
+  getCrossAnalysisData: () => generateCrossAnalysisData(),
+  
+  getRetentionData: () => generateRetentionData(),
+  
+  getCcpaData: () => generateCcpaData(),
+  
+  getPolicyVersions: () => generatePolicyVersions(),
+  
+  getDeletionMetrics: () => generateDeletionMetrics(),
 
   // Complete analytics data (for Analytics page)
   getAnalyticsData: () => {
