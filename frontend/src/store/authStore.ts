@@ -67,9 +67,11 @@ export const useAuthStore = create<AuthState>()(
       },
 
       loginDemo: () => {
+      const token = `demo-token-${Date.now()}`;
+
       set({
         isAuthenticated: true,
-        token: 'demo-token-' + Date.now(),
+        token,
         user: {
           email: 'demo@tracebase.io',
           id: 'demo-user-id',
@@ -78,8 +80,7 @@ export const useAuthStore = create<AuthState>()(
         }
       });
 
-      // Set token in API client  
-      const token = 'demo-token-' + Date.now();
+      // Set token in API client
       apiClient.setAuthToken(token);
       
       if (typeof window !== 'undefined') {
