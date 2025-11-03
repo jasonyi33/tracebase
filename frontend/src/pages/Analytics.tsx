@@ -151,8 +151,6 @@ const Analytics = () => {
   // Data deletion metrics
   const deletionMetrics = mockDataService.getDeletionMetrics();
 
-  const isLoading = isLoadingConsents || isLoadingPolicies || isLoadingApiKeys;
-
   // Export handlers with proper user feedback
   const handleExportCSV = () => {
     alert('CSV export feature coming soon');
