@@ -5,6 +5,23 @@ from typing import List, Optional, Tuple
 from app.models.api_key import ApiKey
 from app.db.database import get_supabase
 
+def generate_key_fingerprint(full_key: str) -> str:
+    """
+    Generate a unique fingerprint from the full API key.
+    Uses first 8 characters of SHA-256 hash for uniqueness.
+    """
+    return hashlib.sha256(full_key.encode()).hexdigest()[:8]
+
+def generate_lookup_token(key_prefix: str, full_key: str) -> str:
+    """
+    Generate a unique lookup token for database queries.
+    Combines key_prefix with fingerprint to create a unique identifier.
+    
+    Example: "tb_live_sk_a1b2c3d4"
+    """
+    fingerprint = generate_key_fingerprint(full_key)
+    return f"{key_prefix}_{fingerprint}"
+
 def generate_api_key(key_type: str, environment: str) -> Tuple[str, str]:
     """
     Generate a new API key with the appropriate prefix and return both the key and its hash.
@@ -54,6 +71,7 @@ class ApiKeyService:
         # Generate the API key
         full_key, key_prefix = generate_api_key(key_type, environment)
         key_hash = hash_api_key(full_key)
+        key_lookup = generate_lookup_token(key_prefix, full_key)
 
         # Create API key record
         api_key_data = {
@@ -61,6 +79,7 @@ class ApiKeyService:
             "name": name,
             "key_prefix": key_prefix,
             "key_hash": key_hash,
+            "key_lookup": key_lookup,
             "type": key_type,
             "environment": environment,
             "created_at": datetime.utcnow().isoformat(),
