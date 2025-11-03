@@ -163,7 +163,7 @@ class ApiKeyService:
         result = self.supabase.table("api_keys") \
             .update({
                 "revoked": True,
-                "revoked_at": datetime.utcnow().isoformat()
+                "revoked_at": datetime.now(timezone.utc).isoformat()
             }) \
             .eq("id", key_id) \
             .eq("company_id", company_id) \
