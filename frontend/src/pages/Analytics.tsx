@@ -82,11 +82,12 @@ const Analytics = () => {
   const backendSummary = analyticsData?.summary;
 
   // Calculate metrics (use backend data if available, otherwise use calculated mock data)
-  const totalConsents = backendSummary?.total_consents || consentsData?.total || mockStats.totalConsents;
-  const activeConsents = backendSummary?.active_consents || mockStats.activeConsents;
-  const revocationRate = backendSummary?.revocation_rate || mockStats.revocationRate;
-  const anchoringRate = backendSummary?.anchoring_success_rate || mockStats.anchoringSuccessRate;
-  const growthRate = backendSummary?.growth_percentage || mockStats.growthPercentage;
+  const totalConsents =
+    backendSummary?.total_consents ?? consentsData?.total ?? mockStats.totalConsents;
+  const activeConsents = backendSummary?.active_consents ?? mockStats.activeConsents;
+  const revocationRate = backendSummary?.revocation_rate ?? mockStats.revocationRate;
+  const anchoringRate = backendSummary?.anchoring_success_rate ?? mockStats.anchoringSuccessRate;
+  const growthRate = backendSummary?.growth_percentage ?? mockStats.growthPercentage;
 
   // Map dateRange to number of days for dynamic data generation
   const days = dateRange === '7d' ? 7 : dateRange === '30d' ? 30 : dateRange === '90d' ? 90 : 365;
