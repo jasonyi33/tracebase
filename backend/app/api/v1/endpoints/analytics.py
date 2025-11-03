@@ -51,7 +51,8 @@ def get_analytics_data():
     months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']
     historical_data = []
     current = total_consents
-    monthly_avg_rate = growth_rate / 6
+    # Interpret growth_rate as 6-month cumulative, calculate compound monthly rate
+    monthly_avg_rate = (1 + growth_rate) ** (1/6) - 1
 
     for i in range(len(months) - 1, -1, -1):
         historical_data.insert(0, {
