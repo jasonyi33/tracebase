@@ -169,8 +169,10 @@ export const useAuthStore = create<AuthState>()(
             }
           } else {
             // If state is null, we still need to signal hydration is complete
-            // We'll rely on the App.tsx timeout to handle this case
             console.warn('[AuthStore] Rehydration completed but state is null');
+            // We can't restore token, but we must still mark hydration complete
+            // The store will use its initial state (unauthenticated)
+            useAuthStore.getState().setHasHydrated(true);
           }
         };
       },
