@@ -4,6 +4,7 @@ import { usePolicies } from '../hooks/usePolicies';
 import { useApiKeys } from '../hooks/useApiKeys';
 import mockDataService from '../services/mockDataService';
 import apiClient from '../api/client';
+import { logger } from '../utils/logger';
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -45,17 +46,26 @@ const Analytics = () => {
 
   // State for analytics data from backend
   const [analyticsData, setAnalyticsData] = useState<any>(null);
+  
+  // Loading and mock data states for analytics fetch
+  const [isAnalyticsLoading, setIsAnalyticsLoading] = useState(true);
+  const [isUsingMockData, setIsUsingMockData] = useState(false);
 
   // Fetch analytics data from backend
   useEffect(() => {
     const fetchAnalytics = async () => {
+      setIsAnalyticsLoading(true);
       try {
         const response = await apiClient.getAnalytics(dateRange);
         // Backend returns {success: true, data: {...}, timestamp: ...}
         const data = response.data || response;
         setAnalyticsData(data);
+        setIsAnalyticsLoading(false);
+        setIsUsingMockData(false);
       } catch (error) {
-        console.error('Failed to fetch analytics from backend:', error);
+        logger.error('Failed to fetch analytics from backend:', error, { dateRange });
+        setIsAnalyticsLoading(false);
+        setIsUsingMockData(true);
         // Fallback to mock data
         setAnalyticsData(mockDataService.getAnalyticsData());
       }
@@ -268,6 +278,22 @@ const Analytics = () => {
             </button>
           ))}
         </div>
+
+        {/* Mock Data Banner */}
+        {isUsingMockData && (
+          <div className="mt-6 mx-auto max-w-4xl">
+            <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-400/30 rounded-xl p-4 backdrop-blur-sm">
+              <div className="flex items-center justify-center gap-3">
+                <svg className="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <p className="text-amber-200 text-sm font-medium">
+                  Unable to fetch analytics from backend. Displaying mock data for demonstration purposes.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Main Content */}
