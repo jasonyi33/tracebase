@@ -287,12 +287,21 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
                         set(new_data_types) != set(policy["available_data_types"])
                     )
                     
-                    # Increment version
-                    major, minor = policy["version"].split(".")
+                    # Increment version with validation
+                    try:
+                        version_parts = policy["version"].split(".")
+                        if len(version_parts) != 2:
+                            raise ValueError(f"Invalid version format: {policy['version']}")
+                        major_int = int(version_parts[0])
+                        minor_int = int(version_parts[1])
+                    except (ValueError, TypeError) as ve:
+                        logger.warning(f"Invalid version format: {policy['version']}, resetting to 1.0")
+                        major_int, minor_int = 1, 0
+                    
                     if is_major_change:
-                        new_version = f"{int(major) + 1}.0"
+                        new_version = f"{major_int + 1}.0"
                     else:
-                        new_version = f"{int(major)}.{int(minor) + 1}"
+                        new_version = f"{major_int}.{minor_int + 1}"
 
                     # Update policy using local variables to preserve omitted fields
                     updated_policy = {
