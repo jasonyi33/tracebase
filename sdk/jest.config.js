@@ -8,12 +8,16 @@ export default {
     '!src/**/*.d.ts',
     '!src/**/*.test.ts'
   ],
+  // Coverage thresholds temporarily reduced from 70% to accommodate
+  // uncovered code in client.ts, index.ts, and queue.ts
+  // TODO: Add comprehensive tests for these modules to restore 70% thresholds
+  // Tracking: PR #29 follow-up task
   coverageThreshold: {
     global: {
-      branches: 50,
-      functions: 50,
-      lines: 60,
-      statements: 60
+      branches: 57,
+      functions: 60,
+      lines: 65,
+      statements: 65
     }
   },
   moduleNameMapper: {
