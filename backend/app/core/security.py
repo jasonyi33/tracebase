@@ -7,12 +7,36 @@ from fastapi.security import APIKeyHeader, HTTPBearer, HTTPAuthorizationCredenti
 from app.core.config import settings
 from app.db.database import get_supabase
 import logging
+import hashlib
 
 logger = logging.getLogger(__name__)
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 API_KEY_HEADER = APIKeyHeader(name="Authorization", auto_error=False)
 bearer_scheme = HTTPBearer(auto_error=False)
+
+def generate_key_fingerprint(full_key: str) -> str:
+    """
+    Generate a unique fingerprint from the full API key.
+    Uses first 8 characters of SHA-256 hash for uniqueness.
+    """
+    return hashlib.sha256(full_key.encode()).hexdigest()[:8]
+
+def generate_lookup_token(key_prefix: str, full_key: str) -> str:
+    """
+    Generate a unique lookup token for database queries.
+    Combines key_prefix with fingerprint to create a unique identifier.
+    
+    Example: "tb_live_sk_a1b2c3d4"
+    """
+    fingerprint = generate_key_fingerprint(full_key)
+    return f"{key_prefix}_{fingerprint}"
+
+def hash_api_key(key: str) -> str:
+    """
+    Hash an API key for secure storage verification.
+    """
+    return hashlib.sha256(key.encode()).hexdigest()
 
 def create_access_token(subject: Union[str, Any], expires_delta: Optional[timedelta] = None) -> str:
     """
@@ -70,10 +94,12 @@ async def get_api_key(api_key: str = Depends(API_KEY_HEADER)) -> dict:
             "environment": "test"
         }
 
-    # Check if key is valid
+    # Check if key is valid by generating unique lookup token
     supabase = get_supabase()
     key_prefix = "_".join(api_key.split("_")[0:3])
-    response = supabase.table("api_keys").select("*").eq("key_prefix", key_prefix).execute()
+    key_lookup = generate_lookup_token(key_prefix, api_key)
+    
+    response = supabase.table("api_keys").select("*").eq("key_lookup", key_lookup).execute()
     
     if not response.data:
         raise HTTPException(
@@ -83,6 +109,16 @@ async def get_api_key(api_key: str = Depends(API_KEY_HEADER)) -> dict:
         )
     
     api_key_data = response.data[0]
+    
+    # Verify the key hash matches for security
+    presented_key_hash = hash_api_key(api_key)
+    if api_key_data.get("key_hash") != presented_key_hash:
+        logger.warning(f"API key hash mismatch for key_lookup: {key_lookup}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API key",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     
     # Check if key is revoked
     if api_key_data.get("revoked"):
