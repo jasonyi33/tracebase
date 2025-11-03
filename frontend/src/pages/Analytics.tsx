@@ -99,15 +99,24 @@ const Analytics = () => {
 
   // Use backend status breakdown if available, otherwise use mock
   const statusBreakdown = analyticsData?.status_breakdown
-    ? analyticsData.status_breakdown.map((item: any) => ({
-        name: item.status,
-        value: item.count,
-        color: item.status === 'Active' ? '#34d399' : '#fbbf24',
-      })).concat([{
-        name: 'Pending',
-        value: backendSummary?.pending_anchors || mockStats.pendingAnchors,
-        color: '#60a5fa',
-      }])
+    ? (() => {
+        const mappedData = analyticsData.status_breakdown.map((item: any) => ({
+          name: item.status,
+          value: item.count,
+          color: item.status === 'Active' ? '#34d399' : '#fbbf24',
+        }));
+        
+        // Only add Pending slice if backend didn't include it
+        const hasPending = analyticsData.status_breakdown.some((item: any) => item.status === 'Pending');
+        
+        return hasPending
+          ? mappedData
+          : mappedData.concat([{
+              name: 'Pending',
+              value: backendSummary?.pending_anchors || mockStats.pendingAnchors,
+              color: '#60a5fa',
+            }]);
+      })()
     : [
         { name: 'Anchored', value: mockStats.anchoredConsents, color: '#34d399' },
         { name: 'Pending', value: mockStats.pendingAnchors, color: '#60a5fa' },
