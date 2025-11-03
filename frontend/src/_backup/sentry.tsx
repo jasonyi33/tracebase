@@ -1,5 +1,5 @@
 // Sentry configuration for frontend application
-import React, { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import * as Sentry from '@sentry/react';
 import { BrowserTracing } from '@sentry/browser';
 
@@ -116,7 +116,7 @@ export const setTransactionName = (name: string) => {
 /**
  * Error boundary component to capture React rendering errors
  */
-export const SentryErrorBoundary = ({ children }: { children: React.ReactNode }) => {
+export const SentryErrorBoundary = ({ children }: { children: ReactNode }) => {
   return (
     <Sentry.ErrorBoundary
       fallback={({ error, resetError }) => (
