@@ -125,10 +125,19 @@ async def list_policies(
 
         # Apply pagination
         total = len(policies)
-        policies = policies[offset:offset + limit]
+        paginated_policies = policies[offset:offset + limit]
 
-        logger.info(f"Listing policies, found {len(policies)} policies")
-        return policies
+        # Calculate next_offset for pagination
+        next_offset = offset + len(paginated_policies) if offset + len(paginated_policies) < total else None
+
+        logger.info(f"Listing policies, found {len(paginated_policies)} policies")
+        
+        # Return pagination object matching PolicyService.list_policies format
+        return {
+            "policies": paginated_policies,
+            "total": total,
+            "next_offset": next_offset
+        }
     except Exception as e:
         logger.error(f"Error listing policies: {str(e)}")
         raise HTTPException(
