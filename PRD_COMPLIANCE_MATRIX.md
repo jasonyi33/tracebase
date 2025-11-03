@@ -28,12 +28,12 @@
 | FR-6  | Exponential backoff retry             | ✅ Complete | `sdk/src/queue.ts` line 167-168 | 2^n \* 1000ms backoff           |
 | FR-7  | Consent modal UI component            | ✅ Complete | `sdk/src/modal.ts` line 35      | `ConsentModal` class            |
 | FR-8  | Customizable modal theme              | ✅ Complete | `sdk/src/modal.ts` line 59-78   | Theme options (light/dark/auto) |
-| FR-9  | Purpose & data type selection         | ✅ Complete | `sdk/src/modal.ts` line 449-503  | Checkbox rendering              |
-| FR-10 | Retention period selection            | ✅ Complete | `sdk/src/modal.ts` line 505-539  | Dropdown selection              |
+| FR-9  | Purpose & data type selection         | ✅ Complete | `sdk/src/modal.ts` line 449-503 | Checkbox rendering              |
+| FR-10 | Retention period selection            | ✅ Complete | `sdk/src/modal.ts` line 505-539 | Dropdown selection              |
 | FR-11 | Modal positioning options             | ✅ Complete | `sdk/src/modal.ts` line 63      | `position` config               |
-| FR-12 | Modal animations                      | ✅ Complete | `sdk/src/modal.css` line 1-200   | CSS animations                  |
-| FR-13 | CDN distribution                      | ✅ Complete | `scripts/deploy-sdk-cdn.sh`      | Deployment script               |
-| FR-14 | NPM package publishing                | ✅ Complete | `sdk/package.json`               | Package config                  |
+| FR-12 | Modal animations                      | ✅ Complete | `sdk/src/modal.css` line 1-200  | CSS animations                  |
+| FR-13 | CDN distribution                      | ✅ Complete | `scripts/deploy-sdk-cdn.sh`     | Deployment script               |
+| FR-14 | NPM package publishing                | ✅ Complete | `sdk/package.json`              | Package config                  |
 
 **SDK Tests**: 17/17 passing ✅
 
