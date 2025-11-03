@@ -82,10 +82,6 @@ export const useAuthStore = create<AuthState>()(
 
       // Set token in API client
       apiClient.setAuthToken(token);
-      
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('tracebase_token', token);
-      }
     },
 
       logout: async () => {
