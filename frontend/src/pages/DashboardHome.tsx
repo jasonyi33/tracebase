@@ -20,16 +20,16 @@ const DashboardHome = () => {
     const fetchStats = async () => {
       try {
         const response = await apiClient.getDashboardAnalytics();
-        // Backend returns {success: true, data: {...}, timestamp: ...}
-        const analytics = response.data || response;
+        const payload = response?.data ?? response;
+        const analytics = payload?.data ?? payload;
         setStats({
-          totalConsents: analytics.total_consents,
-          activeConsents: analytics.active_consents,
-          revocationRate: analytics.revocation_rate,
-          pendingAnchors: analytics.pending_anchors,
-          thisMonthNew: analytics.this_month_new,
-          growthPercentage: analytics.growth_percentage,
-          activeRatePercentage: analytics.active_rate_percentage,
+          totalConsents: analytics?.total_consents ?? 0,
+          activeConsents: analytics?.active_consents ?? 0,
+          revocationRate: analytics?.revocation_rate ?? 0,
+          pendingAnchors: analytics?.pending_anchors ?? 0,
+          thisMonthNew: analytics?.this_month_new ?? 0,
+          growthPercentage: analytics?.growth_percentage ?? 0,
+          activeRatePercentage: analytics?.active_rate_percentage ?? 0,
         });
       } catch (error) {
         console.error('Failed to fetch analytics:', error);
