@@ -49,8 +49,9 @@ const Login = () => {
 
     try {
       // For demo purposes: bypass auth if using demo credentials
-      const demoPassword = import.meta.env.VITE_DEMO_PASSWORD || 'demo123';
-      if (email === 'demo@tracebase.io' && password === demoPassword) {
+      // Requires VITE_DEMO_PASSWORD to be explicitly set (no hardcoded fallback)
+      const demoPassword = import.meta.env.VITE_DEMO_PASSWORD;
+      if (demoPassword && email === 'demo@tracebase.io' && password === demoPassword) {
         loginDemo();
         setShouldNavigate(true);
         return;
