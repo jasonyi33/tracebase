@@ -199,6 +199,29 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(b
             )
         
         # Get user's company from database
+        # 
+        # TEMPORARY DESIGN: Currently assumes user_id == company_id (1:1 relationship)
+        # This is a hackathon/MVP simplification where each Supabase Auth user maps
+        # directly to a single company record with matching ID.
+        #
+        # REFACTORING CRITERIA - Replace this when:
+        # 1. Multi-company support is needed (one user belonging to multiple companies)
+        # 2. Role-based access control is required (admin, member, viewer roles)
+        # 3. User invitations/team management is implemented
+        # 4. Enterprise features require proper user/company separation
+        #
+        # PROPER DESIGN should:
+        # - Create a dedicated 'users' table with foreign key to auth.users(id)
+        # - Add 'company_users' join table for many-to-many relationships
+        # - Store user_id and company_id as separate entities in all tables
+        # - Add role column to company_users for RBAC
+        #
+        # MIGRATION PATH:
+        # 1. Create users table with user_id FK to auth.users
+        # 2. Create company_users junction table (user_id, company_id, role)
+        # 3. Migrate existing data (each company becomes a user with owner role)
+        # 4. Update this function to lookup via company_users table
+        # 5. Update all service layer code to use proper user_id vs company_id
         supabase = get_supabase()
         company_response = supabase.table("companies").select("*").eq("id", user_id).execute()
         
@@ -210,7 +233,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(b
         
         return {
             "user_id": user_id,
-            "company_id": user_id,  # For now, user_id == company_id
+            "company_id": user_id,  # TEMPORARY: user_id == company_id (see comment above)
             "company": company_response.data[0]
         }
         
