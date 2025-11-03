@@ -37,6 +37,7 @@ const Login = () => {
     setIsLoading(true);
     setErrorMessage(null);
     setValidationErrors({});
+    setShouldNavigate(false);
 
     // Validate form data
     const validationResult = loginSchema.safeParse({ email, password });
