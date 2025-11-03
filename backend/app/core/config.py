@@ -43,9 +43,10 @@ class Settings(BaseSettings):
     @field_validator("SUPABASE_URL", "SUPABASE_KEY")
     @classmethod
     def validate_supabase_settings(cls, v):
-        # Always allow running in development with mock data
-        # if not v:
-        #     raise ValueError("Supabase credentials are required")
+        # Enforce non-empty credentials in production, allow empty in development/demo
+        environment = os.getenv("ENVIRONMENT", "development")
+        if environment == "production" and not v:
+            raise ValueError("Supabase credentials are required in production: set SUPABASE_URL and SUPABASE_KEY")
         return v
     
     model_config = {
