@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Tracebase"
     API_V1_STR: str = "/api/v1"
     DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
 
     # CORS settings
     CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://localhost:5174"

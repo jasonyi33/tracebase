@@ -14,6 +14,14 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 policy_service = PolicyService()
 
+# Guard mock data initialization - only allow in development environment
+if settings.ENVIRONMENT != "development":
+    raise RuntimeError(
+        f"Mock in-memory storage is not allowed in {settings.ENVIRONMENT} environment. "
+        "This endpoint requires proper database backend for production use. "
+        "To run in development mode, set ENVIRONMENT=development"
+    )
+
 # Mock data for development (in-memory storage)
 mock_policies = []
 # Version history storage: policy_id -> list of all versions
