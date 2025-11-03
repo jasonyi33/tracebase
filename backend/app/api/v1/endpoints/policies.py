@@ -35,43 +35,47 @@ MOCK_COMPANY_ID = "12345678-1234-1234-1234-123456789012"
 
 def get_initial_mock_policies():
     """Initialize mock policies if not already done"""
-    with _mock_data_lock:
-        if not mock_policies:
-            mock_policies.extend([
-                {
-                    "id": str(uuid.uuid4()),
-                    "company_id": MOCK_COMPANY_ID,
-                    "name": "Default Consent Policy",
-                    "description": "Default policy for handling user consents including ML training, analytics, and product improvement purposes.",
-                    "version": "1.0",
-                    "available_purposes": ["ml_training", "analytics", "product_improvement"],
-                    "available_data_types": ["chat_messages", "user_profile", "usage_data"],
-                    "retention_periods": ["1_year", "2_years"],
-                    "created_at": "2024-01-15T10:30:00Z",
-                    "updated_at": "2024-01-15T10:30:00Z",
-                    "is_active": True
-                },
-                {
-                    "id": str(uuid.uuid4()),
-                    "company_id": MOCK_COMPANY_ID,
-                    "name": "Marketing and Analytics Policy",
-                    "description": "Comprehensive policy covering marketing communications and detailed analytics tracking.",
-                    "version": "2.0",
-                    "available_purposes": ["marketing", "analytics", "data_sharing"],
-                    "available_data_types": ["user_profile", "usage_data", "location_data"],
-                    "retention_periods": ["2_years", "5_years"],
-                    "created_at": "2024-01-10T09:15:00Z",
-                    "updated_at": "2024-01-20T14:22:00Z",
-                    "is_active": True
-                }
-            ])
-            
-            # Initialize version history for each default policy
-            for policy in mock_policies:
-                if policy["id"] not in mock_policy_versions:
-                    mock_policy_versions[policy["id"]] = [policy.copy()]
+    # Double-check locking pattern for thread-safe lazy initialization
+    if not mock_policies:
+        with _mock_data_lock:
+            # Re-check inside lock to prevent duplicate initialization
+            if not mock_policies:
+                mock_policies.extend([
+                    {
+                        "id": str(uuid.uuid4()),
+                        "company_id": MOCK_COMPANY_ID,
+                        "name": "Default Consent Policy",
+                        "description": "Default policy for handling user consents including ML training, analytics, and product improvement purposes.",
+                        "version": "1.0",
+                        "available_purposes": ["ml_training", "analytics", "product_improvement"],
+                        "available_data_types": ["chat_messages", "user_profile", "usage_data"],
+                        "retention_periods": ["1_year", "2_years"],
+                        "created_at": "2024-01-15T10:30:00Z",
+                        "updated_at": "2024-01-15T10:30:00Z",
+                        "is_active": True
+                    },
+                    {
+                        "id": str(uuid.uuid4()),
+                        "company_id": MOCK_COMPANY_ID,
+                        "name": "Marketing and Analytics Policy",
+                        "description": "Comprehensive policy covering marketing communications and detailed analytics tracking.",
+                        "version": "2.0",
+                        "available_purposes": ["marketing", "analytics", "data_sharing"],
+                        "available_data_types": ["user_profile", "usage_data", "location_data"],
+                        "retention_periods": ["2_years", "5_years"],
+                        "created_at": "2024-01-10T09:15:00Z",
+                        "updated_at": "2024-01-20T14:22:00Z",
+                        "is_active": True
+                    }
+                ])
+                
+                # Initialize version history for each default policy
+                for policy in mock_policies:
+                    if policy["id"] not in mock_policy_versions:
+                        mock_policy_versions[policy["id"]] = [policy.copy()]
     
-    return mock_policies
+    # Return shallow copy to prevent external mutations
+    return list(mock_policies)
 
 @router.post("/policies", response_model=PolicyResponse, status_code=status.HTTP_201_CREATED)
 async def create_policy(policy_data: PolicyCreate):
