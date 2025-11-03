@@ -213,6 +213,11 @@ async def revoke_consent(
             # Find the consent in mock storage
             for consent in mock_consents:
                 if consent["consent_id"] == consent_id:
+                    if consent["company_id"] != api_key_data["company_id"]:
+                        raise HTTPException(
+                            status_code=status.HTTP_404_NOT_FOUND,
+                            detail="Consent record not found",
+                        )
                     consent["status"] = "revoked"
                     consent["revoked"] = True
                     consent["revoked_at"] = datetime.utcnow().isoformat() + "Z"
