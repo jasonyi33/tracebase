@@ -3,6 +3,7 @@ from pydantic import BaseModel, EmailStr
 from typing import Optional
 import logging
 from datetime import datetime
+from supabase import AuthApiError
 
 from app.core.security import create_access_token
 from app.db.database import get_supabase
@@ -159,12 +160,23 @@ def login(request: LoginRequest):
         
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"Login error: {str(e)}")
+    except AuthApiError as auth_err:
+        if auth_err.status in (status.HTTP_400_BAD_REQUEST, status.HTTP_401_UNAUTHORIZED):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid email or password",
+            ) from auth_err
+        logger.exception("Supabase login failure")
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password"
-        )
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication service unavailable",
+        ) from auth_err
+    except Exception as unexpected:
+        logger.exception("Unexpected login failure")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Authentication service unavailable",
+        ) from unexpected
 
 @router.post("/auth/logout")
 def logout():
@@ -222,7 +234,10 @@ def reset_password(email: EmailStr):
         
         return {"message": "Password reset email sent"}
         
-    except Exception as e:
-        logger.error(f"Password reset error: {str(e)}")
-        # Don't reveal if email exists or not for security
-        return {"message": "If the email exists, a password reset link has been sent"}
+    except Exception as err:
+        logger.exception("Password reset error")
+        # Keep the wording to avoid enumeration but expose the failure via status code.
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="If the email exists, a password reset link has been sent",
+        ) from err
