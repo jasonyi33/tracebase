@@ -95,10 +95,32 @@ def find_symbol_line(file_path: str, symbol: str) -> Optional[int]:
             rf'{symbol_clean}\s*:\s*options\.{symbol_clean}',  # config property: options.prop pattern
         ]
         
+        in_block_comment = False
         for line_num, line in enumerate(lines, start=1):
-            # Skip comments (both single-line and JSDoc)
             stripped = line.strip()
-            if stripped.startswith('//') or stripped.startswith('*') or stripped.startswith('/*'):
+            
+            # Handle block comment transitions
+            # Check for single-line block comment (/* ... */ on same line)
+            if '/*' in line and '*/' in line:
+                # If both markers on same line, skip this line entirely
+                continue
+            
+            # Check for block comment start
+            if '/*' in line:
+                in_block_comment = True
+                continue
+            
+            # Check for block comment end
+            if '*/' in line:
+                in_block_comment = False
+                continue
+            
+            # Skip lines inside block comments
+            if in_block_comment:
+                continue
+            
+            # Skip single-line comments and lines starting with * (JSDoc continuation)
+            if stripped.startswith('//') or stripped.startswith('*'):
                 continue
             
             # Check if any declaration pattern matches
