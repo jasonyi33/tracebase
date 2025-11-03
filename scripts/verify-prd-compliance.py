@@ -37,15 +37,16 @@ def parse_prd_matrix(matrix_path: str) -> List[Tuple[str, str, str, str, str]]:
     # Find the SDK Core section table
     entries = []
     
-    # Regex to match table rows with flexible spacing:
+    # Regex to match table rows with flexible spacing and optional line numbers:
     # | FR-X | Description | Status | `file/path` line X | `symbol()` | 
-    # The pattern handles both single line refs (e.g., "line 185") and ranges (e.g., "line 167-168")
-    pattern = r'\|\s*(FR-\d+)\s*\|[^|]+\|[^|]+\|\s*`([^`]+)`\s+line\s+([\d\-]+)\s*\|\s*`([^`]+)`'
+    # | FR-X | Description | Status | `file/path` | `symbol()` |
+    # The pattern handles: single line refs (e.g., "line 185"), ranges (e.g., "line 167-168"), or no line ref
+    pattern = r'\|\s*(FR-\d+)\s*\|[^|]+\|[^|]+\|\s*`([^`]+)`(?:\s+line\s+([\d\-]+))?\s*\|\s*`([^`]+)`'
     
     for match in re.finditer(pattern, content):
         fr_id = match.group(1)
         file_path = match.group(2).strip()
-        line_ref = match.group(3).strip()
+        line_ref = match.group(3).strip() if match.group(3) else None  # None if no line number
         symbol = match.group(4).strip()
         
         entries.append((fr_id, file_path, line_ref, symbol, ""))
@@ -178,7 +179,8 @@ def main():
     errors = []
     
     for fr_id, file_path, line_ref, symbol, notes in entries:
-        print(f"Checking {fr_id}: {file_path} line {line_ref} ({symbol})")
+        line_desc = f"line {line_ref}" if line_ref else "(no line number)"
+        print(f"Checking {fr_id}: {file_path} {line_desc} ({symbol})")
         
         # Check file exists
         if not verify_file_exists(file_path):
@@ -186,6 +188,11 @@ def main():
             print(error_msg)
             errors.append((fr_id, file_path, "File not found"))
             all_valid = False
+            continue
+        
+        # If no line number provided, skip line verification but mark as info
+        if line_ref is None:
+            print(f"  {YELLOW}ℹ File exists, skipping line verification (no line number provided){RESET}")
             continue
         
         # Verify symbol and line number
