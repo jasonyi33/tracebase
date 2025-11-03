@@ -154,11 +154,11 @@ def get_notifications(
             "data": notifications[:20]  # return max 20 notifications
         }
     except Exception as e:
-        logger.error(f"Failed to fetch notifications: {str(e)}")
+        logger.exception("Failed to fetch notifications")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch notifications: {str(e)}"
-        )
+            detail="Failed to fetch notifications"
+        ) from e
 
 @router.put("/{notification_id}/read")
 async def mark_notification_read(
