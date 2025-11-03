@@ -18,19 +18,19 @@
 
 ### SDK Core (FR-1 to FR-14) ✅ COMPLETE
 
-| FR    | Requirement                           | Status      | Evidence                         | Notes                           |
-| ----- | ------------------------------------- | ----------- | -------------------------------- | ------------------------------- |
-| FR-1  | TypeScript SDK with consent recording | ✅ Complete | `sdk/src/client.ts` line 93-148  | `recordConsent()` method        |
-| FR-2  | Consent revocation support            | ✅ Complete | `sdk/src/client.ts` line 150-193 | `revokeConsent()` method        |
-| FR-3  | Consent verification                  | ✅ Complete | `sdk/src/client.ts` line 242-271 | `verifyConsent()` method        |
-| FR-4  | Policy retrieval                      | ✅ Complete | `sdk/src/client.ts` line 195-213 | `getPolicy()` method            |
-| FR-5  | Offline queue (max 100)               | ✅ Complete | `sdk/src/queue.ts` line 18       | `maxQueueSize = 100`            |
-| FR-6  | Exponential backoff retry             | ✅ Complete | `sdk/src/queue.ts` line 167-174  | 2^n \* 1000ms backoff           |
-| FR-7  | Consent modal UI component            | ✅ Complete | `sdk/src/modal.ts` line 39-782   | `ConsentModal` class            |
-| FR-8  | Customizable modal theme              | ✅ Complete | `sdk/src/modal.ts` line 59-78    | Theme options (light/dark/auto) |
+| FR    | Requirement                           | Status      | Evidence                        | Notes                           |
+| ----- | ------------------------------------- | ----------- | ------------------------------- | ------------------------------- |
+| FR-1  | TypeScript SDK with consent recording | ✅ Complete | `sdk/src/client.ts` line 185    | `recordConsent()` method        |
+| FR-2  | Consent revocation support            | ✅ Complete | `sdk/src/client.ts` line 362    | `revokeConsent()` method        |
+| FR-3  | Consent verification                  | ✅ Complete | `sdk/src/client.ts` line 526    | `verifyConsent()` method        |
+| FR-4  | Policy retrieval                      | ✅ Complete | `sdk/src/client.ts` line 462    | `getPolicy()` method            |
+| FR-5  | Offline queue (max 100)               | ✅ Complete | `sdk/src/queue.ts` line 20      | `maxQueueSize = 100`            |
+| FR-6  | Exponential backoff retry             | ✅ Complete | `sdk/src/queue.ts` line 167-168 | 2^n \* 1000ms backoff           |
+| FR-7  | Consent modal UI component            | ✅ Complete | `sdk/src/modal.ts` line 35      | `ConsentModal` class            |
+| FR-8  | Customizable modal theme              | ✅ Complete | `sdk/src/modal.ts` line 59-78   | Theme options (light/dark/auto) |
 | FR-9  | Purpose & data type selection         | ✅ Complete | `sdk/src/modal.ts` line 449-503  | Checkbox rendering              |
 | FR-10 | Retention period selection            | ✅ Complete | `sdk/src/modal.ts` line 505-539  | Dropdown selection              |
-| FR-11 | Modal positioning options             | ✅ Complete | `sdk/src/modal.ts` line 79-93    | `position` config               |
+| FR-11 | Modal positioning options             | ✅ Complete | `sdk/src/modal.ts` line 63      | `position` config               |
 | FR-12 | Modal animations                      | ✅ Complete | `sdk/src/modal.css` line 1-200   | CSS animations                  |
 | FR-13 | CDN distribution                      | ✅ Complete | `scripts/deploy-sdk-cdn.sh`      | Deployment script               |
 | FR-14 | NPM package publishing                | ✅ Complete | `sdk/package.json`               | Package config                  |
