@@ -83,6 +83,12 @@ async def create_api_key(api_key_data: ApiKeyCreate):
     In development mode, this creates a mock API key without requiring authentication.
     In production, this would require a secret API key for authentication.
     """
+    if not settings.DEBUG:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="api key management is only available in development mode"
+        )
+    
     try:
         # Generate a mock key
         random_part = secrets.token_urlsafe(32)
@@ -132,6 +138,12 @@ async def list_api_keys():
     In development mode, returns mock data without requiring authentication.
     In production, this would require a secret API key for authentication.
     """
+    if not settings.DEBUG:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="api key management is only available in development mode"
+        )
+    
     try:
         keys = get_initial_mock_keys()
         logger.info(f"Listing API keys, found {len(keys)} keys")
@@ -152,6 +164,12 @@ async def get_api_key(key_id: str):
     In development mode, searches mock data without requiring authentication.
     In production, this would require a secret API key for authentication.
     """
+    if not settings.DEBUG:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="api key management is only available in development mode"
+        )
+    
     try:
         keys = get_initial_mock_keys()
         # Find the key in mock storage
@@ -182,6 +200,12 @@ async def revoke_api_key(key_id: str):
     In development mode, updates mock data without requiring authentication.
     In production, this would require a secret API key for authentication.
     """
+    if not settings.DEBUG:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="api key management is only available in development mode"
+        )
+    
     try:
         keys = get_initial_mock_keys()
         # Find the key in mock storage
