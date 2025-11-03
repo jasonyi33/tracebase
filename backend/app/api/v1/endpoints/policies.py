@@ -16,6 +16,8 @@ policy_service = PolicyService()
 
 # Mock data for development (in-memory storage)
 mock_policies = []
+# Version history storage: policy_id -> list of all versions
+mock_policy_versions = {}
 
 # Mock company ID (valid UUID for development)
 MOCK_COMPANY_ID = "12345678-1234-1234-1234-123456789012"
@@ -80,6 +82,9 @@ async def create_policy(policy_data: PolicyCreate):
         # Add to mock storage
         policies = get_initial_mock_policies()
         policies.append(new_policy)
+        
+        # Initialize version history for this policy
+        mock_policy_versions[new_policy["id"]] = [new_policy.copy()]
 
         logger.info(f"Created new policy: {new_policy['name']}")
         return new_policy
@@ -153,6 +158,47 @@ async def get_policy(policy_id: str):
             detail=f"Failed to get policy: {str(e)}"
         )
 
+@router.get("/policies/{policy_id}/versions")
+async def get_policy_versions(policy_id: str):
+    """
+    Get all versions of a specific consent policy.
+    
+    Returns a list of all historical versions of the policy,
+    ordered from oldest to newest.
+    
+    In development mode, returns mock version history.
+    In production, this would require a secret API key for authentication.
+    """
+    try:
+        # Check if policy exists
+        policies = get_initial_mock_policies()
+        policy = next((p for p in policies if p["id"] == policy_id), None)
+        
+        if not policy:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Policy not found"
+            )
+        
+        # Get version history from mock storage
+        versions = mock_policy_versions.get(policy_id, [])
+        
+        if not versions:
+            # If no version history, return current policy as only version
+            versions = [policy]
+        
+        logger.info(f"Retrieved {len(versions)} versions for policy {policy_id}")
+        return {"versions": versions}
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting policy versions: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get policy versions: {str(e)}"
+        )
+
 @router.put("/policies/{policy_id}", response_model=PolicyResponse)
 async def update_policy(policy_id: str, policy_data: PolicyUpdate):
     """
@@ -186,7 +232,7 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
                     new_version = f"{int(major)}.{int(minor) + 1}"
 
                 # Update policy using local variables to preserve omitted fields
-                policies[i] = {
+                updated_policy = {
                     **policy,
                     "name": policy_data.name,
                     "description": policy_data.description,
@@ -196,8 +242,15 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
                     "retention_periods": new_retention,
                     "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
                 }
-                logger.info(f"Updated policy: {policies[i]['name']}")
-                return policies[i]
+                policies[i] = updated_policy
+                
+                # Store this version in history
+                if policy_id not in mock_policy_versions:
+                    mock_policy_versions[policy_id] = []
+                mock_policy_versions[policy_id].append(updated_policy.copy())
+                
+                logger.info(f"Updated policy: {updated_policy['name']}")
+                return updated_policy
 
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
