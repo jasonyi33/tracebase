@@ -8,9 +8,9 @@ from app.db.database import get_supabase
 def generate_key_fingerprint(full_key: str) -> str:
     """
     Generate a unique fingerprint from the full API key.
-    Uses first 8 characters of SHA-256 hash for uniqueness.
+    Uses first 16 characters of SHA-256 hash for uniqueness.
     """
-    return hashlib.sha256(full_key.encode()).hexdigest()[:8]
+    return hashlib.sha256(full_key.encode()).hexdigest()[:16]
 
 def generate_lookup_token(key_prefix: str, full_key: str) -> str:
     """
