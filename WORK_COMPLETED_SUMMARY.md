@@ -1,7 +1,7 @@
 # work completed summary
 
 ## session overview
-debugged curl hang issue, closed 8 github issues, verified all core functionality, updated pr #23
+debugged curl hang issue, closed 8 GitHub issues, verified all core functionality, updated pr #23
 
 ## commits made (6 total)
 1. `7244531` - fix analytics page jsx syntax errors
@@ -10,7 +10,7 @@ debugged curl hang issue, closed 8 github issues, verified all core functionalit
 4. `4540c9e` - increase node memory limit for frontend tests
 5. `60ee7b2` - close completed issues and update ui consistency status
 
-## github issues closed (8 total)
+## GitHub issues closed (8 total)
 - #2 - task assignment (completed)
 - #11 - standardize api response formats (verified)
 - #15 - dashboard ui/ux consistency (complete)
