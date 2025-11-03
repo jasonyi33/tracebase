@@ -54,14 +54,14 @@
 
 ## pr status
 
-- pr #23 ready for merge
+- pr #29 ready for merge
 - all core functionality verified
 - demo mode fully operational
 - production deployment is next phase
 
 ## next steps
 
-1. merge pr #23 to main
+1. merge pr #29 to main
 2. set up production supabase instance
 3. deploy to railway/production
 4. complete FR-79 and FR-80
