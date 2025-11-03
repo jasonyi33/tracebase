@@ -4,7 +4,7 @@
 
 ### issues resolved
 - debugged curl hang issue (avoided blocking commands)
-- closed 8 github issues (#2, #11, #15, #17, #18, #20, #26, #27)
+- closed 8 GitHub issues (#2, #11, #15, #17, #18, #20, #26, #27)
 - fixed console.log statements in analytics.tsx
 - verified all core functionality working
 
