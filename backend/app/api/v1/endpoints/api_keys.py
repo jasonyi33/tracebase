@@ -4,6 +4,7 @@ import logging
 from datetime import datetime
 import uuid
 import secrets
+import threading
 
 from app.schemas.api_key import ApiKeyCreate, ApiKeyResponse, ApiKeyWithFullKey
 from app.core.config import settings
@@ -12,68 +13,72 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
+# Thread lock for mock data access
+_mock_keys_lock = threading.Lock()
+
 # Mock data for development (in-memory storage)
 # Note: These IDs are regenerated on each server restart
 mock_api_keys = []
 
 def get_initial_mock_keys():
     """Initialize mock keys if not already done"""
-    if not mock_api_keys:
-        mock_api_keys.extend([
-            {
-                "id": str(uuid.uuid4()),
-                "company_id": "dev-company-123",
-                "name": "Production Publishable Key",
-                "key_prefix": "tb_live_pk_dGVzdF9rZXlfMQ==",
-                "key_hash": "hash123",
-                "type": "publishable",
-                "environment": "live",
-                "created_at": "2024-01-15T10:30:00Z",
-                "last_used_at": "2024-01-28T14:22:00Z",
-                "revoked": False,
-                "revoked_at": None
-            },
-            {
-                "id": str(uuid.uuid4()),
-                "company_id": "dev-company-123",
-                "name": "Production Secret Key",
-                "key_prefix": "tb_live_sk_c2VjcmV0X2tleV8x",
-                "key_hash": "hash456",
-                "type": "secret",
-                "environment": "live",
-                "created_at": "2024-01-15T10:30:00Z",
-                "last_used_at": "2024-01-28T14:22:00Z",
-                "revoked": False,
-                "revoked_at": None
-            },
-            {
-                "id": str(uuid.uuid4()),
-                "company_id": "dev-company-123",
-                "name": "Test Publishable Key",
-                "key_prefix": "tb_test_pk_dGVzdF9rZXlfMg==",
-                "key_hash": "hash789",
-                "type": "publishable",
-                "environment": "test",
-                "created_at": "2024-01-10T09:15:00Z",
-                "last_used_at": "2024-01-28T16:45:00Z",
-                "revoked": False,
-                "revoked_at": None
-            },
-            {
-                "id": str(uuid.uuid4()),
-                "company_id": "dev-company-123",
-                "name": "Test Secret Key",
-                "key_prefix": "tb_test_sk_c2VjcmV0X2tleV8y",
-                "key_hash": "hash101112",
-                "type": "secret",
-                "environment": "test",
-                "created_at": "2024-01-10T09:15:00Z",
-                "last_used_at": "2024-01-28T16:45:00Z",
-                "revoked": False,
-                "revoked_at": None
-            }
-        ])
-    return mock_api_keys
+    with _mock_keys_lock:
+        if not mock_api_keys:
+            mock_api_keys.extend([
+                {
+                    "id": str(uuid.uuid4()),
+                    "company_id": "dev-company-123",
+                    "name": "Production Publishable Key",
+                    "key_prefix": "tb_live_pk_dGVzdF9rZXlfMQ==",
+                    "key_hash": "hash123",
+                    "type": "publishable",
+                    "environment": "live",
+                    "created_at": "2024-01-15T10:30:00Z",
+                    "last_used_at": "2024-01-28T14:22:00Z",
+                    "revoked": False,
+                    "revoked_at": None
+                },
+                {
+                    "id": str(uuid.uuid4()),
+                    "company_id": "dev-company-123",
+                    "name": "Production Secret Key",
+                    "key_prefix": "tb_live_sk_c2VjcmV0X2tleV8x",
+                    "key_hash": "hash456",
+                    "type": "secret",
+                    "environment": "live",
+                    "created_at": "2024-01-15T10:30:00Z",
+                    "last_used_at": "2024-01-28T14:22:00Z",
+                    "revoked": False,
+                    "revoked_at": None
+                },
+                {
+                    "id": str(uuid.uuid4()),
+                    "company_id": "dev-company-123",
+                    "name": "Test Publishable Key",
+                    "key_prefix": "tb_test_pk_dGVzdF9rZXlfMg==",
+                    "key_hash": "hash789",
+                    "type": "publishable",
+                    "environment": "test",
+                    "created_at": "2024-01-10T09:15:00Z",
+                    "last_used_at": "2024-01-28T16:45:00Z",
+                    "revoked": False,
+                    "revoked_at": None
+                },
+                {
+                    "id": str(uuid.uuid4()),
+                    "company_id": "dev-company-123",
+                    "name": "Test Secret Key",
+                    "key_prefix": "tb_test_sk_c2VjcmV0X2tleV8y",
+                    "key_hash": "hash101112",
+                    "type": "secret",
+                    "environment": "test",
+                    "created_at": "2024-01-10T09:15:00Z",
+                    "last_used_at": "2024-01-28T16:45:00Z",
+                    "revoked": False,
+                    "revoked_at": None
+                }
+            ])
+        return mock_api_keys
 
 @router.post("/api-keys", response_model=ApiKeyWithFullKey, status_code=status.HTTP_201_CREATED)
 async def create_api_key(api_key_data: ApiKeyCreate):
@@ -118,7 +123,8 @@ async def create_api_key(api_key_data: ApiKeyCreate):
         # Add to mock storage (without full_key for future requests)
         storage_key = {k: v for k, v in new_key.items() if k != "full_key"}
         keys = get_initial_mock_keys()
-        keys.append(storage_key)
+        with _mock_keys_lock:
+            keys.append(storage_key)
 
         logger.info(f"Created new API key: {new_key['name']}")
         return new_key
@@ -209,12 +215,13 @@ async def revoke_api_key(key_id: str):
     try:
         keys = get_initial_mock_keys()
         # Find the key in mock storage
-        for key in keys:
-            if key["id"] == key_id:
-                key["revoked"] = True
-                key["revoked_at"] = datetime.utcnow().isoformat() + "Z"
-                logger.info(f"Revoked API key: {key['name']}")
-                return key
+        with _mock_keys_lock:
+            for key in keys:
+                if key["id"] == key_id:
+                    key["revoked"] = True
+                    key["revoked_at"] = datetime.utcnow().isoformat() + "Z"
+                    logger.info(f"Revoked API key: {key['name']}")
+                    return key
 
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
