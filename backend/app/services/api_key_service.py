@@ -61,6 +61,16 @@ class ApiKeyService:
     def __init__(self):
         self.supabase = get_supabase()
 
+    def _row_to_api_key(self, row: dict) -> ApiKey:
+        """
+        Normalize Supabase row to ApiKey model.
+        Supabase returns 'id' but ApiKey expects 'api_key_id'.
+        """
+        normalized = {**row}
+        if "id" in normalized:
+            normalized["api_key_id"] = normalized.pop("id")
+        return ApiKey.from_dict(normalized)
+
     def create_api_key(self, company_id: str, name: str, key_type: str, environment: str) -> Tuple[ApiKey, str]:
         """
         Create a new API key for a company.
@@ -93,7 +103,7 @@ class ApiKeyService:
             raise Exception("Failed to create API key")
 
         # Convert to ApiKey model
-        api_key = ApiKey.from_dict(result.data[0])
+        api_key = self._row_to_api_key(result.data[0])
 
         return api_key, full_key
 
@@ -109,7 +119,7 @@ class ApiKeyService:
         if not result.data:
             return []
 
-        return [ApiKey.from_dict(key_data) for key_data in result.data]
+        return [self._row_to_api_key(key_data) for key_data in result.data]
 
     def get_api_key(self, key_id: str, company_id: str) -> Optional[ApiKey]:
         """
@@ -124,7 +134,7 @@ class ApiKeyService:
         if not result.data:
             return None
 
-        return ApiKey.from_dict(result.data[0])
+        return self._row_to_api_key(result.data[0])
 
     def revoke_api_key(self, key_id: str, company_id: str) -> Optional[ApiKey]:
         """
@@ -143,4 +153,4 @@ class ApiKeyService:
         if not result.data:
             return None
 
-        return ApiKey.from_dict(result.data[0])
+        return self._row_to_api_key(result.data[0])
