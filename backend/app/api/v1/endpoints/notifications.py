@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 @router.get("")
-async def get_notifications(
+def get_notifications(
     current_user: dict = Depends(get_current_user_or_api_key)
 ):
     """
