@@ -61,6 +61,12 @@ def get_initial_mock_policies():
                 "is_active": True
             }
         ])
+        
+        # Initialize version history for each default policy
+        for policy in mock_policies:
+            if policy["id"] not in mock_policy_versions:
+                mock_policy_versions[policy["id"]] = [policy.copy()]
+    
     return mock_policies
 
 @router.post("/policies", response_model=PolicyResponse, status_code=status.HTTP_201_CREATED)
