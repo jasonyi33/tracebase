@@ -19,13 +19,16 @@ const generateHistoricalData = (totalConsents: number, growthRate: number) => {
   const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
   const data = [];
 
+  // Treat growthRate as 6-month cumulative, calculate compound monthly rate
+  const monthlyRate = Math.pow(1 + growthRate, 1 / 6) - 1;
+
   let current = totalConsents;
   for (let i = months.length - 1; i >= 0; i--) {
     data.unshift({
       month: months[i],
       value: Math.round(current),
     });
-    current = current / (1 + growthRate); // Work backwards
+    current = current / (1 + monthlyRate); // Work backwards with compound monthly rate
   }
 
   return data;
@@ -77,7 +80,7 @@ const calculateStats = () => {
     weeklyGrowthRate: weeklyGrowthRate * 100,
 
     // Historical trends
-    historicalData: generateHistoricalData(totalConsents, monthlyGrowthRate / 6), // Monthly avg
+    historicalData: generateHistoricalData(totalConsents, monthlyGrowthRate),
   };
 };
 
