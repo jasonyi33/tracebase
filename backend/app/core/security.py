@@ -238,20 +238,20 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(b
         }
         
     except JWTError as e:
-        logger.error(f"JWT validation error: {str(e)}")
+        logger.exception(f"JWT validation error: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from e
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Authentication error: {str(e)}")
+        logger.exception(f"Authentication error: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Authentication failed",
-        )
+        ) from e
 
 async def get_current_user_or_api_key(
     bearer_creds: HTTPAuthorizationCredentials = Depends(bearer_scheme),
