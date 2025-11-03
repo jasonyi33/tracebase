@@ -125,8 +125,10 @@ const generateTimeSeriesData = (totalConsents: number, months: number = 6) => {
   const monthLabels = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
   const data = [];
 
+  // Treat monthlyGrowthRate as 6-month cumulative, calculate compound monthly rate
+  const avgGrowthRate = Math.pow(1 + BASE_CONFIG.monthlyGrowthRate, 1 / months) - 1;
+
   let current = totalConsents;
-  const avgGrowthRate = BASE_CONFIG.monthlyGrowthRate;
 
   for (let i = months - 1; i >= 0; i--) {
     const active = Math.round(current * BASE_CONFIG.activeConsentsPercentage);
