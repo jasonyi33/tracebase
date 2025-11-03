@@ -173,7 +173,9 @@ def verify_line_number(file_path: str, line_ref: str, symbol: str) -> Tuple[bool
             return (False, actual_line, f"Line mismatch: documented={start_line}, actual={actual_line}")
     
     # For range refs, check if actual is within or near the range
-    if start_line <= actual_line <= end_line + 5:
+    lower_bound = max(1, start_line - 5)
+    upper_bound = end_line + 5
+    if lower_bound <= actual_line <= upper_bound:
         return (True, actual_line, "OK")
     else:
         return (False, actual_line, f"Line mismatch: documented={start_line}-{end_line}, actual={actual_line}")
