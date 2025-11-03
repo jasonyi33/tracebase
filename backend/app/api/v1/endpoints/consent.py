@@ -142,12 +142,14 @@ async def create_consent(
         )
 
 @router.get("/consent/{consent_id}")
-async def get_consent(consent_id: str):
+async def get_consent(
+    consent_id: str,
+    api_key_data: dict = Depends(get_secret_key)  # Secret key required
+):
     """
     Get details of a specific consent record.
 
-    In development mode, searches mock data without requiring authentication.
-    In production, this would require a secret API key for authentication.
+    This endpoint requires a secret API key for authentication.
     """
     try:
         consents = get_initial_mock_consents()
@@ -174,13 +176,13 @@ async def get_consent(consent_id: str):
 @router.delete("/consent/{consent_id}")
 async def revoke_consent(
     consent_id: str,
-    revoke_data: ConsentRevoke = ConsentRevoke()
+    revoke_data: ConsentRevoke = ConsentRevoke(),
+    api_key_data: dict = Depends(get_secret_key)  # Secret key required
 ):
     """
     Revoke a specific consent record.
 
-    In development mode, updates mock data without requiring authentication.
-    In production, this would require a secret API key for authentication.
+    This endpoint requires a secret API key for authentication.
     """
     try:
         consents = get_initial_mock_consents()
@@ -244,13 +246,13 @@ async def list_consents(
     policy_id: Optional[str] = None,
     status_filter: Optional[str] = Query(None, alias="status"),
     limit: int = Query(50, ge=1, le=100),
-    offset: int = Query(0, ge=0)
+    offset: int = Query(0, ge=0),
+    api_key_data: dict = Depends(get_secret_key)  # Secret key required
 ):
     """
     List consent records with optional filtering.
 
-    In development mode, returns mock data without requiring authentication.
-    In production, this would require a secret API key for authentication.
+    This endpoint requires a secret API key for authentication.
     """
     try:
         consents = get_initial_mock_consents()
