@@ -32,7 +32,7 @@ class RefreshRequest(BaseModel):
     refresh_token: str
 
 @router.post("/auth/signup", response_model=AuthResponse)
-async def signup(request: SignupRequest):
+def signup(request: SignupRequest):
     """
     Register a new company account with Supabase Auth
     
@@ -109,7 +109,7 @@ async def signup(request: SignupRequest):
         )
 
 @router.post("/auth/login", response_model=AuthResponse)
-async def login(request: LoginRequest):
+def login(request: LoginRequest):
     """
     Authenticate user with email/password via Supabase Auth
     
@@ -167,14 +167,14 @@ async def login(request: LoginRequest):
         )
 
 @router.post("/auth/logout")
-async def logout():
+def logout():
     """
     Logout user (client-side token removal)
     """
     return {"message": "Logged out successfully"}
 
 @router.post("/auth/refresh")
-async def refresh_token(request: RefreshRequest):
+def refresh_token(request: RefreshRequest):
     """
     Refresh access token using Supabase refresh token
     
@@ -208,7 +208,7 @@ async def refresh_token(request: RefreshRequest):
         )
 
 @router.post("/auth/reset-password")
-async def reset_password(email: EmailStr):
+def reset_password(email: EmailStr):
     """
     Send password reset email
     
