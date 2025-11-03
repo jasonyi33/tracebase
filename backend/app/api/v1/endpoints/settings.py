@@ -250,14 +250,6 @@ async def update_account_settings(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update account settings: {str(e)}"
         )
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to update account settings: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to update account settings: {str(e)}"
-        )
 
 @router.post("/account/delete")
 async def delete_account(
