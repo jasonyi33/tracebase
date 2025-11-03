@@ -134,7 +134,7 @@
 
 ### SDK Tests ✅
 
-```
+```text
 Test Suites: 3 passed, 3 total
 Tests:       17 passed, 17 total
 Status:      ✅ All passing
@@ -142,7 +142,7 @@ Status:      ✅ All passing
 
 ### Backend Unit Tests ✅
 
-```
+```text
 Tests: 6 total (5 passed, 1 skipped)
 Skipped: test_merkle_tree_proof (merkletools library issue)
 Status: ✅ 5/6 passing
@@ -150,7 +150,7 @@ Status: ✅ 5/6 passing
 
 ### Backend Integration Tests ⚠️
 
-```
+```text
 Tests: 5 total (0 passed, 5 failed)
 Reason: All require production Supabase connection
 Tests affected:
@@ -165,7 +165,7 @@ Status: ⚠️ Expected failures in demo mode
 
 ### Frontend TypeScript Compilation ✅
 
-```
+```text
 Errors: 0
 Warnings: 0
 Status: ✅ Clean compilation
