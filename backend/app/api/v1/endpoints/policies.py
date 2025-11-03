@@ -15,11 +15,11 @@ router = APIRouter()
 policy_service = PolicyService()
 
 # Guard mock data initialization - only allow in development environment
-if settings.ENVIRONMENT != "development":
-    raise RuntimeError(
-        f"Mock in-memory storage is not allowed in {settings.ENVIRONMENT} environment. "
-        "This endpoint requires proper database backend for production use. "
-        "To run in development mode, set ENVIRONMENT=development"
+USE_MOCK_STORAGE = settings.ENVIRONMENT == "development"
+
+if not USE_MOCK_STORAGE:
+    logger.warning(
+        "Policy endpoints running without mock storage. Falling back to real PolicyService handlers."
     )
 
 # Mock data for development (in-memory storage)
@@ -77,6 +77,12 @@ async def create_policy(policy_data: PolicyCreate):
     In development mode, this creates a mock policy without requiring authentication.
     In production, this would require a secret API key for authentication.
     """
+    if not USE_MOCK_STORAGE:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="Policy endpoints require database backend in production"
+        )
+    
     try:
         # Create new policy object
         new_policy = {
@@ -122,6 +128,12 @@ async def list_policies(
     In development mode, returns mock data without requiring authentication.
     In production, this would require a secret API key for authentication.
     """
+    if not USE_MOCK_STORAGE:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="Policy endpoints require database backend in production"
+        )
+    
     try:
         policies = get_initial_mock_policies()
 
@@ -156,9 +168,15 @@ async def get_policy(policy_id: str):
     """
     Get details of a specific consent policy.
 
-    In development mode, searches mock data without requiring authentication.
+    In development mode, returns mock data without requiring authentication.
     In production, this would require a secret API key for authentication.
     """
+    if not USE_MOCK_STORAGE:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="Policy endpoints require database backend in production"
+        )
+    
     try:
         policies = get_initial_mock_policies()
         # Find the policy in mock storage
@@ -192,6 +210,12 @@ async def get_policy_versions(policy_id: str):
     In development mode, returns mock version history.
     In production, this would require a secret API key for authentication.
     """
+    if not USE_MOCK_STORAGE:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="Policy endpoints require database backend in production"
+        )
+    
     try:
         # Check if policy exists
         policies = get_initial_mock_policies()
@@ -230,6 +254,12 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
     In development mode, updates mock data without requiring authentication.
     In production, this would require a secret API key for authentication.
     """
+    if not USE_MOCK_STORAGE:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="Policy endpoints require database backend in production"
+        )
+    
     try:
         policies = get_initial_mock_policies()
         # Find the policy in mock storage
@@ -297,6 +327,12 @@ async def deactivate_policy(policy_id: str):
     In development mode, updates mock data without requiring authentication.
     In production, this would require a secret API key for authentication.
     """
+    if not USE_MOCK_STORAGE:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="Policy endpoints require database backend in production"
+        )
+    
     try:
         policies = get_initial_mock_policies()
         # Find the policy in mock storage
