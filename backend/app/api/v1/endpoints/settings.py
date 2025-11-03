@@ -165,15 +165,56 @@ async def update_account_settings(
         # Handle password change via Supabase Auth
         if updates.current_password and updates.new_password:
             try:
-                # Update password in Supabase Auth
+                # SECURITY: Re-authenticate user before allowing password change
+                # Get user's email for re-authentication
+                user_email = current_user.get("company", {}).get("email")
+                
+                if not user_email:
+                    # Fallback: fetch email from Supabase
+                    user_response = supabase.table("companies").select("email").eq("id", user_id).execute()
+                    if user_response.data:
+                        user_email = user_response.data[0].get("email")
+                
+                if not user_email:
+                    logger.error(f"Cannot verify password change: email not found for user {user_id}")
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Cannot verify password change: user email not found"
+                    )
+                
+                # Re-authenticate by attempting sign-in with current password
+                try:
+                    auth_response = supabase.auth.sign_in_with_password({
+                        "email": user_email,
+                        "password": updates.current_password
+                    })
+                    
+                    if not auth_response.user:
+                        raise ValueError("Re-authentication failed")
+                    
+                    logger.info(f"User {user_id} successfully re-authenticated for password change")
+                    
+                except Exception as auth_error:
+                    logger.warning(f"Re-authentication failed for user {user_id}: {str(auth_error)}")
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail="Current password is incorrect. Please verify your current password."
+                    )
+                
+                # Update password in Supabase Auth (only after successful re-authentication)
                 supabase.auth.update_user({
                     "password": updates.new_password
                 })
+                
+                logger.info(f"Password successfully updated for user {user_id}")
+                
+            except HTTPException:
+                raise
             except Exception as e:
                 logger.error(f"Password change failed: {str(e)}")
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Password change failed. Please verify your current password."
+                    detail="Password change failed. Please try again."
                 )
         
         # Handle email change via Supabase Auth (not companies table)
