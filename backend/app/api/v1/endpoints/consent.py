@@ -285,7 +285,11 @@ async def list_consents(
     This endpoint requires a secret API key for authentication.
     """
     try:
-        consents = get_initial_mock_consents()
+        consents = [
+            consent
+            for consent in get_initial_mock_consents()
+            if consent["company_id"] == api_key_data["company_id"]
+        ]
 
         # Filter by user_id if provided
         if user_id:
