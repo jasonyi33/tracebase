@@ -102,8 +102,8 @@ const PoliciesPage: React.FC = () => {
         ? prev.purposes.filter(p => p !== purpose)
         : [...prev.purposes, purpose]
     }));
-    if (formErrors.purposes) {
-      setFormErrors(prev => ({ ...prev, purposes: '' }));
+    if (formErrors.available_purposes) {
+      setFormErrors(prev => ({ ...prev, available_purposes: '' }));
     }
   };
 
@@ -114,8 +114,8 @@ const PoliciesPage: React.FC = () => {
         ? prev.data_types.filter(d => d !== dataType)
         : [...prev.data_types, dataType]
     }));
-    if (formErrors.data_types) {
-      setFormErrors(prev => ({ ...prev, data_types: '' }));
+    if (formErrors.available_data_types) {
+      setFormErrors(prev => ({ ...prev, available_data_types: '' }));
     }
   };
 
