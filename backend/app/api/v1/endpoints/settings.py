@@ -165,6 +165,7 @@ async def update_account_settings(
     try:
         supabase = get_supabase()
         user_id = current_user.get("user_id")
+        company_id = current_user.get("company_id")
         
         # Handle password change via Supabase Auth
         if updates.current_password and updates.new_password:
@@ -175,7 +176,7 @@ async def update_account_settings(
                 
                 if not user_email:
                     # Fallback: fetch email from Supabase
-                    user_response = supabase.table("companies").select("email").eq("id", user_id).execute()
+                    user_response = supabase.table("companies").select("email").eq("id", company_id).execute()
                     if user_response.data:
                         user_email = user_response.data[0].get("email")
                 
