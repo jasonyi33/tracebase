@@ -119,11 +119,11 @@ async def create_policy(policy_data: PolicyCreate):
         return new_policy
 
     except Exception as e:
-        logger.error(f"Error creating policy: {str(e)}")
+        logger.exception("Error creating policy")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to create policy: {str(e)}"
-        )
+        ) from e
 
 @router.get("/policies")
 async def list_policies(
@@ -166,11 +166,11 @@ async def list_policies(
             "next_offset": next_offset
         }
     except Exception as e:
-        logger.error(f"Error listing policies: {str(e)}")
+        logger.exception("Error listing policies")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to list policies: {str(e)}"
-        )
+        ) from e
 
 @router.get("/policies/{policy_id}", response_model=PolicyResponse)
 async def get_policy(policy_id: str):
@@ -202,11 +202,11 @@ async def get_policy(policy_id: str):
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error getting policy: {str(e)}")
+        logger.exception("Error getting policy")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get policy: {str(e)}"
-        )
+        ) from e
 
 @router.get("/policies/{policy_id}/versions")
 async def get_policy_versions(policy_id: str):
@@ -249,11 +249,11 @@ async def get_policy_versions(policy_id: str):
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error getting policy versions: {str(e)}")
+        logger.exception("Error getting policy versions")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get policy versions: {str(e)}"
-        )
+        ) from e
 
 @router.put("/policies/{policy_id}", response_model=PolicyResponse)
 async def update_policy(policy_id: str, policy_data: PolicyUpdate):
@@ -323,11 +323,11 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error updating policy: {str(e)}")
+        logger.exception("Error updating policy")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update policy: {str(e)}"
-        )
+        ) from e
 
 @router.delete("/policies/{policy_id}", response_model=PolicyResponse)
 async def deactivate_policy(policy_id: str):
@@ -362,8 +362,8 @@ async def deactivate_policy(policy_id: str):
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error deactivating policy: {str(e)}")
+        logger.exception("Error deactivating policy")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to deactivate policy: {str(e)}"
-        )
+        ) from e
