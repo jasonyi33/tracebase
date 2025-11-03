@@ -1,0 +1,74 @@
+name: PRD Compliance Matrix Check
+
+on:
+  pull_request:
+    paths:
+      - 'sdk/src/**'
+      - 'backend/app/**'
+      - 'frontend/src/**'
+      - 'PRD_COMPLIANCE_MATRIX.md'
+      - 'scripts/verify-prd-compliance.py'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'sdk/src/**'
+      - 'backend/app/**'
+      - 'frontend/src/**'
+      - 'PRD_COMPLIANCE_MATRIX.md'
+
+jobs:
+  verify-prd-matrix:
+    name: Verify PRD Compliance Matrix
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Run PRD compliance verification
+        id: verify
+        run: |
+          echo "::group::PRD Compliance Matrix Verification"
+          python scripts/verify-prd-compliance.py
+          echo "::endgroup::"
+        continue-on-error: true
+      
+      - name: Comment on PR (if verification failed)
+        if: failure() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## ❌ PRD Compliance Matrix Verification Failed
+              
+              The PRD compliance matrix has references that don't match the actual code.
+              
+              **What happened:**
+              Some line references in \`PRD_COMPLIANCE_MATRIX.md\` are incorrect or symbols can't be found.
+              
+              **What to do:**
+              1. Run \`python scripts/verify-prd-compliance.py\` locally to see detailed errors
+              2. Update the line references in \`PRD_COMPLIANCE_MATRIX.md\` to match actual code locations
+              3. Commit the updated matrix
+              
+              **Why this matters:**
+              Keeping the PRD matrix synchronized with code ensures documentation accuracy and helps reviewers verify feature completeness.
+              
+              See the [workflow run](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) for details.`
+            });
+      
+      - name: Fail workflow if verification failed
+        if: steps.verify.outcome == 'failure'
+        run: exit 1
