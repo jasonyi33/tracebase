@@ -134,7 +134,11 @@ async def get_account_settings(
     """
     try:
         # Return user-specific email from auth, not company email
-        user_email = current_user.get("email") or current_user.get("user_metadata", {}).get("email")
+        user_email = (
+            current_user.get("email")
+            or current_user.get("user_metadata", {}).get("email")
+            or current_user.get("company", {}).get("email")
+        )
         return {
             "email": user_email,
             "two_factor_enabled": False,  # TODO: implement 2FA
@@ -235,7 +239,12 @@ async def update_account_settings(
                 )
         
         # Return updated account settings with user email (not company email)
-        user_email = updated_email or current_user.get("email") or current_user.get("user_metadata", {}).get("email")
+        user_email = (
+            updated_email
+            or current_user.get("email")
+            or current_user.get("user_metadata", {}).get("email")
+            or current_user.get("company", {}).get("email")
+        )
         return {
             "email": user_email,
             "two_factor_enabled": updates.two_factor_enabled if updates.two_factor_enabled is not None else False,
