@@ -1,6 +1,6 @@
 import secrets
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional, Tuple
 from app.models.api_key import ApiKey
 from app.db.database import get_supabase
@@ -75,9 +75,28 @@ class ApiKeyService:
         """
         Create a new API key for a company.
 
+        Args:
+            company_id: The company ID (must be non-empty)
+            name: The API key name (must be non-empty)
+            key_type: The key type ("publishable" or "secret")
+            environment: The environment ("live" or "test")
+
         Returns:
             Tuple of (ApiKey instance, full_key_string)
+
+        Raises:
+            ValueError: If any input validation fails
         """
+        # Validate inputs
+        if not company_id or not company_id.strip():
+            raise ValueError("company_id is required")
+        if not name or not name.strip():
+            raise ValueError("name is required")
+        if key_type not in ("publishable", "secret"):
+            raise ValueError(f"Invalid key_type: {key_type}")
+        if environment not in ("live", "test"):
+            raise ValueError(f"Invalid environment: {environment}")
+
         # Generate the API key
         full_key, key_prefix = generate_api_key(key_type, environment)
         key_hash = hash_api_key(full_key)
@@ -92,7 +111,7 @@ class ApiKeyService:
             "key_lookup": key_lookup,
             "type": key_type,
             "environment": environment,
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
             "revoked": False
         }
 
