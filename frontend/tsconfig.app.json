@@ -24,6 +24,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": false
   },
-  "include": ["src"],
-  "exclude": ["src/_backup"]
+  "include": ["src"]
 }
