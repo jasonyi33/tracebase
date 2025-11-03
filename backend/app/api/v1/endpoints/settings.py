@@ -130,12 +130,13 @@ async def get_account_settings(
 ):
     """
     Get current user account settings.
-    Returns basic account info and preferences.
+    Returns user-specific account info and preferences (not company data).
     """
     try:
-        company = current_user.get("company")
+        # Return user-specific email from auth, not company email
+        user_email = current_user.get("email") or current_user.get("user_metadata", {}).get("email")
         return {
-            "email": company.get("email") if company else None,
+            "email": user_email,
             "two_factor_enabled": False,  # TODO: implement 2FA
             "email_notifications": True,
             "security_alerts": True
@@ -155,6 +156,7 @@ async def update_account_settings(
     """
     Update account settings.
     Supports email change and password change via Supabase Auth.
+    Updates user auth record, NOT company data.
     """
     try:
         supabase = get_supabase()
@@ -174,25 +176,39 @@ async def update_account_settings(
                     detail="Password change failed. Please verify your current password."
                 )
         
-        # Handle email change
+        # Handle email change via Supabase Auth (not companies table)
+        updated_email = None
         if updates.email:
-            company_id = current_user.get("company_id")
-            update_data = {
-                "email": updates.email,
-                "updated_at": datetime.utcnow().isoformat()
-            }
-            supabase.table("companies")\
-                .update(update_data)\
-                .eq("id", company_id)\
-                .execute()
+            try:
+                # Update email in Supabase Auth user record
+                auth_response = supabase.auth.update_user({
+                    "email": updates.email
+                })
+                updated_email = updates.email
+                logger.info(f"Successfully updated email for user {user_id}")
+            except Exception as e:
+                logger.error(f"Email change failed for user {user_id}: {str(e)}")
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Email change failed: {str(e)}"
+                )
         
-        company = current_user.get("company")
+        # Return updated account settings with user email (not company email)
+        user_email = updated_email or current_user.get("email") or current_user.get("user_metadata", {}).get("email")
         return {
-            "email": updates.email if updates.email else (company.get("email") if company else None),
+            "email": user_email,
             "two_factor_enabled": updates.two_factor_enabled if updates.two_factor_enabled is not None else False,
             "email_notifications": updates.email_notifications if updates.email_notifications is not None else True,
             "security_alerts": updates.security_alerts if updates.security_alerts is not None else True
         }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to update account settings: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to update account settings: {str(e)}"
+        )
     except HTTPException:
         raise
     except Exception as e:
