@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
+import threading
 from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse
 from app.services.policy_service import PolicyService
 from app.core.security import get_secret_key
@@ -26,46 +27,49 @@ if not USE_MOCK_STORAGE:
 mock_policies = []
 # Version history storage: policy_id -> list of all versions
 mock_policy_versions = {}
+# Thread lock for mock data access
+_mock_data_lock = threading.Lock()
 
 # Mock company ID (valid UUID for development)
 MOCK_COMPANY_ID = "12345678-1234-1234-1234-123456789012"
 
 def get_initial_mock_policies():
     """Initialize mock policies if not already done"""
-    if not mock_policies:
-        mock_policies.extend([
-            {
-                "id": str(uuid.uuid4()),
-                "company_id": MOCK_COMPANY_ID,
-                "name": "Default Consent Policy",
-                "description": "Default policy for handling user consents including ML training, analytics, and product improvement purposes.",
-                "version": "1.0",
-                "available_purposes": ["ml_training", "analytics", "product_improvement"],
-                "available_data_types": ["chat_messages", "user_profile", "usage_data"],
-                "retention_periods": ["1_year", "2_years"],
-                "created_at": "2024-01-15T10:30:00Z",
-                "updated_at": "2024-01-15T10:30:00Z",
-                "is_active": True
-            },
-            {
-                "id": str(uuid.uuid4()),
-                "company_id": MOCK_COMPANY_ID,
-                "name": "Marketing and Analytics Policy",
-                "description": "Comprehensive policy covering marketing communications and detailed analytics tracking.",
-                "version": "2.0",
-                "available_purposes": ["marketing", "analytics", "data_sharing"],
-                "available_data_types": ["user_profile", "usage_data", "location_data"],
-                "retention_periods": ["2_years", "5_years"],
-                "created_at": "2024-01-10T09:15:00Z",
-                "updated_at": "2024-01-20T14:22:00Z",
-                "is_active": True
-            }
-        ])
-        
-        # Initialize version history for each default policy
-        for policy in mock_policies:
-            if policy["id"] not in mock_policy_versions:
-                mock_policy_versions[policy["id"]] = [policy.copy()]
+    with _mock_data_lock:
+        if not mock_policies:
+            mock_policies.extend([
+                {
+                    "id": str(uuid.uuid4()),
+                    "company_id": MOCK_COMPANY_ID,
+                    "name": "Default Consent Policy",
+                    "description": "Default policy for handling user consents including ML training, analytics, and product improvement purposes.",
+                    "version": "1.0",
+                    "available_purposes": ["ml_training", "analytics", "product_improvement"],
+                    "available_data_types": ["chat_messages", "user_profile", "usage_data"],
+                    "retention_periods": ["1_year", "2_years"],
+                    "created_at": "2024-01-15T10:30:00Z",
+                    "updated_at": "2024-01-15T10:30:00Z",
+                    "is_active": True
+                },
+                {
+                    "id": str(uuid.uuid4()),
+                    "company_id": MOCK_COMPANY_ID,
+                    "name": "Marketing and Analytics Policy",
+                    "description": "Comprehensive policy covering marketing communications and detailed analytics tracking.",
+                    "version": "2.0",
+                    "available_purposes": ["marketing", "analytics", "data_sharing"],
+                    "available_data_types": ["user_profile", "usage_data", "location_data"],
+                    "retention_periods": ["2_years", "5_years"],
+                    "created_at": "2024-01-10T09:15:00Z",
+                    "updated_at": "2024-01-20T14:22:00Z",
+                    "is_active": True
+                }
+            ])
+            
+            # Initialize version history for each default policy
+            for policy in mock_policies:
+                if policy["id"] not in mock_policy_versions:
+                    mock_policy_versions[policy["id"]] = [policy.copy()]
     
     return mock_policies
 
@@ -100,11 +104,12 @@ async def create_policy(policy_data: PolicyCreate):
         }
 
         # Add to mock storage
-        policies = get_initial_mock_policies()
-        policies.append(new_policy)
-        
-        # Initialize version history for this policy
-        mock_policy_versions[new_policy["id"]] = [new_policy.copy()]
+        with _mock_data_lock:
+            policies = get_initial_mock_policies()
+            policies.append(new_policy)
+            
+            # Initialize version history for this policy
+            mock_policy_versions[new_policy["id"]] = [new_policy.copy()]
 
         logger.info(f"Created new policy: {new_policy['name']}")
         return new_policy
@@ -261,49 +266,50 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
         )
     
     try:
-        policies = get_initial_mock_policies()
-        # Find the policy in mock storage
-        for i, policy in enumerate(policies):
-            if policy["id"] == policy_id:
-                # Derive local values with fallbacks to preserve omitted fields
-                new_purposes = policy_data.available_purposes if policy_data.available_purposes is not None else policy["available_purposes"]
-                new_data_types = policy_data.available_data_types if policy_data.available_data_types is not None else policy["available_data_types"]
-                new_retention = policy_data.retention_periods if policy_data.retention_periods is not None else policy["retention_periods"]
-                
-                # Determine if major or minor version change
-                # Major change: available_purposes or available_data_types changed
-                is_major_change = (
-                    set(new_purposes) != set(policy["available_purposes"]) or
-                    set(new_data_types) != set(policy["available_data_types"])
-                )
-                
-                # Increment version
-                major, minor = policy["version"].split(".")
-                if is_major_change:
-                    new_version = f"{int(major) + 1}.0"
-                else:
-                    new_version = f"{int(major)}.{int(minor) + 1}"
+        with _mock_data_lock:
+            policies = get_initial_mock_policies()
+            # Find the policy in mock storage
+            for i, policy in enumerate(policies):
+                if policy["id"] == policy_id:
+                    # Derive local values with fallbacks to preserve omitted fields
+                    new_purposes = policy_data.available_purposes if policy_data.available_purposes is not None else policy["available_purposes"]
+                    new_data_types = policy_data.available_data_types if policy_data.available_data_types is not None else policy["available_data_types"]
+                    new_retention = policy_data.retention_periods if policy_data.retention_periods is not None else policy["retention_periods"]
+                    
+                    # Determine if major or minor version change
+                    # Major change: available_purposes or available_data_types changed
+                    is_major_change = (
+                        set(new_purposes) != set(policy["available_purposes"]) or
+                        set(new_data_types) != set(policy["available_data_types"])
+                    )
+                    
+                    # Increment version
+                    major, minor = policy["version"].split(".")
+                    if is_major_change:
+                        new_version = f"{int(major) + 1}.0"
+                    else:
+                        new_version = f"{int(major)}.{int(minor) + 1}"
 
-                # Update policy using local variables to preserve omitted fields
-                updated_policy = {
-                    **policy,
-                    "name": policy_data.name,
-                    "description": policy_data.description,
-                    "version": new_version,
-                    "available_purposes": new_purposes,
-                    "available_data_types": new_data_types,
-                    "retention_periods": new_retention,
-                    "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-                }
-                policies[i] = updated_policy
-                
-                # Store this version in history
-                if policy_id not in mock_policy_versions:
-                    mock_policy_versions[policy_id] = []
-                mock_policy_versions[policy_id].append(updated_policy.copy())
-                
-                logger.info(f"Updated policy: {updated_policy['name']}")
-                return updated_policy
+                    # Update policy using local variables to preserve omitted fields
+                    updated_policy = {
+                        **policy,
+                        "name": policy_data.name,
+                        "description": policy_data.description,
+                        "version": new_version,
+                        "available_purposes": new_purposes,
+                        "available_data_types": new_data_types,
+                        "retention_periods": new_retention,
+                        "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+                    }
+                    policies[i] = updated_policy
+                    
+                    # Store this version in history
+                    if policy_id not in mock_policy_versions:
+                        mock_policy_versions[policy_id] = []
+                    mock_policy_versions[policy_id].append(updated_policy.copy())
+                    
+                    logger.info(f"Updated policy: {updated_policy['name']}")
+                    return updated_policy
 
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -334,14 +340,15 @@ async def deactivate_policy(policy_id: str):
         )
     
     try:
-        policies = get_initial_mock_policies()
-        # Find the policy in mock storage
-        for policy in policies:
-            if policy["id"] == policy_id:
-                policy["is_active"] = False
-                policy["updated_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-                logger.info(f"Deactivated policy: {policy['name']}")
-                return policy
+        with _mock_data_lock:
+            policies = get_initial_mock_policies()
+            # Find the policy in mock storage
+            for policy in policies:
+                if policy["id"] == policy_id:
+                    policy["is_active"] = False
+                    policy["updated_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+                    logger.info(f"Deactivated policy: {policy['name']}")
+                    return policy
 
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
