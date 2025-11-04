@@ -27,6 +27,7 @@ const ApiKeysPage: React.FC = () => {
   const [showRegenerateModal, setShowRegenerateModal] = useState(false);
   const [selectedKey, setSelectedKey] = useState<ApiKey | null>(null);
   const [activeEnvironment, setActiveEnvironment] = useState<'live' | 'test'>('test');
+  const [newlyCreatedKeySecret, setNewlyCreatedKeySecret] = useState<string | null>(null);
   const [newKeyForm, setNewKeyForm] = useState({
     name: '',
     type: 'publishable'
@@ -62,10 +63,13 @@ const ApiKeysPage: React.FC = () => {
         environment: activeEnvironment
       });
       
+      // Store the secret key material for user to copy
+      setNewlyCreatedKeySecret(newKey.key);
+      
       // reload keys to show the new one
       await loadApiKeys();
       
-      setShowCreateModal(false);
+      // Don't close modal yet - user needs to copy the secret
       setNewKeyForm({ name: '', type: 'publishable' });
     } catch (error) {
       console.error('failed to create api key:', error);
@@ -81,16 +85,19 @@ const ApiKeysPage: React.FC = () => {
       await apiClient.revokeApiKey(selectedKey.id);
       
       // create a new key with the same name and type
-      await apiClient.createApiKey({
+      const newKey = await apiClient.createApiKey({
         name: selectedKey.name,
         type: selectedKey.type,
         environment: selectedKey.environment
       });
       
+      // Store the secret key material for user to copy
+      setNewlyCreatedKeySecret(newKey.key);
+      
       // reload keys
       await loadApiKeys();
       
-      setShowRegenerateModal(false);
+      // Don't close modal yet - user needs to copy the secret
       setSelectedKey(null);
     } catch (error) {
       console.error('failed to regenerate api key:', error);
