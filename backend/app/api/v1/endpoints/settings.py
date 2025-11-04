@@ -172,7 +172,11 @@ async def update_account_settings(
             try:
                 # SECURITY: Re-authenticate user before allowing password change
                 # Get user's email for re-authentication
-                user_email = current_user.get("company", {}).get("email")
+                user_email = (
+                    current_user.get("email")
+                    or current_user.get("user_metadata", {}).get("email")
+                    or current_user.get("company", {}).get("email")
+                )
                 
                 if not user_email:
                     # Fallback: fetch email from Supabase
