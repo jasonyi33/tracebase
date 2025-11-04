@@ -336,6 +336,8 @@ const ProofPage: React.FC = () => {
                 <button
                   onClick={() => setMerkleProofExpanded(!merkleProofExpanded)}
                   className="text-sm text-indigo-600 hover:text-indigo-900 flex items-center gap-1"
+                  aria-expanded={merkleProofExpanded}
+                  aria-label="Toggle Merkle Proof details"
                 >
                   {merkleProofExpanded ? (
                     <>
