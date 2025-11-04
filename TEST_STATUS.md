@@ -1,6 +1,6 @@
 # test status report
 
-generated: 2025-01-xx
+generated: 2025-11-04  # or mark as TODO if date is TBD
 
 ## summary
 
