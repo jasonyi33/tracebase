@@ -255,9 +255,14 @@ const PoliciesPage: React.FC = () => {
             <div className="relative z-10">
               <p className="text-sm text-white/60 uppercase tracking-wider mb-2 font-medium tracking-tight">Latest Version</p>
               <p className="text-5xl font-bold text-white tracking-tight">
-                v{policies.length > 0 
-                  ? policies.reduce((latest, p) => 
-                      (p.version > latest ? p.version : latest), '1.0')
+              <p className="text-5xl font-bold text-white tracking-tight">
+                v{policies.length > 0
+                  ? policies.reduce((latest, policy) =>
+                      policy.version.localeCompare(latest, undefined, { numeric: true, sensitivity: 'base' }) > 0
+                        ? policy.version
+                        : latest,
+                      policies[0].version,
+                    )
                   : '1.0'}
               </p>
             </div>
