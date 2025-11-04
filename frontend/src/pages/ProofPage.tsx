@@ -239,7 +239,7 @@ const ProofPage: React.FC = () => {
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-gray-500">User ID (Hashed)</dt>
                 <dd className="mt-1 text-sm text-gray-900 font-mono text-xs break-all">
-                  {consent.user_id_hash}
+                  {consent.user_id_hash || 'N/A'}
                 </dd>
               </div>
               <div className="sm:col-span-1">
