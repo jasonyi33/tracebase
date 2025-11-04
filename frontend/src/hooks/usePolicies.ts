@@ -93,22 +93,7 @@ export const usePolicies = () => {
         return await apiClient.createPolicy(data);
       } catch (error) {
         console.error('Error creating policy:', error);
-        // Fallback to mock creation
-        const newPolicy: ConsentPolicy = {
-          id: Math.random().toString(36).substring(7),
-          company_id: '12345678-1234-1234-1234-123456789012',
-          name: data.name || '',
-          description: data.description || '',
-          version: '1.0',
-          available_purposes: data.available_purposes || [],
-          available_data_types: data.available_data_types || [],
-          retention_periods: data.retention_periods || [],
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          is_active: true,
-        };
-        mockPolicies.push(newPolicy);
-        return Promise.resolve(newPolicy);
+        throw error;
       }
     },
     onSuccess: () => {
