@@ -160,19 +160,17 @@ export const useAuthStore = create<AuthState>()(
             console.error('[AuthStore] Rehydration error:', error);
           }
           
-          // Always set hydrated to true, even if there was an error
-          if (state) {
-            state.setHasHydrated(true);
-            // Restore token in API client if it exists
-            if (state.token) {
-              apiClient.setAuthToken(state.token);
-            }
+          // Get live store instance to call actions
+          const store = useAuthStore.getState();
+          
+          // Always mark hydration complete
+          store.setHasHydrated(true);
+          
+          // Restore token in API client if it exists in the rehydrated state
+          if (state?.token) {
+            apiClient.setAuthToken(state.token);
           } else {
-            // If state is null, we still need to signal hydration is complete
-            console.warn('[AuthStore] Rehydration completed but state is null');
-            // We can't restore token, but we must still mark hydration complete
-            // The store will use its initial state (unauthenticated)
-            useAuthStore.getState().setHasHydrated(true);
+            console.warn('[AuthStore] Rehydration completed but no token found');
           }
         };
       },
