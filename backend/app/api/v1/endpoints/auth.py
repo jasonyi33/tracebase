@@ -107,7 +107,7 @@ def signup(request: SignupRequest):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Signup failed"
-        )
+        ) from e
 
 @router.post("/auth/login", response_model=AuthResponse)
 def login(request: LoginRequest):
