@@ -129,7 +129,20 @@ def find_symbol_line(file_path: str, symbol: str) -> Optional[int]:
                     return line_num
         
         # Fallback: just search for the symbol if no declaration found
+        in_block_comment = False
         for line_num, line in enumerate(lines, start=1):
+            # Handle block comment transitions
+            if '/*' in line and '*/' in line:
+                continue
+            if '/*' in line:
+                in_block_comment = True
+                continue
+            if '*/' in line:
+                in_block_comment = False
+                continue
+            if in_block_comment:
+                continue
+            
             if symbol_clean in line and not line.strip().startswith('//'):
                 return line_num
         
