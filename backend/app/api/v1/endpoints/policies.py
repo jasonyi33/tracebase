@@ -295,7 +295,9 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
                         major_int = int(version_parts[0])
                         minor_int = int(version_parts[1])
                     except (ValueError, TypeError) as ve:
-                        logger.warning(f"Invalid version format: {policy['version']}, resetting to 1.0")
+                        logger.warning(
+                            f"Invalid version format: {policy['version']}, resetting to 1.0. Error: {ve}"
+                        )
                         major_int, minor_int = 1, 0
                     
                     if is_major_change:
