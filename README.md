@@ -125,6 +125,7 @@ uvicorn app.main:app --reload
 Tracebase uses Alembic for database schema management. The migrations are located in `backend/alembic/versions/`.
 
 **Migration Order:**
+
 1. `create_companies_table` - Base table for organizations
 2. `create_api_keys_table` - API authentication keys
 3. `create_policies_table` - Consent policies
