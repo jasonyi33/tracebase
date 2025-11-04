@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from typing import Optional, List
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 import threading
 from app.schemas.consent import ConsentCreate, ConsentResponse, ConsentDetail, ConsentRevoke, ConsentBatchRevoke, ConsentBatchRevokeResponse
@@ -220,7 +220,7 @@ async def revoke_consent(
                         )
                     consent["status"] = "revoked"
                     consent["revoked"] = True
-                    consent["revoked_at"] = datetime.utcnow().isoformat() + "Z"
+                    consent["revoked_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
                     consent["revocation_reason"] = revoke_data.reason or "Revoked by user"
                     logger.info(f"Revoked consent: {consent['consent_id']}")
                     # Return copy to prevent external mutation
