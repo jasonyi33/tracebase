@@ -67,11 +67,11 @@ async def search_consents(
             "data": response.data or []
         }
     except Exception as e:
-        logger.error(f"Consent search error: {str(e)}")
+        logger.exception("Consent search error")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to search consents: {str(e)}"
-        )
+            detail="Failed to search consents"
+        ) from e
 
 @router.get("/policies")
 async def search_policies(
