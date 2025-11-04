@@ -19,14 +19,14 @@ class ConsentService:
     """
 
     def __init__(self):
-        self.supabase = get_supabase() if not settings.DEBUG else None
+        self.supabase = get_supabase()
         # Use mock blockchain service for initial development
         self.blockchain_service = MockBlockchainService()
         self.merkle_tree = MerkleTreeService()
         self.pending_consents = []
         self.batch_anchoring_lock = asyncio.Lock()
         # Demo mode: use in-memory storage
-        self.demo_mode = settings.DEBUG and self.supabase is None
+        self.demo_mode = settings.DEBUG
         if self.demo_mode:
             logger.info("Consent service running in demo mode with in-memory storage")
     
