@@ -24,7 +24,7 @@ MOCK_POLICY_ID_2 = "661f9511-f3ab-52e5-b827-557766551111"
 MOCK_CONSENT_ID_3 = "8b9c0d1e-2f3a-4b5c-6d7e-8f9a0b1c2d3e"
 MOCK_POLICY_ID_3 = "772fa622-f4bc-63f6-c938-668877662222"
 MOCK_CONSENT_ID_4 = "9c0d1e2f-3a4b-5c6d-7e8f-9a0b1c2d3e4f"
-MOCK_POLICY_ID_4 = "883fb733-f5cd-74g7-da49-779988773333"
+MOCK_POLICY_ID_4 = "883fb733-f5cd-74a7-da49-779988773333"
 
 # Thread lock for protecting mock_consents mutations
 _mock_consents_lock = threading.Lock()
