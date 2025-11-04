@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from typing import List, Optional
-from urllib.parse import quote
 import logging
 import uuid
 from datetime import datetime
