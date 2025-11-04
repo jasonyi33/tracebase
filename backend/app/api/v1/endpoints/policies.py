@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
+import copy
 import threading
 from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse
 from app.services.policy_service import PolicyService
@@ -74,8 +75,8 @@ def get_initial_mock_policies():
                     if policy["id"] not in mock_policy_versions:
                         mock_policy_versions[policy["id"]] = [policy.copy()]
     
-    # Return shallow copy to prevent external mutations
-    return list(mock_policies)
+    # Return deep copy to prevent external mutations
+    return [copy.deepcopy(p) for p in mock_policies]
 
 @router.post("/policies", response_model=PolicyResponse, status_code=status.HTTP_201_CREATED)
 async def create_policy(policy_data: PolicyCreate):
