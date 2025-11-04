@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from typing import List, Optional
+from urllib.parse import quote
 import logging
 import uuid
 from datetime import datetime
@@ -55,11 +56,14 @@ async def search_consents(
         supabase = get_supabase()
         company_id = current_user.get("company_id")
 
+        # URL-encode search term to prevent filter injection
+        q_encoded = quote(q)
+
         # Search by user_id_hash or consent_id (case insensitive)
         response = supabase.table("consent_records")\
             .select("*")\
             .eq("company_id", company_id)\
-            .or_(f"user_id_hash.ilike.%{q}%,consent_id.ilike.%{q}%")\
+            .or_(f"user_id_hash.ilike.%{q_encoded}%,consent_id.ilike.%{q_encoded}%")\
             .limit(limit)\
             .execute()
 
@@ -108,11 +112,14 @@ async def search_policies(
         supabase = get_supabase()
         company_id = current_user.get("company_id")
 
+        # URL-encode search term to prevent filter injection
+        q_encoded = quote(q)
+
         # Search by name or description (case insensitive)
         response = supabase.table("consent_policies")\
             .select("*")\
             .eq("company_id", company_id)\
-            .or_(f"name.ilike.%{q}%,description.ilike.%{q}%")\
+            .or_(f"name.ilike.%{q_encoded}%,description.ilike.%{q_encoded}%")\
             .limit(limit)\
             .execute()
 
