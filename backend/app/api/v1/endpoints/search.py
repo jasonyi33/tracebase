@@ -55,14 +55,11 @@ async def search_consents(
         supabase = get_supabase()
         company_id = current_user.get("company_id")
 
-        # URL-encode search term to prevent filter injection
-        q_encoded = quote(q)
-
         # Search by user_id_hash or consent_id (case insensitive)
         response = supabase.table("consent_records")\
             .select("*")\
             .eq("company_id", company_id)\
-            .or_(f"user_id_hash.ilike.%{q_encoded}%,consent_id.ilike.%{q_encoded}%")\
+            .or_(f"user_id_hash.ilike.%{q}%,consent_id.ilike.%{q}%")\
             .limit(limit)\
             .execute()
 
