@@ -69,6 +69,12 @@ class ApiKeyService:
         normalized = {**row}
         if "id" in normalized:
             normalized["api_key_id"] = normalized.pop("id")
+        for field in ("created_at", "last_used_at", "revoked_at"):
+            value = normalized.get(field)
+            if isinstance(value, str):
+                normalized[field] = datetime.fromisoformat(
+                    value.replace("Z", "+00:00")
+                )
         return ApiKey.from_dict(normalized)
 
     def create_api_key(self, company_id: str, name: str, key_type: str, environment: str) -> Tuple[ApiKey, str]:
