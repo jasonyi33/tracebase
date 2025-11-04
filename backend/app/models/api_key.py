@@ -12,6 +12,7 @@ class ApiKey:
         key_type: str,
         environment: str,
         api_key_id: Optional[str] = None,
+        key_lookup: Optional[str] = None,
         created_at: Optional[datetime] = None,
         last_used_at: Optional[datetime] = None,
         revoked: bool = False,
@@ -22,6 +23,7 @@ class ApiKey:
         self.name = name
         self.key_prefix = key_prefix
         self.key_hash = key_hash
+        self.key_lookup = key_lookup
         self.type = key_type
         self.environment = environment
         self.created_at = created_at or datetime.utcnow()
@@ -40,6 +42,7 @@ class ApiKey:
             "name": self.name,
             "key_prefix": self.key_prefix,
             "key_hash": self.key_hash,
+            "key_lookup": self.key_lookup,
             "type": self.type,
             "environment": self.environment,
             "created_at": self.created_at.isoformat() if self.created_at else None,

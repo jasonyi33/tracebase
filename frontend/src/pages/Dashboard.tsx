@@ -1,17 +1,8 @@
-import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from '../components/common/Header';
 import Sidebar from '../components/common/Sidebar';
-import useAuthStore from '../store/authStore';
 
 const Dashboard = () => {
-  const { checkAuth } = useAuthStore();
-  
-  // Check auth on mount
-  useEffect(() => {
-    checkAuth();
-  }, [checkAuth]);
-  
   return (
     <div className="h-screen flex overflow-hidden bg-[#0a0a0f] relative">
       {/* Sophisticated gradient mesh background */}
@@ -27,7 +18,7 @@ const Dashboard = () => {
         }}></div>
         
         {/* Sophisticated color accents - NOT circles */}
-        <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-purple-500/5 blur-[120px] rounded-full"></div>
+        <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-violet-500/5 blur-[120px] rounded-full"></div>
         <div className="absolute bottom-0 left-1/3 w-[500px] h-[500px] bg-blue-500/5 blur-[100px] rounded-full"></div>
         <div className="absolute top-1/2 right-0 w-[400px] h-[400px] bg-indigo-500/5 blur-[80px] rounded-full"></div>
       </div>

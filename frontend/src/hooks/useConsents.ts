@@ -6,40 +6,57 @@ import type {
   RevokeConsentRequest,
 } from '../types';
 
-export const useConsents = () => {
+// Hook for fetching consent list with filters
+export const useConsentsList = (filters?: {
+  status?: string;
+  policyId?: string;
+  page?: number;
+  limit?: number;
+  search?: string;
+}) => {
+  return useQuery({
+    queryKey: ['consents', filters],
+    queryFn: () => apiClient.getConsents(filters),
+  });
+};
+
+// Hook for fetching a single consent
+export const useConsentDetail = (consentId: string) => {
+  return useQuery({
+    queryKey: ['consent', consentId],
+    queryFn: () => apiClient.getConsent(consentId),
+    enabled: !!consentId, // Only run if consentId exists
+  });
+};
+
+// Hook for fetching user consents
+export const useUserConsents = (userId: string) => {
+  return useQuery({
+    queryKey: ['consents', 'user', userId],
+    queryFn: () => apiClient.getUserConsents(userId),
+    enabled: !!userId, // Only run if userId exists
+  });
+};
+
+// Hook for revoking consent
+export const useRevokeConsent = () => {
   const queryClient = useQueryClient();
 
-  // Get all consents with filters
-  const getConsents = (filters?: { 
-    status?: string;
-    policyId?: string;
-    page?: number;
-    limit?: number;
-    search?: string;
-  }) => {
-    return useQuery({
-      queryKey: ['consents', filters],
-      queryFn: () => apiClient.getConsents(filters),
-    });
-  };
+  return useMutation({
+    mutationFn: ({ consentId, data }: { consentId: string, data?: RevokeConsentRequest }) => {
+      return apiClient.revokeConsent(consentId, data || {});
+    },
+    onSuccess: (data) => {
+      // Update both list and single consent caches
+      queryClient.invalidateQueries({ queryKey: ['consents'] });
+      queryClient.invalidateQueries({ queryKey: ['consent', data.consent_id] });
+    },
+  });
+};
 
-  // Get a single consent
-  const getConsent = (consentId: string) => {
-    return useQuery({
-      queryKey: ['consent', consentId],
-      queryFn: () => apiClient.getConsent(consentId),
-      enabled: !!consentId, // Only run if consentId exists
-    });
-  };
-
-  // Get user consents
-  const getUserConsents = (userId: string) => {
-    return useQuery({
-      queryKey: ['consents', 'user', userId],
-      queryFn: () => apiClient.getUserConsents(userId),
-      enabled: !!userId, // Only run if userId exists
-    });
-  };
+// Legacy hook for backwards compatibility
+export const useConsents = () => {
+  const queryClient = useQueryClient();
 
   // Create new consent
   const createConsent = useMutation({
@@ -64,22 +81,9 @@ export const useConsents = () => {
     },
   });
 
-  // Verify consent
-  const verifyConsent = (consentId: string) => {
-    return useQuery({
-      queryKey: ['verify', consentId],
-      queryFn: () => apiClient.verifyConsent(consentId),
-      enabled: !!consentId, // Only run if consentId exists
-    });
-  };
-
   return {
-    getConsents,
-    getConsent,
-    getUserConsents,
     createConsent,
     revokeConsent,
-    verifyConsent,
   };
 };
 

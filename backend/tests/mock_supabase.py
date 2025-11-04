@@ -43,6 +43,12 @@ class MockTable:
         clone.data = [item for item in self.data if item.get(column) == value]
         return clone
 
+    def gte(self, column, value):
+        """Greater than or equal to filter."""
+        clone = MockTable(self.name)
+        clone.data = [item for item in self.data if item.get(column) is not None and item.get(column) >= value]
+        return clone
+
     def filter(self, column, operator, value):
         clone = MockTable(self.name)
         
@@ -57,11 +63,18 @@ class MockTable:
             
         return clone
 
-    def order(self, column, options=None):
+    def order(self, column, desc=False, options=None):
+        """Order results by column. Supports desc parameter or options dict."""
         clone = MockTable(self.name)
         clone.data = self.data
-        reverse = options and options.get('ascending') is False
-        clone.data = sorted(clone.data, key=lambda x: x.get(column, None), reverse=reverse)
+        # Support both desc kwarg and options dict for backwards compatibility
+        if desc:
+            reverse = True
+        elif options and options.get('ascending') is False:
+            reverse = True
+        else:
+            reverse = False
+        clone.data = sorted(clone.data, key=lambda x: x.get(column, None) or "", reverse=reverse)
         return clone
 
     def limit(self, limit_value):

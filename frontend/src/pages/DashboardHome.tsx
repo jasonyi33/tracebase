@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../api/client';
+import mockDataService from '../services/mockDataService';
 
 const DashboardHome = () => {
   const [stats, setStats] = useState({
@@ -8,6 +9,9 @@ const DashboardHome = () => {
     activeConsents: 0,
     revocationRate: 0,
     pendingAnchors: 0,
+    thisMonthNew: 0,
+    growthPercentage: 0,
+    activeRatePercentage: 0,
   });
 
   const [isLoading, setIsLoading] = useState(true);
@@ -15,20 +19,34 @@ const DashboardHome = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const analytics = await apiClient.getAnalytics();
+        const response = await apiClient.getDashboardAnalytics();
+        const payload = response?.data ?? response;
+        const analytics = payload?.data ?? payload;
         setStats({
-          totalConsents: analytics.totalConsents,
-          activeConsents: analytics.activeConsents,
-          revocationRate: analytics.revocationRate,
-          pendingAnchors: analytics.anchoringStatus.pending,
+          totalConsents: analytics?.total_consents ?? 0,
+          activeConsents: analytics?.active_consents ?? 0,
+          revocationRate: analytics?.revocation_rate ?? 0,
+          pendingAnchors: analytics?.pending_anchors ?? 0,
+          thisMonthNew: analytics?.this_month_new ?? 0,
+          growthPercentage: analytics?.growth_percentage ?? 0,
+          activeRatePercentage: analytics?.active_rate_percentage ?? 0,
         });
       } catch (error) {
         console.error('Failed to fetch analytics:', error);
+        // Use calculated mock data instead of hardcoded values
+        const mockStats = mockDataService.getStats();
+        const activeRate =
+          mockStats.totalConsents > 0
+            ? (mockStats.activeConsents / mockStats.totalConsents) * 100
+            : 0;
         setStats({
-          totalConsents: 15247,
-          activeConsents: 14891,
-          revocationRate: 2.3,
-          pendingAnchors: 89,
+          totalConsents: mockStats.totalConsents,
+          activeConsents: mockStats.activeConsents,
+          revocationRate: mockStats.revocationRate,
+          pendingAnchors: mockStats.pendingAnchors,
+          thisMonthNew: mockStats.thisMonthNew,
+          growthPercentage: mockStats.growthPercentage,
+          activeRatePercentage: activeRate,
         });
       } finally {
         setIsLoading(false);
@@ -42,36 +60,20 @@ const DashboardHome = () => {
     <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden">
       {/* Animated Background Elements - FULL PAGE */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-40 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }}></div>
-      </div>
-
-      {/* Floating Particles - FULL PAGE */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        {[...Array(35)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-pink-400/50 rounded-full animate-float"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${i * 0.3}s`,
-              animationDuration: `${3 + Math.random() * 3}s`
-            }}
-          />
-        ))}
+        <div className="absolute top-20 left-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute top-40 right-20 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }}></div>
       </div>
 
       {/* Hero Section with Sophisticated Typography */}
       <div className="relative space-y-6 text-center w-full px-4 z-10">
         <div className="flex items-center justify-center gap-4">
-          <div className="h-px w-16 bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent animate-pulse"></div>
-          <span className="text-indigo-400/70 text-sm font-medium tracking-[0.3em] uppercase">
+          <div className="h-px w-16 bg-gradient-to-r from-transparent via-violet-400/70 to-transparent animate-pulse"></div>
+          <span className="animate-gradient bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-[length:200%_auto] bg-clip-text text-transparent text-sm font-medium tracking-[0.3em] uppercase">
             Dashboard Overview
           </span>
-          <div className="h-px w-16 bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent animate-pulse"></div>
+          <div className="h-px w-16 bg-gradient-to-r from-transparent via-violet-400/70 to-transparent animate-pulse"></div>
         </div>
         <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.04em' }}>
           <span className="bg-gradient-to-br from-white via-white to-gray-400 bg-clip-text text-transparent block">
@@ -92,11 +94,11 @@ const DashboardHome = () => {
         {/* KPI Cards - 2 Large Cards */}
         <div className="col-span-12 grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Total Consents - LARGE */}
-          <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-8 transition-all duration-500 hover:border-purple-500/40 hover:bg-white/[0.05] hover:scale-[1.02] hover:shadow-2xl hover:shadow-purple-500/20">
+          <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-8 transition-all duration-500 hover:border-violet-500/40 hover:bg-white/[0.05] hover:scale-[1.02] hover:shadow-2xl hover:shadow-violet-500/20">
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 via-violet-500/20 to-purple-500/20 bg-[length:200%_100%] animate-gradient rounded-3xl"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-violet-500/20 via-indigo-500/20 to-violet-500/20 bg-[length:200%_100%] animate-gradient rounded-3xl"></div>
             </div>
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
             {/* Shimmer effect */}
             <div className="absolute inset-0 overflow-hidden">
@@ -109,8 +111,8 @@ const DashboardHome = () => {
                   <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
                   <span className="text-xs font-medium text-emerald-400 tracking-wider uppercase">Live</span>
                 </div>
-                <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                  <svg className="w-6 h-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="p-3 rounded-xl bg-violet-500/10 border border-violet-500/20">
+                  <svg className="w-6 h-6 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                 </div>
@@ -123,16 +125,16 @@ const DashboardHome = () => {
                 <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                   <div>
                     <p className="text-xs text-white/60 tracking-tight uppercase mb-1">This Month</p>
-                    <p className="text-xl font-bold text-white tracking-tight">+1,852</p>
+                    <p className="text-xl font-bold text-white tracking-tight">+{stats.thisMonthNew.toLocaleString()}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-white/60 tracking-tight uppercase mb-1">Growth</p>
-                    <p className="text-xl font-bold text-emerald-400 tracking-tight">↑ 12.5%</p>
+                    <p className="text-xl font-bold text-emerald-400 tracking-tight">↑ {stats.growthPercentage.toFixed(1)}%</p>
                   </div>
                 </div>
               </div>
 
-              <Link to="/dashboard/consents" className="inline-flex items-center justify-center text-sm font-medium text-purple-400 hover:text-purple-300 transition-colors group mt-4 py-2 px-4 rounded-lg bg-purple-500/5 hover:bg-purple-500/10 border border-purple-500/20">
+              <Link to="/dashboard/consents" className="inline-flex items-center justify-center text-sm font-medium text-violet-400 hover:text-violet-300 transition-colors group mt-4 py-2 px-4 rounded-lg bg-violet-500/5 hover:bg-violet-500/10 border border-violet-500/20">
                 View All Records
                 <svg className="w-4 h-4 ml-2 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -157,7 +159,7 @@ const DashboardHome = () => {
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
                   <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
-                  <span className="text-xs font-medium text-emerald-400 tracking-wider uppercase">Active Rate: 97.7%</span>
+                  <span className="text-xs font-medium text-emerald-400 tracking-wider uppercase">Active Rate: {stats.activeRatePercentage.toFixed(1)}%</span>
                 </div>
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
                   <svg className="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -172,7 +174,7 @@ const DashboardHome = () => {
 
                 <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                   <div className="flex-1 h-3 bg-white/5 rounded-full overflow-hidden relative mb-2">
-                    <div className="h-full bg-gradient-to-r from-emerald-400 via-emerald-500 to-green-400 rounded-full transition-all duration-1000 ease-out" style={{ width: '97.7%' }}></div>
+                    <div className="h-full bg-gradient-to-r from-emerald-400 via-emerald-500 to-green-400 rounded-full transition-all duration-1000 ease-out" style={{ width: `${stats.activeRatePercentage.toFixed(1)}%` }}></div>
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer"></div>
                   </div>
                   <p className="text-xs text-white/60 tracking-tight text-center uppercase">Active consent rate</p>
@@ -329,11 +331,11 @@ const DashboardHome = () => {
           </div>
 
           {/* Recent Activity */}
-          <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-6 transition-all duration-500 hover:border-pink-500/40 hover:bg-white/[0.03] hover:scale-[1.01] font-sans">
+          <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-6 transition-all duration-500 hover:border-indigo-500/40 hover:bg-white/[0.03] hover:scale-[1.01] font-sans">
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <div className="absolute inset-0 bg-gradient-to-r from-pink-400/10 via-pink-400/8 to-pink-400/10 bg-[length:200%_100%] animate-gradient rounded-2xl"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-indigo-400/10 via-indigo-400/8 to-indigo-400/10 bg-[length:200%_100%] animate-gradient rounded-2xl"></div>
             </div>
-            <div className="absolute inset-0 bg-gradient-to-br from-pink-400/8 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-indigo-400/8 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
             {/* Shimmer effect */}
             <div className="absolute inset-0 overflow-hidden">

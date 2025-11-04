@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 from datetime import datetime
 from uuid import UUID
@@ -17,15 +17,14 @@ class PolicyUpdate(PolicyBase):
     pass
 
 class PolicyResponse(PolicyBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     company_id: UUID
     version: str
     created_at: datetime
     updated_at: datetime
     is_active: bool
-
-    class Config:
-        orm_mode = True
 
 class PolicyVersionInfo(BaseModel):
     version: str

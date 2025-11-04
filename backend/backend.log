@@ -1,0 +1,106 @@
+INFO:     Will watch for changes in these directories: ['/Users/IshrithG/tracebase/backend']
+INFO:     Uvicorn running on http://127.0.0.1:8088 (Press CTRL+C to quit)
+INFO:     Started reloader process [34768] using StatReload
+INFO:     Started server process [34809]
+INFO:     Waiting for application startup.
+Using MockMerkleTools implementation
+2025-11-02 12:48:39,770 - main - INFO - Starting Tracebase API server
+2025-11-02 12:48:39,770 - main - INFO - Connected to Supabase
+2025-11-02 12:48:39,770 - main - INFO - Database connection available
+2025-11-02 12:48:39,770 - main - INFO - Initialized mock blockchain service (development mode)
+2025-11-02 12:48:39,770 - main - INFO - Anchoring job scheduler disabled for initial setup
+INFO:     Application startup complete.
+INFO:     127.0.0.1:57618 - "GET /health HTTP/1.1" 200 OK
+2025-11-02 12:49:17,806 - app.core.security - INFO - Demo token authentication in development mode
+INFO:     127.0.0.1:57620 - "GET /api/v1/analytics/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60365 - "GET /health HTTP/1.1" 200 OK
+2025-11-02 13:02:01,368 - app.api.v1.endpoints.auth - ERROR - Login error: [Errno 8] nodename nor servname provided, or not known
+INFO:     127.0.0.1:60385 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+2025-11-02 13:04:20,895 - app.api.v1.endpoints.auth - ERROR - Login error: [Errno 8] nodename nor servname provided, or not known
+INFO:     127.0.0.1:60725 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+2025-11-02 13:04:40,861 - app.api.v1.endpoints.policies - INFO - Listing policies, found 2 policies
+INFO:     127.0.0.1:60796 - "GET /api/v1/policies HTTP/1.1" 200 OK
+2025-11-02 13:04:47,560 - app.api.v1.endpoints.policies - INFO - Listing policies, found 2 policies
+INFO:     127.0.0.1:60850 - "GET /api/v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60902 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60964 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61023 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61063 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61082 - "GET /api/v1/consents?limit=5 HTTP/1.1" 404 Not Found
+2025-11-02 13:05:45,094 - app.core.security - INFO - Demo token authentication in development mode
+INFO:     127.0.0.1:61105 - "GET /api/v1/analytics/dashboard HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'tests/integration/test_batch_anchoring.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2025-11-02 13:08:19,456 - main - INFO - Shutting down Tracebase API server
+INFO:     Application shutdown complete.
+INFO:     Finished server process [34809]
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'tests/integration/test_batch_anchoring.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'tests/integration/test_dataset_verification.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'tests/integration/test_policy_versioning.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'tests/integration/test_batch_anchoring.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>
+WARNING:  StatReload detected changes in 'app/api/v1/endpoints/policies.py'. Reloading...
+Fatal Python error: init_sys_streams: can't initialize sys standard streams
+Python runtime state: core initialized
+OSError: [Errno 9] Bad file descriptor
+
+Current thread 0x000000020234a080 (most recent call first):
+  <no Python frame>

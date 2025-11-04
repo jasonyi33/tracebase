@@ -1,5 +1,5 @@
-import React, { Fragment, useRef, useEffect } from 'react';
-import { Dialog, Transition } from '@headlessui/react';
+import React, { Fragment, useRef } from 'react';
+import { Dialog, DialogPanel, Transition } from '@headlessui/react';
 import Button from './Button';
 
 interface ModalProps {
@@ -26,18 +26,6 @@ const Modal: React.FC<ModalProps> = ({
   showCloseButton = true,
 }) => {
   const cancelButtonRef = useRef(null);
-
-  // Handle Escape key
-  useEffect(() => {
-    const handleEsc = (event: KeyboardEvent) => {
-      if (closeOnEsc && isOpen && event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, [isOpen, closeOnEsc, onClose]);
 
   // Size classes for modal
   const sizeClasses = {
@@ -66,7 +54,7 @@ const Modal: React.FC<ModalProps> = ({
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" />
           </Transition.Child>
 
           {/* This element is to trick the browser into centering the modal contents. */}
@@ -82,7 +70,7 @@ const Modal: React.FC<ModalProps> = ({
             leaveFrom="opacity-100 translate-y-0 sm:scale-100"
             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
           >
-            <div className={`inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle ${sizeClasses} w-full`}>
+            <DialogPanel className={`inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle ${sizeClasses} w-full`}>
               {(title || showCloseButton) && (
                 <div className="px-4 py-4 sm:px-6 border-b border-gray-200 flex justify-between items-center">
                   {title && (
@@ -126,7 +114,7 @@ const Modal: React.FC<ModalProps> = ({
                   {footer}
                 </div>
               )}
-            </div>
+            </DialogPanel>
           </Transition.Child>
         </div>
       </Dialog>

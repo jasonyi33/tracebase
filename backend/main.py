@@ -5,9 +5,10 @@ import logging
 import sys
 from contextlib import asynccontextmanager
 
-from app.api.v1.endpoints import consent, policies, verification, ccpa
+from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth
+from app.api.v1.endpoints import settings as settings_router
 from app.core.config import settings
-from app.db.database import get_supabase, get_db
+from app.db.database import get_supabase
 from app.services.mock_blockchain_service import MockBlockchainService
 # Comment out to avoid circular imports
 # from app.services.midnight_blockchain_service import MidnightBlockchainService
@@ -35,10 +36,8 @@ async def lifespan(app: FastAPI):
         supabase = get_supabase()
         logger.info("Connected to Supabase")
         
-        # Set up database session first
-        db_session = next(get_db())
-        app.state.db_session = db_session
-        logger.info("Database session initialized")
+        # Database connection is handled by supabase client
+        logger.info("Database connection available")
         
         # Initialize blockchain service (mock only for now)
         # Use direct mock service instead of going through the facade to avoid circular imports
@@ -81,10 +80,16 @@ app.add_middleware(
 )
 
 # Include API routers
+app.include_router(auth.router, prefix="/api/v1", tags=["auth"])
 app.include_router(consent.router, prefix="/api/v1", tags=["consents"])
 app.include_router(policies.router, prefix="/api/v1", tags=["policies"])
 app.include_router(verification.router, prefix="/api/v1", tags=["verification"])
 app.include_router(ccpa.router, prefix="/api/v1", tags=["ccpa"])
+app.include_router(api_keys.router, prefix="/api/v1", tags=["api-keys"])
+app.include_router(analytics.router, prefix="/api/v1", tags=["analytics"])
+app.include_router(search.router, prefix="/api/v1/search", tags=["search"])
+app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["notifications"])
+app.include_router(settings_router.router, prefix="/api/v1/settings", tags=["settings"])
 
 @app.get("/")
 def root():

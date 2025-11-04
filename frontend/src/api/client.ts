@@ -28,8 +28,21 @@ export class ApiClient {
     // Add request interceptor for authentication
     this.client.interceptors.request.use(
       (config) => {
-        // Add token from localStorage if it exists and not already set
-        const authToken = token || localStorage.getItem('authToken');
+        // Try to get token from Zustand persist storage first
+        let authToken = token;
+        if (!authToken) {
+          try {
+            const stored = localStorage.getItem('tracebase-auth');
+            if (stored) {
+              const parsed = JSON.parse(stored);
+              authToken = parsed.state?.token;
+            }
+          } catch (e) {
+            // Fallback to direct authToken key
+            authToken = localStorage.getItem('authToken');
+          }
+        }
+        
         if (authToken && !config.headers.Authorization) {
           config.headers.Authorization = `Bearer ${authToken}`;
         }
@@ -42,21 +55,41 @@ export class ApiClient {
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
+        // Comprehensive error logging
+        console.group('🔴 API Client Error - Full Details');
+        console.error('API Error:', {
+          message: error.message,
+          code: error.code,
+          status: error.response?.status,
+          data: error.response?.data
+        });
+
         if (error.response) {
           // Handle API error responses
           if (error.response.status === 401) {
-            // Unauthorized - clear token and redirect to login
+            // Unauthorized - clear auth tokens
             localStorage.removeItem('authToken');
-            window.location.href = '/login';
+            // Don't redirect here - let React Router handle it via ProtectedRoute
           }
-          
+
           // Return the error response for handling by the caller
           return Promise.reject(error.response.data);
         }
-        
+
         // Network errors, server down, etc.
         return Promise.reject({
           message: 'Unable to connect to the server. Please check your internet connection.',
+          error: error.message,
+          code: error.code,
+          details: {
+            url: error.config?.url,
+            baseURL: error.config?.baseURL,
+            method: error.config?.method,
+            hasRequest: !!error.request,
+            hasResponse: !!error.response,
+            isAxiosError: error.isAxiosError,
+            errorName: error.name
+          }
         });
       }
     );
@@ -75,7 +108,32 @@ export class ApiClient {
   // Authentication APIs
   public async login(email: string, password: string): Promise<{ token: string; user: any }> {
     const response = await this.client.post('/api/v1/auth/login', { email, password });
-    return response.data;
+    // Backend returns: { access_token, token_type, user, company }
+    const { access_token, user, company } = response.data;
+    return {
+      token: access_token,
+      user: {
+        ...user,
+        company_id: company.id
+      }
+    };
+  }
+
+  public async signup(email: string, password: string, companyName: string, fullName?: string): Promise<{ token: string; user: any }> {
+    const response = await this.client.post('/api/v1/auth/signup', {
+      email,
+      password,
+      company_name: companyName,
+      full_name: fullName
+    });
+    const { access_token, user, company } = response.data;
+    return {
+      token: access_token,
+      user: {
+        ...user,
+        company_id: company.id
+      }
+    };
   }
 
   public async logout(): Promise<void> {
@@ -90,33 +148,46 @@ export class ApiClient {
 
   // Consent APIs
   public async createConsent(data: CreateConsentRequest): Promise<CreateConsentResponse> {
-    const response = await this.client.post('/api/v1/consents', data);
+    const response = await this.client.post('/api/v1/consent', data);
     return response.data;
   }
 
   public async getConsent(consentId: string): Promise<ConsentRecord> {
-    const response = await this.client.get(`/api/v1/consents/${consentId}`);
+    const response = await this.client.get(`/api/v1/consent/${consentId}`);
     return response.data;
   }
 
   public async getUserConsents(userId: string): Promise<ConsentRecord[]> {
-    const response = await this.client.get(`/api/v1/consents/user/${userId}`);
-    return response.data;
+    const response = await this.client.get('/api/v1/consent', {
+      params: { user_id: userId }
+    });
+    return response.data.data || response.data;
   }
 
-  public async getConsents(filters?: { 
-    status?: string; 
-    policyId?: string; 
-    page?: number; 
+  public async getConsents(filters?: {
+    status?: string;
+    policyId?: string;
+    page?: number;
     limit?: number;
     search?: string;
   }): Promise<{ data: ConsentRecord[]; total: number; page: number; limit: number }> {
-    const response = await this.client.get('/api/v1/consents', { params: filters });
+    // Convert page to offset for the backend
+    const offset = filters?.page ? (filters.page - 1) * (filters.limit || 50) : 0;
+    const params: any = {
+      limit: filters?.limit || 50,
+      offset: offset
+    };
+
+    if (filters?.status) params.status = filters.status;
+    if (filters?.policyId) params.policy_id = filters.policyId;
+    if (filters?.search) params.user_id = filters.search;
+
+    const response = await this.client.get('/api/v1/consent', { params });
     return response.data;
   }
 
   public async revokeConsent(consentId: string, data: RevokeConsentRequest = {}): Promise<ConsentRecord> {
-    const response = await this.client.post(`/api/v1/consents/${consentId}/revoke`, data);
+    const response = await this.client.delete(`/api/v1/consent/${consentId}`, { data });
     return response.data;
   }
 
@@ -159,7 +230,7 @@ export class ApiClient {
 
   // Verification APIs
   public async verifyConsent(consentId: string): Promise<{ valid: boolean; consent?: ConsentRecord }> {
-    const response = await this.client.post(`/api/v1/verify/${consentId}`);
+    const response = await this.client.get(`/api/v1/verify/${consentId}`);
     return response.data;
   }
 
@@ -169,15 +240,74 @@ export class ApiClient {
   }
 
   // Analytics APIs
-  public async getAnalytics(): Promise<AnalyticsData> {
-    const response = await this.client.get('/api/v1/analytics/consents');
+  public async getAnalytics(timeRange: string = '30d'): Promise<any> {
+    const response = await this.client.get('/api/v1/analytics', {
+      params: { time_range: timeRange }
+    });
+    return response.data;
+  }
+
+  public async getDashboardAnalytics(): Promise<any> {
+    const response = await this.client.get('/api/v1/analytics/dashboard');
+    return response.data;
+  }
+
+  // Search APIs
+  public async searchConsents(query: string): Promise<{ data: ConsentRecord[] }> {
+    const response = await this.client.get('/api/v1/search/consents', {
+      params: { q: query }
+    });
+    return response.data;
+  }
+
+  public async searchPolicies(query: string): Promise<{ data: ConsentPolicy[] }> {
+    const response = await this.client.get('/api/v1/search/policies', {
+      params: { q: query }
+    });
+    return response.data;
+  }
+
+  // Notifications APIs
+  public async getNotifications(): Promise<{ data: any[] }> {
+    const response = await this.client.get('/api/v1/notifications');
+    return response.data;
+  }
+
+  public async markNotificationRead(notificationId: string): Promise<void> {
+    await this.client.put(`/api/v1/notifications/${notificationId}/read`);
+  }
+
+  public async markAllNotificationsRead(): Promise<void> {
+    await this.client.put('/api/v1/notifications/read-all');
+  }
+
+  // Settings APIs
+  public async getCompanySettings(): Promise<any> {
+    const response = await this.client.get('/api/v1/settings/company');
+    return response.data;
+  }
+
+  public async updateCompanySettings(data: any): Promise<any> {
+    const response = await this.client.put('/api/v1/settings/company', data);
+    return response.data;
+  }
+
+  public async getAccountSettings(): Promise<any> {
+    const response = await this.client.get('/api/v1/settings/account');
+    return response.data;
+  }
+
+  public async updateAccountSettings(data: any): Promise<any> {
+    const response = await this.client.put('/api/v1/settings/account', data);
     return response.data;
   }
 }
 
 // Create and export a singleton instance
+// Use empty string for baseURL to use relative paths (goes through Vite proxy)
+// Or use the env var if explicitly set for production
 const apiClient = new ApiClient(
-  import.meta.env.VITE_API_URL || 'http://localhost:8000'
+  import.meta.env.VITE_API_URL || ''
 );
 
 export default apiClient;

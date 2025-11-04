@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from pydantic import validator
+from pydantic import FieldValidationInfo, field_validator
 from typing import List, Optional
 import os
 
@@ -8,11 +8,13 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Tracebase"
     API_V1_STR: str = "/api/v1"
     DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
-    
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
+
     # CORS settings
-    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173"
-    
-    @validator("CORS_ORIGINS")
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://localhost:5174"
+
+    @field_validator("CORS_ORIGINS")
+    @classmethod
     def parse_cors_origins(cls, v):
         return [origin.strip() for origin in v.split(",")] if v else []
     
@@ -37,13 +39,14 @@ class Settings(BaseSettings):
     
     # Anchoring settings
     BATCH_ANCHORING_INTERVAL_MINUTES: int = 15
-    
-    @validator("SUPABASE_URL", "SUPABASE_KEY")
-    def validate_supabase_settings(cls, v, values, **kwargs):
-        # Always allow running in development with mock data
-        # debug_mode = values.get("DEBUG", False)
-        # if not v and not debug_mode:
-        #     raise ValueError("Supabase credentials are required in production mode")
+
+    @field_validator("SUPABASE_URL", "SUPABASE_KEY")
+    @classmethod
+    def validate_supabase_settings(cls, v, info: FieldValidationInfo):
+        # Enforce non-empty credentials in production, allow empty in development/demo
+        environment = info.data.get("ENVIRONMENT") or os.getenv("ENVIRONMENT", "development")
+        if environment == "production" and not v:
+            raise ValueError("Supabase credentials are required in production: set SUPABASE_URL and SUPABASE_KEY")
         return v
     
     model_config = {

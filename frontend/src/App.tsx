@@ -1,6 +1,8 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import './App.css'
+import useAuthStore from './store/authStore';
 
 // Import pages
 import Login from './pages/Login';
@@ -13,6 +15,8 @@ import PolicyEdit from './pages/PolicyEdit';
 import Consents from './pages/Consents';
 import ConsentDetail from './pages/ConsentDetail';
 import Analytics from './pages/Analytics';
+import CompanySettings from './pages/CompanySettings';
+import AccountSettings from './pages/AccountSettings';
 import ProofPage from './pages/ProofPage';
 
 // Import components
@@ -30,6 +34,31 @@ const queryClient = new QueryClient({
 });
 
 function App() {
+  const { _hasHydrated, setHasHydrated } = useAuthStore();
+
+  // Failsafe: Force hydration after 1 second if it hasn't completed
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!_hasHydrated) {
+        console.warn('[App] Forcing hydration after timeout');
+        setHasHydrated(true);
+      }
+    }, 1000);
+    return () => clearTimeout(timeout);
+  }, [_hasHydrated, setHasHydrated]);
+
+  // Show loading screen while Zustand rehydrates from localStorage
+  if (!_hasHydrated) {
+    return (
+      <div className="min-h-screen bg-dark-500 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-t-violet-500 rounded-full animate-spin mx-auto"></div>
+          <p className="mt-4 text-gray-300">loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <Router>
@@ -48,14 +77,17 @@ function App() {
               <Route path="consents" element={<Consents />} />
               <Route path="consents/:consentId" element={<ConsentDetail />} />
               <Route path="analytics" element={<Analytics />} />
+              <Route path="settings" element={<Navigate to="/dashboard/settings/company" replace />} />
+              <Route path="settings/company" element={<CompanySettings />} />
+              <Route path="settings/account" element={<AccountSettings />} />
             </Route>
           </Route>
           
           {/* Public verification page */}
           <Route path="/verify/:consentId" element={<ProofPage />} />
           
-          {/* Redirect root to dashboard */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          {/* Redirect root to login - dashboard is protected */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
           
           {/* Catch-all route for 404 */}
           <Route path="*" element={

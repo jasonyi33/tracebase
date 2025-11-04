@@ -2,7 +2,7 @@ import pytest
 import uuid
 from fastapi.testclient import TestClient
 
-from app.main import app
+from main import app
 
 # Setup test client
 client = TestClient(app)
@@ -21,15 +21,15 @@ def create_test_consents(api_headers):
     
     # Create a policy first
     policy_data = {
-        "title": f"Dataset Verification Policy {uuid.uuid4()}",
-        "description": "Test policy for dataset verification",
-        "purposes": ["ml_training", "analytics", "product_improvement"],
-        "data_types": ["chat_messages", "user_profile", "usage_statistics"],
+        "name": f"Dataset Verification Policy {uuid.uuid4()}",
+        "description": "Test policy for dataset verification with comprehensive coverage",
+        "available_purposes": ["ml_training", "analytics", "product_improvement"],
+        "available_data_types": ["chat_messages", "user_profile", "usage_statistics"],
         "retention_periods": ["2_years"]
     }
     
     response = client.post("/api/v1/policies", json=policy_data, headers=api_headers)
-    policy_id = response.json()["policy_id"]
+    policy_id = response.json()["id"]
     
     # Create 1000 consents (with 3 different user patterns)
     for i in range(1000):

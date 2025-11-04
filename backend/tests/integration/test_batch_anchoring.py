@@ -3,7 +3,7 @@ import time
 import uuid
 from fastapi.testclient import TestClient
 
-from app.main import app
+from main import app
 
 # Setup test client
 client = TestClient(app)
@@ -26,16 +26,16 @@ class TestBatchAnchoring:
         """Test that consents are properly anchored in batches"""
         # Create a test policy
         policy_data = {
-            "title": f"Batch Anchoring Test Policy {uuid.uuid4()}",
-            "description": "Test policy for batch anchoring",
-            "purposes": ["ml_training", "analytics"],
-            "data_types": ["chat_messages", "user_profile"],
+            "name": f"Batch Anchoring Test Policy {uuid.uuid4()}",
+            "description": "Test policy for batch anchoring process with sufficient detail",
+            "available_purposes": ["ml_training", "analytics"],
+            "available_data_types": ["chat_messages", "user_profile"],
             "retention_periods": ["1_year"]
         }
         
         response = client.post("/api/v1/policies", json=policy_data, headers=api_headers)
         assert response.status_code == 201
-        policy_id = response.json()["policy_id"]
+        policy_id = response.json()["id"]
         
         # Create a batch of consents (enough to trigger batch processing)
         consent_ids = []
@@ -124,15 +124,15 @@ class TestBatchAnchoring:
         """Test that Merkle proofs can be verified for batch-anchored consents"""
         # Create a test policy
         policy_data = {
-            "title": f"Merkle Verification Test Policy {uuid.uuid4()}",
-            "description": "Test policy for Merkle proof verification",
-            "purposes": ["ml_training"],
-            "data_types": ["chat_messages"],
+            "name": f"Merkle Verification Test Policy {uuid.uuid4()}",
+            "description": "Test policy for Merkle proof verification with sufficient detail",
+            "available_purposes": ["ml_training"],
+            "available_data_types": ["chat_messages"],
             "retention_periods": ["1_year"]
         }
         
         response = client.post("/api/v1/policies", json=policy_data, headers=api_headers)
-        policy_id = response.json()["policy_id"]
+        policy_id = response.json()["id"]
         
         # Create a few consents
         consent_ids = []
