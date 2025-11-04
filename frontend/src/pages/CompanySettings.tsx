@@ -15,6 +15,8 @@ const CompanySettings = () => {
   const [teamSize, setTeamSize] = useState('');
   const [industry, setIndustry] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
+  const [logoPreview, setLogoPreview] = useState('');
+  const [logoFile, setLogoFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -35,7 +37,9 @@ const CompanySettings = () => {
         setCountry(data.country || '');
         setTeamSize(data.team_size || '');
         setIndustry(data.industry || '');
-        setLogoUrl(data.logo_url || '');
+        const persistedLogo = data.logo_url || '';
+        setLogoUrl(persistedLogo);
+        setLogoPreview(persistedLogo);
       } catch (error) {
         console.error('failed to load company settings:', error);
       } finally {
@@ -49,14 +53,42 @@ const CompanySettings = () => {
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      setLogoUrl(url);
+      if (logoPreview && logoPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(logoPreview);
+      }
+      const previewUrl = URL.createObjectURL(file);
+      setLogoPreview(previewUrl);
+      setLogoFile(file);
     }
   };
 
   const handleSave = async () => {
     setIsSaving(true);
     try {
+      let finalLogoUrl = logoUrl;
+      
+      // if user selected a new logo file, upload it first
+      if (logoFile) {
+        const formData = new FormData();
+        formData.append('logo', logoFile);
+        
+        // upload the file and get the persisted URL
+        const uploadResponse = await apiClient.updateCompanySettings({
+          name: companyName,
+          logo_file: logoFile
+        });
+        
+        finalLogoUrl = uploadResponse.logo_url || logoUrl;
+        setLogoUrl(finalLogoUrl);
+        
+        // revoke the preview blob URL since we now have persisted URL
+        if (logoPreview && logoPreview.startsWith('blob:')) {
+          URL.revokeObjectURL(logoPreview);
+          setLogoPreview(finalLogoUrl);
+        }
+        setLogoFile(null);
+      }
+      
       await apiClient.updateCompanySettings({
         name: companyName,
         email: contactEmail,
@@ -69,7 +101,7 @@ const CompanySettings = () => {
         country,
         team_size: teamSize,
         industry,
-        logo_url: logoUrl
+        logo_url: finalLogoUrl
       });
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
@@ -144,9 +176,9 @@ const CompanySettings = () => {
 
                 {/* Logo Preview */}
                 <div className="flex items-center justify-center p-12 bg-white/[0.02] border border-white/[0.08] rounded-xl min-h-[240px]">
-                  {logoUrl ? (
+                  {logoPreview ? (
                     <img
-                      src={logoUrl}
+                      src={logoPreview}
                       alt="Company logo preview"
                       className="max-h-48 max-w-full object-contain rounded-lg"
                     />
