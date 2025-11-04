@@ -182,9 +182,13 @@ const NotificationsDropdown = ({ isOpen, onClose }: NotificationsDropdownProps) 
           {notifications.map((notification) => (
             <button
               key={notification.id}
-              onClick={() => {
+              onClick={async () => {
                 if (!notification.read) {
-                  markAsRead(notification.id);
+                  try {
+                    await markAsRead(notification.id);
+                  } catch (err) {
+                    console.error('failed to mark notification as read before navigation:', err);
+                  }
                 }
                 if (notification.link) {
                   window.location.href = notification.link;
