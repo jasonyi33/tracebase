@@ -46,12 +46,21 @@ def get_initial_mock_policies():
                     {
                         "id": str(uuid.uuid4()),
                         "company_id": MOCK_COMPANY_ID,
-                        "name": "Default Consent Policy",
-                        "description": "Default policy for handling user consents including ML training, analytics, and product improvement purposes.",
+                        "name": "GDPR Compliant ML Training Policy",
+                        "description": "EU-compliant policy for machine learning training with explicit consent and data protection officer contact.",
                         "version": "1.0",
-                        "available_purposes": ["ml_training", "analytics", "product_improvement"],
-                        "available_data_types": ["chat_messages", "user_profile", "usage_data"],
+                        "available_purposes": ["ml_training", "product_improvement"],
+                        "available_data_types": ["chat_messages", "user_profile"],
                         "retention_periods": ["1_year", "2_years"],
+                        "regulation_type": "GDPR",
+                        "legal_basis": "consent",
+                        "gdpr_metadata": {
+                            "dpo_contact": "dpo@example.com",
+                            "legitimate_interest_assessment": None,
+                            "data_transfer_mechanisms": ["standard_contractual_clauses"]
+                        },
+                        "jurisdictions": ["EU", "DE", "FR"],
+                        "privacy_contact": "privacy@example.com",
                         "created_at": "2024-01-15T10:30:00Z",
                         "updated_at": "2024-01-15T10:30:00Z",
                         "is_active": True
@@ -59,14 +68,58 @@ def get_initial_mock_policies():
                     {
                         "id": str(uuid.uuid4()),
                         "company_id": MOCK_COMPANY_ID,
-                        "name": "Marketing and Analytics Policy",
-                        "description": "Comprehensive policy covering marketing communications and detailed analytics tracking.",
+                        "name": "California CCPA Marketing Policy",
+                        "description": "CCPA-compliant policy for marketing and analytics with opt-out mechanisms.",
                         "version": "2.0",
-                        "available_purposes": ["marketing", "analytics", "data_sharing"],
-                        "available_data_types": ["user_profile", "usage_data", "location_data"],
-                        "retention_periods": ["2_years", "5_years"],
+                        "available_purposes": ["marketing", "analytics"],
+                        "available_data_types": ["user_profile", "usage_data"],
+                        "retention_periods": ["2_years"],
+                        "regulation_type": "CCPA",
+                        "legal_basis": "notice_and_opportunity",
+                        "ccpa_metadata": {
+                            "do_not_sell_link": "https://example.com/do-not-sell",
+                            "sale_opt_out_enabled": True,
+                            "financial_incentive_notice": None
+                        },
+                        "jurisdictions": ["US-CA"],
+                        "privacy_contact": "privacy@example.com",
                         "created_at": "2024-01-10T09:15:00Z",
                         "updated_at": "2024-01-20T14:22:00Z",
+                        "is_active": True
+                    },
+                    {
+                        "id": str(uuid.uuid4()),
+                        "company_id": MOCK_COMPANY_ID,
+                        "name": "Brazilian LGPD Data Processing Policy",
+                        "description": "LGPD-compliant policy for data processing activities in Brazil.",
+                        "version": "1.5",
+                        "available_purposes": ["analytics", "product_improvement"],
+                        "available_data_types": ["usage_data", "behavioral_data"],
+                        "retention_periods": ["1_year"],
+                        "regulation_type": "LGPD",
+                        "legal_basis": "consent",
+                        "lgpd_metadata": {
+                            "dpo_email": "encarregado@example.com",
+                            "data_sharing_countries": [],
+                            "international_transfer_safeguards": None
+                        },
+                        "jurisdictions": ["BR"],
+                        "privacy_contact": "privacidade@example.com",
+                        "created_at": "2024-02-01T08:00:00Z",
+                        "updated_at": "2024-02-01T08:00:00Z",
+                        "is_active": True
+                    },
+                    {
+                        "id": str(uuid.uuid4()),
+                        "company_id": MOCK_COMPANY_ID,
+                        "name": "General Data Collection Policy",
+                        "description": "Standard policy for basic data collection without specific regulation requirements.",
+                        "version": "1.0",
+                        "available_purposes": ["analytics", "product_improvement"],
+                        "available_data_types": ["usage_data"],
+                        "retention_periods": ["90_days", "1_year"],
+                        "created_at": "2024-01-05T12:00:00Z",
+                        "updated_at": "2024-01-05T12:00:00Z",
                         "is_active": True
                     }
                 ])
