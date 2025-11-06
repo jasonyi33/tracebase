@@ -3,7 +3,7 @@ Tests for GeolocationService
 """
 import pytest
 from unittest.mock import Mock, patch
-from app.services.geolocation_service import GeolocationService
+from app.services.geolocation import GeolocationService
 
 
 @pytest.fixture
