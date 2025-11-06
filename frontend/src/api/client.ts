@@ -204,7 +204,7 @@ export class ApiClient {
 
   public async listPolicies(): Promise<ConsentPolicy[]> {
     const response = await this.client.get('/api/v1/policies');
-    return response.data;
+    return response.data.policies;
   }
 
   public async updatePolicy(policyId: string, data: Partial<ConsentPolicy>): Promise<ConsentPolicy> {
