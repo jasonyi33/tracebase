@@ -252,7 +252,7 @@ class RegulationValidator:
             errors.extend(RegulationValidator.validate_ccpa_policy(policy.ccpa_metadata))
             # ccpa/cpra doesn't use consent model - uses notice_and_opportunity
             if policy.legal_basis == "consent":
-                errors.append("CCPA/CPRA uses notice_and_opportunity model, not consent")
+                errors.append("invalid legal_basis for CCPA/CPRA: must use notice_and_opportunity, not consent")
         elif policy.regulation_type == RegulationType.LGPD:
             errors.extend(RegulationValidator.validate_lgpd_policy(policy.lgpd_metadata))
         elif policy.regulation_type == RegulationType.PIPEDA:
