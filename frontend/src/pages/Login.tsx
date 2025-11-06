@@ -130,7 +130,7 @@ const Login = () => {
               <div className="grid grid-cols-3 gap-8 pt-8 border-t border-white/[0.08]">
                 <div>
                   <div className="text-3xl font-bold text-white mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
-                    <200ms
+                    {"<200ms"}
                   </div>
                   <div className="text-sm text-white/50 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
                     API Response
@@ -138,7 +138,7 @@ const Login = () => {
                 </div>
                 <div>
                   <div className="text-3xl font-bold text-white mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
-                    <50KB
+                    {"<50KB"}
                   </div>
                   <div className="text-sm text-white/50 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
                     SDK Bundle
