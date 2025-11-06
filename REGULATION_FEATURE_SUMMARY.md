@@ -1,12 +1,15 @@
 # Regulation Feature Implementation Summary
 
 ## Overview
+
 Implemented comprehensive multi-regulation support for Tracebase consent policies, enabling compliance with GDPR, CCPA, LGPD, and PIPEDA.
 
 ## What Was Built
 
 ### Backend Components
+
 1. **Database Schema** (2 migrations)
+
    - `20251106_001307_add_multi_regulation_support.py` - Added 15 columns to policies table
    - `20251106_001401_add_regulation_consent_events.py` - Added 13 columns to consent_events table
    - JSONB fields for regulation-specific metadata (gdpr_metadata, ccpa_metadata, lgpd_metadata, pipeda_metadata)
@@ -14,15 +17,17 @@ Implemented comprehensive multi-regulation support for Tracebase consent policie
    - Jurisdiction tracking and legal basis support
 
 2. **Validation Services**
+
    - `backend/app/services/regulation_validator.py` - Validates policies against regulation requirements
    - `backend/app/services/geolocation_service.py` - IP-based jurisdiction detection
    - Integration with policy creation endpoint
 
 3. **Mock Data**
+
    - 4 example policies in `backend/app/api/v1/endpoints/policies.py`:
      - GDPR Compliant ML Training Policy (EU/DE/FR jurisdictions)
      - California CCPA Marketing Policy (US-CA jurisdiction)
-     - Brazilian LGPD Data Processing Policy (BR jurisdiction)  
+     - Brazilian LGPD Data Processing Policy (BR jurisdiction)
      - General Data Collection Policy (no regulation)
 
 4. **Tests**
@@ -30,13 +35,16 @@ Implemented comprehensive multi-regulation support for Tracebase consent policie
    - `backend/tests/test_geolocation_service.py` - Tests for jurisdiction detection and mapping
 
 ### Frontend Components
+
 1. **Regulation Wizard** (`frontend/src/components/RegulationWizard.tsx`)
+
    - 3-step flow: jurisdiction selection → regulation recommendation → form fields
    - Auto-detects user location via IP geolocation
    - Dynamic form fields based on selected regulation
    - Integrated into policy creation modal
 
 2. **Policy List Enhancements** (`frontend/src/pages/Policies.tsx`)
+
    - Colored regulation badges with emojis:
      - 🇪🇺 GDPR (blue)
      - 🇺🇸 CCPA (green)
@@ -57,6 +65,7 @@ Implemented comprehensive multi-regulation support for Tracebase consent policie
    - Shows all policy metadata (purposes, data types, retention periods, timestamps)
 
 ### Configuration
+
 - Mock storage in development (`USE_MOCK_STORAGE = True`)
 - Frontend configured to use backend API (proxy port 8000)
 - Mock mode disabled in production
@@ -74,16 +83,19 @@ Implemented comprehensive multi-regulation support for Tracebase consent policie
 ## How to Test
 
 1. **View Regulation Policies**
+
    - Navigate to http://localhost:5174/dashboard/policies
    - Should see 4 policies with colored regulation badges
    - Hover over badges to see jurisdiction tooltips
 
 2. **Test Regulation Filter**
+
    - Use the "All Regulations" dropdown
    - Filter by GDPR, CCPA, LGPD, or "No Regulation"
    - Policy list updates to show only matching policies
 
 3. **View Policy Details**
+
    - Click on any policy card
    - Modal shows regulation compliance section with metadata
    - Verify all fields display correctly
@@ -98,16 +110,19 @@ Implemented comprehensive multi-regulation support for Tracebase consent policie
 ## Technical Architecture
 
 ### Development Mode
+
 - Backend uses in-memory mock storage (no database required)
 - Mock policies defined in `backend/app/api/v1/endpoints/policies.py`
 - Frontend fetches from backend via Vite proxy
 
 ### Production Mode
+
 - PostgreSQL database with Alembic migrations
 - Supabase for authentication and storage
 - Regulation metadata stored in JSONB columns with GIN indexes
 
 ### Data Flow
+
 ```
 User creates policy → Regulation Wizard → Form with regulation fields →
 Backend API validates → RegulationValidator checks requirements →
@@ -130,6 +145,7 @@ Frontend displays with colored badges
 ## Current Status
 
 ### Completed ✅
+
 - Database schema migrations created
 - Backend validation services implemented
 - Frontend regulation wizard built and integrated
@@ -140,6 +156,7 @@ Frontend displays with colored badges
 - Configuration fixes for API integration
 
 ### Not Yet Implemented 🔄
+
 - Database migrations not applied (dev uses mock storage)
 - Test suite needs schema fixes to run
 - SDK integration with dynamic consent modals
@@ -148,6 +165,7 @@ Frontend displays with colored badges
 - Documentation updates
 
 ## Related GitHub Issues
+
 - #25: setup production monitoring
 - #24: production deployment checklist (includes DB migrations)
 - #22: ci/cd pipeline setup
@@ -158,6 +176,7 @@ Frontend displays with colored badges
 The regulation feature is complete and functional in development mode. Production deployment (#24) will require applying the database migrations to the PostgreSQL instance.
 
 ## Next Steps
+
 1. Test the feature in the browser (refresh http://localhost:5174/dashboard/policies)
 2. Apply database migrations for production deployment
 3. Update documentation with regulation feature usage examples

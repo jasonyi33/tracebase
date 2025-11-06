@@ -3,7 +3,13 @@ Tests for RegulationValidator service
 """
 import pytest
 from app.services.regulation_validator import RegulationValidator
-from app.schemas.policy import PolicyCreate
+from app.schemas.policy import (
+    PolicyCreate,
+    GDPRMetadata,
+    CCPAMetadata,
+    LGPDMetadata,
+    PIPEDAMetadata
+)
 
 
 @pytest.fixture
@@ -26,10 +32,10 @@ class TestGDPRValidation:
             retention_periods=["1_year"],
             regulation_type="GDPR",
             legal_basis="consent",
-            gdpr_metadata={
-                "dpo_contact": "dpo@example.com",
-                "data_transfer_mechanisms": ["standard_contractual_clauses"]
-            },
+            gdpr_metadata=GDPRMetadata(
+                legal_basis="consent",
+                dpo_contact="dpo@example.com"
+            ),
             jurisdictions=["EU", "DE"]
         )
         
@@ -47,11 +53,11 @@ class TestGDPRValidation:
             available_data_types=["usage_data"],
             retention_periods=["1_year"],
             regulation_type="GDPR",
-            legal_basis="legitimate_interest",
-            gdpr_metadata={
-                "dpo_contact": "dpo@example.com",
-                "legitimate_interest_assessment": "Necessary for fraud prevention"
-            }
+            legal_basis="legitimate_interests",
+            gdpr_metadata=GDPRMetadata(
+                legal_basis="legitimate_interests",
+                dpo_contact="dpo@example.com"
+            )
         )
         
         result = validator.validate_policy(policy)
@@ -69,7 +75,9 @@ class TestGDPRValidation:
             retention_periods=["1_year"],
             regulation_type="GDPR",
             legal_basis="consent",
-            gdpr_metadata={}
+            gdpr_metadata=GDPRMetadata(
+                legal_basis="consent"
+            )
         )
         
         result = validator.validate_policy(policy)
@@ -86,10 +94,11 @@ class TestGDPRValidation:
             available_data_types=["usage_data"],
             retention_periods=["1_year"],
             regulation_type="GDPR",
-            legal_basis="legitimate_interest",
-            gdpr_metadata={
-                "dpo_contact": "dpo@example.com"
-            }
+            legal_basis="legitimate_interests",
+            gdpr_metadata=GDPRMetadata(
+                legal_basis="legitimate_interests",
+                dpo_contact="dpo@example.com"
+            )
         )
         
         result = validator.validate_policy(policy)
@@ -111,11 +120,14 @@ class TestCCPAValidation:
             retention_periods=["2_years"],
             regulation_type="CCPA",
             legal_basis="notice_and_opportunity",
-            ccpa_metadata={
-                "do_not_sell_link": "https://example.com/do-not-sell",
-                "sale_opt_out_enabled": True
-            },
-            jurisdictions=["US-CA"]
+            ccpa_metadata=CCPAMetadata(
+                do_not_sell_link="https://example.com/do-not-sell",
+                opt_out_link="https://example.com/opt-out",
+                data_sale_disclosure="We may sell personal information to third parties for advertising purposes",
+                verified_request_process="Submit requests through our privacy portal with email verification",
+                third_party_categories=["advertisers", "analytics_providers"]
+            ),
+            jurisdictions=["US"]
         )
         
         result = validator.validate_policy(policy)
@@ -133,9 +145,12 @@ class TestCCPAValidation:
             retention_periods=["2_years"],
             regulation_type="CCPA",
             legal_basis="notice_and_opportunity",
-            ccpa_metadata={
-                "sale_opt_out_enabled": True
-            }
+            ccpa_metadata=CCPAMetadata(
+                do_not_sell_link="https://example.com/do-not-sell",
+                opt_out_link="https://example.com/opt-out",
+                data_sale_disclosure="We may sell personal information",
+                verified_request_process="Submit via privacy portal"
+            )
         )
         
         result = validator.validate_policy(policy)
@@ -153,10 +168,12 @@ class TestCCPAValidation:
             retention_periods=["2_years"],
             regulation_type="CCPA",
             legal_basis="consent",
-            ccpa_metadata={
-                "do_not_sell_link": "https://example.com/do-not-sell",
-                "sale_opt_out_enabled": True
-            }
+            ccpa_metadata=CCPAMetadata(
+                do_not_sell_link="https://example.com/do-not-sell",
+                opt_out_link="https://example.com/opt-out",
+                data_sale_disclosure="We may sell personal information",
+                verified_request_process="Submit via privacy portal"
+            )
         )
         
         result = validator.validate_policy(policy)
@@ -178,9 +195,12 @@ class TestLGPDValidation:
             retention_periods=["1_year"],
             regulation_type="LGPD",
             legal_basis="consent",
-            lgpd_metadata={
-                "dpo_email": "encarregado@example.com"
-            },
+            lgpd_metadata=LGPDMetadata(
+                legal_basis="consent",
+                data_protection_officer="encarregado@example.com",
+                security_measures="Encryption at rest and in transit, access controls, regular audits",
+                data_subject_rights_info="Users can access, correct, delete their data via privacy portal"
+            ),
             jurisdictions=["BR"]
         )
         
@@ -199,7 +219,12 @@ class TestLGPDValidation:
             retention_periods=["1_year"],
             regulation_type="LGPD",
             legal_basis="consent",
-            lgpd_metadata={}
+            lgpd_metadata=LGPDMetadata(
+                legal_basis="consent",
+                data_protection_officer="dpo@example.com",
+                security_measures="Encryption at rest and in transit",
+                data_subject_rights_info="Users can access their data"
+            )
         )
         
         result = validator.validate_policy(policy)
@@ -221,9 +246,15 @@ class TestPIPEDAValidation:
             retention_periods=["1_year"],
             regulation_type="PIPEDA",
             legal_basis="consent",
-            pipeda_metadata={
-                "privacy_officer_contact": "privacy@example.com"
-            },
+            pipeda_metadata=PIPEDAMetadata(
+                consent_type="express_consent",
+                purpose_limitation="Data collected solely for analytics and service improvement",
+                accuracy_measures="Regular data quality audits and user update mechanisms",
+                safeguards="Encryption at rest and in transit, access controls, regular security audits",
+                openness_statement="Our privacy policy is publicly available at https://example.com/privacy",
+                individual_access_process="Users can request data access through our privacy portal",
+                challenging_compliance="Contact privacy officer via email or submit complaint to Privacy Commissioner"
+            ),
             jurisdictions=["CA"]
         )
         
@@ -242,7 +273,15 @@ class TestPIPEDAValidation:
             retention_periods=["1_year"],
             regulation_type="PIPEDA",
             legal_basis="consent",
-            pipeda_metadata={}
+            pipeda_metadata=PIPEDAMetadata(
+                consent_type="express_consent",
+                purpose_limitation="Data collected for analytics only",
+                accuracy_measures="Regular data quality audits",
+                safeguards="Encryption and access controls",
+                openness_statement="Privacy policy available at https://example.com/privacy",
+                individual_access_process="Request via privacy portal",
+                challenging_compliance="Contact privacy commissioner"
+            )
         )
         
         result = validator.validate_policy(policy)
@@ -264,11 +303,15 @@ class TestCPRAValidation:
             retention_periods=["2_years"],
             regulation_type="CPRA",
             legal_basis="notice_and_opportunity",
-            ccpa_metadata={
-                "do_not_sell_link": "https://example.com/do-not-sell",
-                "sale_opt_out_enabled": True
-            },
-            jurisdictions=["US-CA"]
+            ccpa_metadata=CCPAMetadata(
+                do_not_sell_link="https://example.com/do-not-sell",
+                opt_out_link="https://example.com/opt-out",
+                data_sale_disclosure="We may sell or share personal information for advertising",
+                verified_request_process="Submit requests via privacy portal with identity verification",
+                third_party_categories=["advertisers", "analytics_providers"],
+                sensitive_personal_info_notice="We collect sensitive personal information including precise geolocation"
+            ),
+            jurisdictions=["US"]
         )
         
         result = validator.validate_policy(policy)
