@@ -56,7 +56,8 @@ class TestGDPRValidation:
             legal_basis="legitimate_interests",
             gdpr_metadata=GDPRMetadata(
                 legal_basis="legitimate_interests",
-                dpo_contact="dpo@example.com"
+                dpo_contact="dpo@example.com",
+                data_retention_policy="Data retained for 1 year based on legitimate business interests"
             )
         )
         

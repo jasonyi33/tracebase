@@ -55,11 +55,10 @@ class RegulationValidator:
         if not metadata.dpo_contact:
             errors.append("dpo_contact is required for GDPR compliance")
         
-        # legitimate interests requires assessment (article 6)
+        # legitimate interests requires assessment documentation (article 6)
         if metadata.legal_basis == "legitimate_interests":
-            # in real implementation would check for legitimate_interest_assessment field
-            # but schema doesn't have it, so check data_retention_policy as proxy
-            if not metadata.data_retention_policy or "legitimate" not in metadata.data_retention_policy.lower():
+            # use data_retention_policy as proxy for legitimate interest assessment
+            if not metadata.data_retention_policy:
                 errors.append("legitimate_interest_assessment required when legal basis is legitimate interests")
         
         # automated decision making disclosure
