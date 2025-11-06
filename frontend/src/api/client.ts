@@ -281,6 +281,24 @@ export class ApiClient {
     await this.client.put('/api/v1/notifications/read-all');
   }
 
+  // Geolocation APIs
+  public async detectGeolocation(): Promise<any> {
+    const response = await this.client.get('/api/v1/geo/detect');
+    return response.data;
+  }
+
+  public async getRegulationInfo(regulationType: string): Promise<any> {
+    const response = await this.client.get(`/api/v1/geo/regulations/${regulationType}`);
+    return response.data;
+  }
+
+  public async validateJurisdiction(regulationType: string, countryCode: string): Promise<any> {
+    const response = await this.client.get('/api/v1/geo/validate', {
+      params: { regulation_type: regulationType, country_code: countryCode }
+    });
+    return response.data;
+  }
+
   // Settings APIs
   public async getCompanySettings(): Promise<any> {
     const response = await this.client.get('/api/v1/settings/company');
