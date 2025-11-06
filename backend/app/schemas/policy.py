@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, ConfigDict, HttpUrl, field_validator
+from pydantic import BaseModel, Field, ConfigDict, HttpUrl, field_validator, model_validator
 from typing import List, Optional, Literal, Dict, Any
 from datetime import datetime
 from uuid import UUID
@@ -126,24 +126,21 @@ class PolicyBase(BaseModel):
     lgpd_metadata: Optional[LGPDMetadata] = Field(None, description="LGPD-specific settings")
     pipeda_metadata: Optional[PIPEDAMetadata] = Field(None, description="PIPEDA-specific settings")
     
-    @field_validator('regulation_type')
-    @classmethod
-    def validate_regulation_metadata(cls, v: RegulationType, info) -> RegulationType:
+    @model_validator(mode='after')
+    def validate_regulation_metadata(self):
         """validate that required metadata exists for selected regulation"""
-        values = info.data
-        
-        if v == RegulationType.GDPR and not values.get('gdpr_metadata'):
+        if self.regulation_type == RegulationType.GDPR and not self.gdpr_metadata:
             raise ValueError("gdpr_metadata required when regulation_type is GDPR")
-        if v == RegulationType.CCPA and not values.get('ccpa_metadata'):
+        if self.regulation_type == RegulationType.CCPA and not self.ccpa_metadata:
             raise ValueError("ccpa_metadata required when regulation_type is CCPA")
-        if v == RegulationType.CPRA and not values.get('ccpa_metadata'):
+        if self.regulation_type == RegulationType.CPRA and not self.ccpa_metadata:
             raise ValueError("ccpa_metadata required when regulation_type is CPRA")
-        if v == RegulationType.LGPD and not values.get('lgpd_metadata'):
+        if self.regulation_type == RegulationType.LGPD and not self.lgpd_metadata:
             raise ValueError("lgpd_metadata required when regulation_type is LGPD")
-        if v == RegulationType.PIPEDA and not values.get('pipeda_metadata'):
+        if self.regulation_type == RegulationType.PIPEDA and not self.pipeda_metadata:
             raise ValueError("pipeda_metadata required when regulation_type is PIPEDA")
         
-        return v
+        return self
     
     @field_validator('jurisdictions')
     @classmethod
