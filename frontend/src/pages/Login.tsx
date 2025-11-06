@@ -94,9 +94,9 @@ const Login = () => {
           <div>
             <div className="inline-flex items-center gap-3 mb-20">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-xl shadow-violet-500/30 backdrop-blur-sm">
-                <span className="text-white font-bold text-2xl" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>T</span>
+                <span className="text-white font-bold text-2xl">T</span>
               </div>
-              <h1 className="text-4xl font-bold text-white" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
+              <h1 className="text-4xl font-bold text-white tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
                 Tracebase
               </h1>
             </div>
@@ -107,13 +107,13 @@ const Login = () => {
                 <div className="inline-block">
                   <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 backdrop-blur-sm">
                     <div className="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></div>
-                    <span className="text-violet-300 text-sm font-medium tracking-tight uppercase" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                    <span className="text-violet-300 text-sm font-medium tracking-wider uppercase">
                       Blockchain-Verified Consent
                     </span>
                   </div>
                 </div>
 
-                <h2 className="text-5xl xl:text-6xl font-bold text-white leading-[1.1]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.04em' }}>
+                <h2 className="text-5xl xl:text-6xl font-bold text-white leading-[1.1] tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.04em' }}>
                   The Future of
                   <br />
                   <span className="animate-gradient bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-[length:200%_auto] bg-clip-text text-transparent">
@@ -121,7 +121,7 @@ const Login = () => {
                   </span>
                 </h2>
 
-                <p className="text-xl text-white/70 leading-relaxed tracking-tight max-w-xl" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                <p className="text-xl text-white/70 leading-relaxed tracking-tight max-w-xl">
                   Build trust with your users. Collect, verify, and prove consent with immutable blockchain anchoring on Midnight.
                 </p>
               </div>
@@ -129,26 +129,26 @@ const Login = () => {
               {/* Stats */}
               <div className="grid grid-cols-3 gap-8 pt-8 border-t border-white/[0.08]">
                 <div>
-                  <div className="text-3xl font-bold text-white mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
+                  <div className="text-3xl font-bold text-white mb-1 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
                     {"<200ms"}
                   </div>
-                  <div className="text-sm text-white/50 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                  <div className="text-sm text-white/60 tracking-tight">
                     API Response
                   </div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-white mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
+                  <div className="text-3xl font-bold text-white mb-1 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
                     {"<50KB"}
                   </div>
-                  <div className="text-sm text-white/50 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                  <div className="text-sm text-white/60 tracking-tight">
                     SDK Bundle
                   </div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-white mb-1" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
+                  <div className="text-3xl font-bold text-white mb-1 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
                     100%
                   </div>
-                  <div className="text-sm text-white/50 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                  <div className="text-sm text-white/60 tracking-tight">
                     CCPA Ready
                   </div>
                 </div>
@@ -191,10 +191,10 @@ const Login = () => {
                     {feature.icon}
                   </div>
                   <div className="flex-1 pt-1">
-                    <h3 className="text-white font-semibold mb-1.5 text-base tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                    <h3 className="text-white font-semibold mb-1.5 text-base tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.01em' }}>
                       {feature.title}
                     </h3>
-                    <p className="text-white/60 text-sm leading-relaxed tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                    <p className="text-white/70 text-sm leading-relaxed tracking-tight">
                       {feature.description}
                     </p>
                   </div>
@@ -205,13 +205,13 @@ const Login = () => {
 
           {/* Trust badges */}
           <div className="space-y-4 pt-8 border-t border-white/[0.08]">
-            <div className="flex items-center gap-4 text-white/50 text-sm" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+            <div className="flex items-center gap-4 text-white/60 text-sm">
               <div className="flex items-center gap-2 tracking-tight">
                 <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/50"></div>
                 <span>All systems operational</span>
               </div>
             </div>
-            <div className="flex items-center gap-8 text-white/40 text-xs" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+            <div className="flex items-center gap-8 text-white/50 text-xs">
               <span className="flex items-center gap-2 tracking-tight">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
@@ -241,13 +241,13 @@ const Login = () => {
             <div className="lg:hidden text-center mb-12">
               <div className="inline-flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
-                  <span className="text-white font-bold text-2xl" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>T</span>
+                  <span className="text-white font-bold text-2xl">T</span>
                 </div>
-                <h1 className="text-3xl font-bold text-white" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
+                <h1 className="text-3xl font-bold text-white tracking-tight">
                   Tracebase
                 </h1>
               </div>
-              <p className="text-white/60 text-base tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+              <p className="text-white/70 text-base tracking-tight">
                 Blockchain-verified consent management
               </p>
             </div>
@@ -261,10 +261,10 @@ const Login = () => {
 
               <div className="relative z-10">
                 <div className="mb-10">
-                  <h2 className="text-3xl font-bold text-white mb-3" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.03em' }}>
+                  <h2 className="text-3xl font-bold text-white mb-3 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
                     Welcome back
                   </h2>
-                  <p className="text-white/60 text-base tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                  <p className="text-white/70 text-base tracking-tight">
                     Sign in to access your dashboard
                   </p>
                 </div>
@@ -278,20 +278,20 @@ const Login = () => {
                       </svg>
                     </div>
                     <div className="flex-1">
-                      <p className="text-violet-300 text-base font-semibold mb-3 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                      <p className="text-violet-300 text-base font-semibold mb-3 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.01em' }}>
                         Demo Account Credentials
                       </p>
                       <div className="space-y-2">
                         <div className="flex items-center gap-3">
                           <div className="w-1.5 h-1.5 rounded-full bg-violet-400"></div>
-                          <span className="text-white/70 text-sm tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                          <span className="text-white/70 text-sm tracking-tight">
                             demo@tracebase.io
                           </span>
                         </div>
                         <div className="flex items-center gap-3">
                           <div className="w-1.5 h-1.5 rounded-full bg-violet-400"></div>
-                          <span className="text-white/70 text-sm tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
-                            demo123
+                          <span className="text-white/70 text-sm tracking-tight">
+                            demo1234
                           </span>
                         </div>
                       </div>
@@ -301,7 +301,7 @@ const Login = () => {
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {errorMessage && (
-                    <div className="bg-red-500/10 border border-red-500/20 text-red-300 px-5 py-4 rounded-xl text-sm tracking-tight animate-fade-in" role="alert" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                    <div className="bg-red-500/10 border border-red-500/20 text-red-300 px-5 py-4 rounded-xl text-sm tracking-tight animate-fade-in" role="alert">
                       <div className="flex items-center gap-3">
                         <svg className="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
@@ -333,11 +333,10 @@ const Login = () => {
                       className={`w-full px-5 py-4 bg-white/[0.02] border ${
                         validationErrors.email ? 'border-red-500' : 'border-white/[0.08]'
                       } rounded-xl text-white text-base placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-all tracking-tight hover:bg-white/[0.04]`}
-                      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}
                       placeholder="you@company.com"
                     />
                     {validationErrors.email && (
-                      <p className="mt-2 text-sm text-red-400 tracking-tight flex items-center gap-2" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                      <p className="mt-2 text-sm text-red-400 tracking-tight flex items-center gap-2">
                         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                         </svg>
@@ -368,11 +367,10 @@ const Login = () => {
                       className={`w-full px-5 py-4 bg-white/[0.02] border ${
                         validationErrors.password ? 'border-red-500' : 'border-white/[0.08]'
                       } rounded-xl text-white text-base placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-all tracking-tight hover:bg-white/[0.04]`}
-                      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}
                       placeholder="••••••••"
                     />
                     {validationErrors.password && (
-                      <p className="mt-2 text-sm text-red-400 tracking-tight flex items-center gap-2" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                      <p className="mt-2 text-sm text-red-400 tracking-tight flex items-center gap-2">
                         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                         </svg>
@@ -381,8 +379,8 @@ const Login = () => {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between text-sm" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
-                    <label className="flex items-center text-white/60 cursor-pointer tracking-tight hover:text-white/80 transition-colors">
+                  <div className="flex items-center justify-between text-sm">
+                    <label className="flex items-center text-white/70 cursor-pointer tracking-tight hover:text-white/80 transition-colors">
                       <input
                         type="checkbox"
                         className="w-4 h-4 rounded border-white/20 bg-white/[0.02] text-violet-500 focus:ring-violet-500 focus:ring-offset-0"
@@ -423,7 +421,7 @@ const Login = () => {
                 </form>
 
                 <div className="mt-10 pt-8 border-t border-white/[0.08]">
-                  <p className="text-center text-white/60 text-sm tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                  <p className="text-center text-white/70 text-sm tracking-tight">
                     Need access?{' '}
                     <a href="mailto:contact@tracebase.io" className="text-violet-400 hover:text-violet-300 font-semibold transition-colors">
                       Contact sales
@@ -435,7 +433,7 @@ const Login = () => {
 
             {/* Security note */}
             <div className="mt-8 text-center">
-              <p className="text-white/40 text-xs flex items-center justify-center gap-2 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+              <p className="text-white/50 text-xs flex items-center justify-center gap-2 tracking-tight">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                 </svg>
