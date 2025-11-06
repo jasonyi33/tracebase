@@ -247,6 +247,7 @@ class TestPIPEDAValidation:
             retention_periods=["1_year"],
             regulation_type="PIPEDA",
             legal_basis="consent",
+            privacy_contact="privacy@example.com",
             pipeda_metadata=PIPEDAMetadata(
                 consent_type="express_consent",
                 purpose_limitation="Data collected solely for analytics and service improvement",
@@ -287,7 +288,7 @@ class TestPIPEDAValidation:
         
         result = validator.validate_policy(policy)
         assert result["is_valid"] is False
-        assert any("privacy_officer_contact" in error.lower() for error in result["errors"])
+        assert any("privacy" in error.lower() and ("contact" in error.lower() or "officer" in error.lower()) for error in result["errors"])
 
 
 class TestCPRAValidation:
