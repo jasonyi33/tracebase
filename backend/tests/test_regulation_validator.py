@@ -40,8 +40,8 @@ class TestGDPRValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is True
-        assert len(result.errors) == 0
+        assert result["is_valid"] is True
+        assert len(result["errors"]) == 0
     
     def test_valid_gdpr_policy_with_legitimate_interest(self, validator):
         """Test valid GDPR policy with legitimate interest"""
@@ -61,8 +61,8 @@ class TestGDPRValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is True
-        assert len(result.errors) == 0
+        assert result["is_valid"] is True
+        assert len(result["errors"]) == 0
     
     def test_gdpr_missing_dpo_contact(self, validator):
         """Test GDPR validation fails without DPO contact"""
@@ -81,8 +81,8 @@ class TestGDPRValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is False
-        assert any("dpo_contact" in error.lower() for error in result.errors)
+        assert result["is_valid"] is False
+        assert any("dpo_contact" in error.lower() for error in result["errors"])
     
     def test_gdpr_missing_legitimate_interest_assessment(self, validator):
         """Test GDPR fails without legitimate interest assessment when required"""
@@ -102,8 +102,8 @@ class TestGDPRValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is False
-        assert any("legitimate_interest_assessment" in error.lower() for error in result.errors)
+        assert result["is_valid"] is False
+        assert any("legitimate_interest_assessment" in error.lower() for error in result["errors"])
 
 
 class TestCCPAValidation:
@@ -131,8 +131,8 @@ class TestCCPAValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is True
-        assert len(result.errors) == 0
+        assert result["is_valid"] is True
+        assert len(result["errors"]) == 0
     
     def test_ccpa_missing_do_not_sell_link(self, validator):
         """Test CCPA validation fails without do-not-sell link"""
@@ -154,8 +154,8 @@ class TestCCPAValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is False
-        assert any("do_not_sell_link" in error.lower() for error in result.errors)
+        assert result["is_valid"] is False
+        assert any("do_not_sell_link" in error.lower() for error in result["errors"])
     
     def test_ccpa_invalid_legal_basis(self, validator):
         """Test CCPA validation fails with invalid legal basis"""
@@ -177,8 +177,8 @@ class TestCCPAValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is False
-        assert any("legal_basis" in error.lower() for error in result.errors)
+        assert result["is_valid"] is False
+        assert any("legal_basis" in error.lower() for error in result["errors"])
 
 
 class TestLGPDValidation:
@@ -205,8 +205,8 @@ class TestLGPDValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is True
-        assert len(result.errors) == 0
+        assert result["is_valid"] is True
+        assert len(result["errors"]) == 0
     
     def test_lgpd_missing_dpo_email(self, validator):
         """Test LGPD validation fails without DPO email"""
@@ -228,8 +228,8 @@ class TestLGPDValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is False
-        assert any("dpo_email" in error.lower() for error in result.errors)
+        assert result["is_valid"] is False
+        assert any("dpo_email" in error.lower() for error in result["errors"])
 
 
 class TestPIPEDAValidation:
@@ -259,8 +259,8 @@ class TestPIPEDAValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is True
-        assert len(result.errors) == 0
+        assert result["is_valid"] is True
+        assert len(result["errors"]) == 0
     
     def test_pipeda_missing_privacy_officer(self, validator):
         """Test PIPEDA validation fails without privacy officer contact"""
@@ -285,8 +285,8 @@ class TestPIPEDAValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is False
-        assert any("privacy_officer_contact" in error.lower() for error in result.errors)
+        assert result["is_valid"] is False
+        assert any("privacy_officer_contact" in error.lower() for error in result["errors"])
 
 
 class TestCPRAValidation:
@@ -315,5 +315,5 @@ class TestCPRAValidation:
         )
         
         result = validator.validate_policy(policy)
-        assert result.is_valid is True
-        assert len(result.errors) == 0
+        assert result["is_valid"] is True
+        assert len(result["errors"]) == 0
