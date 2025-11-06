@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { usePolicies } from '../hooks/usePolicies';
 import type { ConsentPolicy } from '../types';
 import { policySchema, getZodErrors } from '../utils/validation';
+import RegulationWizard from '../components/RegulationWizard';
+import type { RegulationFormData } from '../components/RegulationWizard';
 
 const PoliciesPage: React.FC = () => {
   const { policies, isLoading, error, createPolicy, updatePolicy } = usePolicies();
@@ -11,6 +13,8 @@ const PoliciesPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive'>('all');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showRegulationWizard, setShowRegulationWizard] = useState(false);
+  const [regulationData, setRegulationData] = useState<RegulationFormData | null>(null);
   const [selectedPolicy, setSelectedPolicy] = useState<ConsentPolicy | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
@@ -48,6 +52,17 @@ const PoliciesPage: React.FC = () => {
     setShowDetailsModal(true);
   };
 
+  const handleRegulationComplete = (data: RegulationFormData) => {
+    setRegulationData(data);
+    setShowRegulationWizard(false);
+    setShowCreateModal(true); // now show the standard policy form
+  };
+
+  const handleRegulationCancel = () => {
+    setShowRegulationWizard(false);
+    setRegulationData(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -69,13 +84,36 @@ const PoliciesPage: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      await createPolicy.mutateAsync({
+      const policyPayload: any = {
         name: formData.name.trim(),
         description: formData.description.trim(),
-        available_purposes: formData.purposes as any,
-        available_data_types: formData.data_types as any,
-        retention_periods: [formData.retention_period] as any, // Backend expects array
-      });
+        available_purposes: formData.purposes,
+        available_data_types: formData.data_types,
+        retention_periods: [formData.retention_period],
+      };
+
+      // add regulation data if wizard was completed
+      if (regulationData) {
+        policyPayload.regulation_type = regulationData.regulation_type;
+        policyPayload.jurisdictions = regulationData.jurisdictions;
+        policyPayload.legal_basis = regulationData.legal_basis;
+        policyPayload.privacy_contact = regulationData.privacy_contact;
+        
+        if (regulationData.gdpr_metadata) {
+          policyPayload.gdpr_metadata = regulationData.gdpr_metadata;
+        }
+        if (regulationData.ccpa_metadata) {
+          policyPayload.ccpa_metadata = regulationData.ccpa_metadata;
+        }
+        if (regulationData.lgpd_metadata) {
+          policyPayload.lgpd_metadata = regulationData.lgpd_metadata;
+        }
+        if (regulationData.pipeda_metadata) {
+          policyPayload.pipeda_metadata = regulationData.pipeda_metadata;
+        }
+      }
+
+      await createPolicy.mutateAsync(policyPayload);
 
       // Reset form and close modal
       setFormData({
@@ -86,6 +124,7 @@ const PoliciesPage: React.FC = () => {
         retention_period: '1_year',
       });
       setFormErrors({});
+      setRegulationData(null);
       setShowCreateModal(false);
     } catch (error) {
       console.error('Error creating policy:', error);
@@ -294,7 +333,7 @@ const PoliciesPage: React.FC = () => {
 
           {/* Create Button */}
           <button
-            onClick={() => setShowCreateModal(true)}
+            onClick={() => setShowRegulationWizard(true)}
             className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 rounded-xl transition-all text-white font-medium tracking-tight uppercase shadow-lg shadow-violet-500/20"
           >
             <Plus className="w-5 h-5" />
@@ -623,6 +662,14 @@ const PoliciesPage: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Regulation Wizard */}
+      {showRegulationWizard && (
+        <RegulationWizard 
+          onComplete={handleRegulationComplete}
+          onCancel={handleRegulationCancel}
+        />
+      )}
     </div>
   );
 };
