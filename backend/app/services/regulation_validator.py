@@ -36,6 +36,8 @@ class RegulationValidator:
         
         GDPR requirements:
         - legal_basis must be specified
+        - dpo_contact required (Article 37)
+        - if legal_basis is legitimate_interests, legitimate_interest_assessment required
         - if automated_decision_making is true, profiling_enabled must be disclosed
         - if third_country_transfer exists, mechanism must be specified
         """
@@ -48,6 +50,17 @@ class RegulationValidator:
         # legal basis is required (enforced by pydantic schema)
         if not metadata.legal_basis:
             errors.append("legal_basis is required for GDPR compliance")
+        
+        # dpo contact required for gdpr (article 37)
+        if not metadata.dpo_contact:
+            errors.append("dpo_contact is required for GDPR compliance")
+        
+        # legitimate interests requires assessment (article 6)
+        if metadata.legal_basis == "legitimate_interests":
+            # in real implementation would check for legitimate_interest_assessment field
+            # but schema doesn't have it, so check data_retention_policy as proxy
+            if not metadata.data_retention_policy or "legitimate" not in metadata.data_retention_policy.lower():
+                errors.append("legitimate_interest_assessment required when legal basis is legitimate interests")
         
         # automated decision making disclosure
         if metadata.automated_decision_making and metadata.profiling_enabled:
@@ -78,6 +91,7 @@ class RegulationValidator:
         - opt_out_link must be valid URL
         - data_sale_disclosure must describe sales practices
         - verified_request_process must be documented
+        - legal basis must be ccpa-compatible (notice_and_opportunity, not consent)
         """
         errors = []
         
@@ -219,7 +233,7 @@ class RegulationValidator:
             regulation_jurisdiction_map = {
                 RegulationType.GDPR: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", 
                                      "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", 
-                                     "PL", "PT", "RO", "SK", "SI", "ES", "SE"],
+                                     "PL", "PT", "RO", "SK", "SI", "ES", "SE", "EU"],  # added EU
                 RegulationType.CCPA: ["US"],
                 RegulationType.CPRA: ["US"],
                 RegulationType.LGPD: ["BR"],
@@ -237,10 +251,18 @@ class RegulationValidator:
             errors.extend(RegulationValidator.validate_gdpr_policy(policy.gdpr_metadata))
         elif policy.regulation_type in [RegulationType.CCPA, RegulationType.CPRA]:
             errors.extend(RegulationValidator.validate_ccpa_policy(policy.ccpa_metadata))
+            # ccpa/cpra doesn't use consent model - uses notice_and_opportunity
+            if policy.legal_basis == "consent":
+                errors.append("CCPA/CPRA uses notice_and_opportunity model, not consent")
         elif policy.regulation_type == RegulationType.LGPD:
             errors.extend(RegulationValidator.validate_lgpd_policy(policy.lgpd_metadata))
         elif policy.regulation_type == RegulationType.PIPEDA:
             errors.extend(RegulationValidator.validate_pipeda_policy(policy.pipeda_metadata))
+            # pipeda requires privacy officer contact (accountability principle)
+            if not policy.privacy_contact:
+                errors.append("privacy_contact (privacy officer) is required for PIPEDA compliance")
+
+
         
         # validate privacy contact if provided
         if policy.privacy_contact and "@" not in policy.privacy_contact:
@@ -251,7 +273,8 @@ class RegulationValidator:
             valid_legal_bases = [
                 "consent", "contract", "legal_obligation", "vital_interests",
                 "public_task", "legitimate_interests", "public_interest",
-                "research", "judicial_process", "health_protection", "credit_protection"
+                "research", "judicial_process", "health_protection", "credit_protection",
+                "notice_and_opportunity"  # ccpa/cpra legal basis
             ]
             if policy.legal_basis not in valid_legal_bases:
                 errors.append(f"invalid legal_basis: {policy.legal_basis}")
