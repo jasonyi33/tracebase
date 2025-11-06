@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Plus, Search, Filter, CheckCircle, Clock, AlertCircle, Eye, Edit, Trash2, ChevronRight } from 'lucide-react';
+import { FileText, Plus, Search, Filter, CheckCircle, Clock, AlertCircle, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolicies } from '../hooks/usePolicies';
 import type { ConsentPolicy } from '../types';
@@ -7,11 +7,52 @@ import { policySchema, getZodErrors } from '../utils/validation';
 import RegulationWizard from '../components/RegulationWizard';
 import type { RegulationFormData } from '../components/RegulationWizard';
 
+// regulation metadata for badges and colors
+const REGULATION_METADATA: Record<string, { name: string; color: string; emoji: string; jurisdictionName: string }> = {
+  GDPR: {
+    name: 'General Data Protection Regulation',
+    color: '#3b82f6',
+    emoji: '🇪🇺',
+    jurisdictionName: 'European Union & EEA'
+  },
+  CCPA: {
+    name: 'California Consumer Privacy Act',
+    color: '#10b981',
+    emoji: '🇺🇸',
+    jurisdictionName: 'California, USA'
+  },
+  CPRA: {
+    name: 'California Privacy Rights Act',
+    color: '#059669',
+    emoji: '🇺🇸',
+    jurisdictionName: 'California, USA'
+  },
+  LGPD: {
+    name: 'Lei Geral de Proteção de Dados',
+    color: '#eab308',
+    emoji: '🇧🇷',
+    jurisdictionName: 'Brazil'
+  },
+  PIPEDA: {
+    name: 'Personal Information Protection and Electronic Documents Act',
+    color: '#a855f7',
+    emoji: '🇨🇦',
+    jurisdictionName: 'Canada'
+  },
+  UNSPECIFIED: {
+    name: 'No Specific Regulation',
+    color: '#6b7280',
+    emoji: '🌐',
+    jurisdictionName: 'Global'
+  }
+};
+
 const PoliciesPage: React.FC = () => {
-  const { policies, isLoading, error, createPolicy, updatePolicy } = usePolicies();
+  const { policies, isLoading, error, createPolicy } = usePolicies();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive'>('all');
+  const [filterRegulation, setFilterRegulation] = useState<string>('all');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showRegulationWizard, setShowRegulationWizard] = useState(false);
   const [regulationData, setRegulationData] = useState<RegulationFormData | null>(null);
@@ -44,7 +85,12 @@ const PoliciesPage: React.FC = () => {
       filterStatus === 'active' ? policy.is_active :
       !policy.is_active;
 
-    return matchesSearch && matchesStatus;
+    const matchesRegulation = 
+      filterRegulation === 'all' ? true :
+      filterRegulation === 'unspecified' ? (!policy.regulation_type || policy.regulation_type === 'UNSPECIFIED') :
+      policy.regulation_type === filterRegulation;
+
+    return matchesSearch && matchesStatus && matchesRegulation;
   });
 
   const handlePolicyClick = (policy: ConsentPolicy) => {
@@ -329,6 +375,21 @@ const PoliciesPage: React.FC = () => {
               <option value="active">Active Only</option>
               <option value="inactive">Inactive Only</option>
             </select>
+
+            {/* regulation filter */}
+            <select
+              value={filterRegulation}
+              onChange={(e) => setFilterRegulation(e.target.value)}
+              className="px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all tracking-tight"
+            >
+              <option value="all">All Regulations</option>
+              <option value="GDPR">🇪🇺 GDPR</option>
+              <option value="CCPA">🇺🇸 CCPA</option>
+              <option value="CPRA">🇺🇸 CPRA</option>
+              <option value="LGPD">🇧🇷 LGPD</option>
+              <option value="PIPEDA">🇨🇦 PIPEDA</option>
+              <option value="unspecified">🌐 No Regulation</option>
+            </select>
           </div>
 
           {/* Create Button */}
@@ -346,11 +407,11 @@ const PoliciesPage: React.FC = () => {
           <div className="rounded-3xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-12 text-center">
             <FileText className="w-16 h-16 text-white/20 mx-auto mb-4" />
             <p className="text-white/60 text-lg mb-6 tracking-tight">
-              {searchQuery || filterStatus !== 'all'
+              {searchQuery || filterStatus !== 'all' || filterRegulation !== 'all'
                 ? 'No policies match your search criteria'
                 : 'No policies created yet'}
             </p>
-            {!searchQuery && filterStatus === 'all' && (
+            {!searchQuery && filterStatus === 'all' && filterRegulation === 'all' && (
               <button
                 onClick={() => setShowCreateModal(true)}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 rounded-xl transition-all text-white font-medium tracking-tight uppercase shadow-lg shadow-violet-500/20"
@@ -379,6 +440,42 @@ const PoliciesPage: React.FC = () => {
                 </div>
 
                 <div className="relative z-10 p-6">
+                  {/* regulation badge in top-right corner */}
+                  {policy.regulation_type && policy.regulation_type !== 'UNSPECIFIED' && (
+                    <div className="absolute top-4 right-4 group/badge">
+                      <div 
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg border backdrop-blur-sm transition-all duration-300"
+                        style={{ 
+                          backgroundColor: `${REGULATION_METADATA[policy.regulation_type]?.color}15`,
+                          borderColor: `${REGULATION_METADATA[policy.regulation_type]?.color}40`
+                        }}
+                      >
+                        <span className="text-lg">{REGULATION_METADATA[policy.regulation_type]?.emoji}</span>
+                        <span 
+                          className="text-xs font-semibold tracking-wider uppercase"
+                          style={{ color: REGULATION_METADATA[policy.regulation_type]?.color }}
+                        >
+                          {policy.regulation_type}
+                        </span>
+                      </div>
+                      
+                      {/* tooltip on hover */}
+                      <div className="absolute top-full right-0 mt-2 w-64 p-3 bg-gray-900 border border-gray-700 rounded-lg shadow-xl opacity-0 invisible group-hover/badge:opacity-100 group-hover/badge:visible transition-all duration-200 z-50">
+                        <p className="text-xs font-semibold text-white mb-1">
+                          {REGULATION_METADATA[policy.regulation_type]?.name}
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          {REGULATION_METADATA[policy.regulation_type]?.jurisdictionName}
+                        </p>
+                        {policy.jurisdictions && policy.jurisdictions.length > 0 && (
+                          <p className="text-xs text-gray-500 mt-1">
+                            Jurisdictions: {policy.jurisdictions.join(', ')}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
