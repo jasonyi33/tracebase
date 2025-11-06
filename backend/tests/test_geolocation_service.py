@@ -15,7 +15,7 @@ def geo_service():
 class TestGeolocationDetection:
     """Test IP geolocation detection"""
     
-    @patch('app.services.geolocation_service.requests.get')
+    @patch('app.services.geolocation.requests.get')
     def test_detect_jurisdiction_eu(self, mock_get, geo_service):
         """Test detecting EU jurisdiction"""
         mock_response = Mock()
@@ -35,7 +35,7 @@ class TestGeolocationDetection:
         assert result["suggested_regulation"] == "GDPR"
         assert "EU" in result["jurisdictions"]
     
-    @patch('app.services.geolocation_service.requests.get')
+    @patch('app.services.geolocation.requests.get')
     def test_detect_jurisdiction_california(self, mock_get, geo_service):
         """Test detecting California jurisdiction"""
         mock_response = Mock()
@@ -56,7 +56,7 @@ class TestGeolocationDetection:
         assert result["suggested_regulation"] == "CCPA"
         assert "US-CA" in result["jurisdictions"]
     
-    @patch('app.services.geolocation_service.requests.get')
+    @patch('app.services.geolocation.requests.get')
     def test_detect_jurisdiction_brazil(self, mock_get, geo_service):
         """Test detecting Brazil jurisdiction"""
         mock_response = Mock()
@@ -75,7 +75,7 @@ class TestGeolocationDetection:
         assert result["suggested_regulation"] == "LGPD"
         assert "BR" in result["jurisdictions"]
     
-    @patch('app.services.geolocation_service.requests.get')
+    @patch('app.services.geolocation.requests.get')
     def test_detect_jurisdiction_canada(self, mock_get, geo_service):
         """Test detecting Canada jurisdiction"""
         mock_response = Mock()
@@ -94,7 +94,7 @@ class TestGeolocationDetection:
         assert result["suggested_regulation"] == "PIPEDA"
         assert "CA" in result["jurisdictions"]
     
-    @patch('app.services.geolocation_service.requests.get')
+    @patch('app.services.geolocation.requests.get')
     def test_detect_jurisdiction_api_failure(self, mock_get, geo_service):
         """Test handling API failure"""
         mock_get.side_effect = Exception("API error")
