@@ -70,6 +70,19 @@ class Tracebase {
   }
   
   /**
+   * Revoke multiple specific consents in a batch operation
+   * @param consentIds - Array of consent IDs to revoke
+   * @param reason - Optional reason for revocation
+   * @returns Promise resolving to array of revocation responses
+   */
+  async batchRevokeConsent(consentIds: string[], reason?: string): Promise<RevocationResponse[]> {
+    if (!this.client) {
+      throw new Error('SDK not initialized. Call init() first');
+    }
+    return this.client.batchRevokeConsent(consentIds, reason);
+  }
+  
+  /**
    * Show the consent modal UI
    * @param options - Configuration for the modal
    * @returns Promise resolving to the consent selection or null if declined

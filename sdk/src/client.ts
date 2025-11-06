@@ -426,6 +426,53 @@ export class TracebaseClient {
   }
   
   /**
+   * Revoke multiple specific consents (batch operation)
+   * 
+   * Revokes an array of consent IDs in a single operation. Useful for batch
+   * processing revocations across different users or targeted consent removal.
+   * Supports offline queue for network resilience.
+   * 
+   * @param consentIds - Array of consent IDs to revoke
+   * @param reason - Optional reason for revocation (e.g., 'policy_update', 'user_request')
+   * @returns Promise resolving to array of revocation responses
+   * 
+   * @throws {Error} If consentIds is empty or invalid
+   * @throws {TracebaseError} If request fails
+   * 
+   * @example
+   * ```typescript
+   * // Revoke multiple consents at once
+   * const consentIds = ['consent-1', 'consent-2', 'consent-3'];
+   * const revocations = await client.batchRevokeConsent(
+   *   consentIds,
+   *   'policy_update'
+   * );
+   * 
+   * console.log(`Revoked ${revocations.length} consents`);
+   * revocations.forEach(r => {
+   *   console.log(`${r.consent_id}: ${r.status}`);
+   * });
+   * ```
+   */
+  async batchRevokeConsent(consentIds: string[], reason?: string): Promise<RevocationResponse[]> {
+    if (!consentIds || !Array.isArray(consentIds) || consentIds.length === 0) {
+      throw new Error('consentIds must be a non-empty array');
+    }
+    
+    const response = await this.api.post('/consents/batch-revoke', {
+      consent_ids: consentIds,
+      reason
+    });
+    
+    return response.data.map((revoked: any) => ({
+      consent_id: revoked.consent_id,
+      revoked: true,
+      revoked_at: revoked.revoked_at,
+      status: 'revoked'
+    }));
+  }
+  
+  /**
    * Get a consent policy by ID
    * 
    * Retrieves policy details including available purposes, data types, and
