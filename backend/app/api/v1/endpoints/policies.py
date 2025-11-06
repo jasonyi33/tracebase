@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
 import copy
 import threading
-from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse
+from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse, RegulationType
 from app.services.policy_service import PolicyService
+from app.services.regulation_validator import RegulationValidator
 from app.core.security import get_secret_key
 from app.core.config import settings
 from starlette import status
@@ -81,10 +82,12 @@ def get_initial_mock_policies():
 @router.post("/policies", response_model=PolicyResponse, status_code=status.HTTP_201_CREATED)
 async def create_policy(policy_data: PolicyCreate):
     """
-    Create a new consent policy.
+    Create a new consent policy with regulation support.
 
     In development mode, this creates a mock policy without requiring authentication.
     In production, this would require a secret API key for authentication.
+    
+    Supports GDPR, CCPA/CPRA, LGPD, and PIPEDA regulations with specific metadata validation.
     """
     if not USE_MOCK_STORAGE:
         raise HTTPException(
@@ -93,7 +96,20 @@ async def create_policy(policy_data: PolicyCreate):
         )
     
     try:
-        # Create new policy object
+        # validate regulation-specific requirements
+        validation_result = RegulationValidator.validate_policy(policy_data)
+        
+        if not validation_result["is_valid"]:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "message": "regulation validation failed",
+                    "errors": validation_result["errors"],
+                    "warnings": validation_result["warnings"]
+                }
+            )
+        
+        # create new policy object with regulation metadata
         new_policy = {
             "id": str(uuid.uuid4()),
             "company_id": MOCK_COMPANY_ID,
@@ -103,27 +119,47 @@ async def create_policy(policy_data: PolicyCreate):
             "available_purposes": policy_data.available_purposes,
             "available_data_types": policy_data.available_data_types,
             "retention_periods": policy_data.retention_periods,
+            
+            # regulation fields
+            "regulation_type": policy_data.regulation_type.value if policy_data.regulation_type else "UNSPECIFIED",
+            "jurisdictions": policy_data.jurisdictions or [],
+            "legal_basis": policy_data.legal_basis,
+            "privacy_contact": policy_data.privacy_contact,
+            
+            # regulation-specific metadata (convert to dict for JSON storage)
+            "gdpr_metadata": policy_data.gdpr_metadata.model_dump() if policy_data.gdpr_metadata else None,
+            "ccpa_metadata": policy_data.ccpa_metadata.model_dump() if policy_data.ccpa_metadata else None,
+            "lgpd_metadata": policy_data.lgpd_metadata.model_dump() if policy_data.lgpd_metadata else None,
+            "pipeda_metadata": policy_data.pipeda_metadata.model_dump() if policy_data.pipeda_metadata else None,
+            
             "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "is_active": True
         }
 
-        # Add to mock storage
+        # add to mock storage
         with _mock_data_lock:
             policies = get_initial_mock_policies()
             policies.append(new_policy)
             
-            # Initialize version history for this policy
+            # initialize version history for this policy
             mock_policy_versions[new_policy["id"]] = [new_policy.copy()]
 
-        logger.info(f"Created new policy: {new_policy['name']}")
+        logger.info(f"created new {new_policy['regulation_type']} policy: {new_policy['name']}")
+        
+        # log warnings if any
+        if validation_result["warnings"]:
+            logger.warning(f"policy created with warnings: {validation_result['warnings']}")
+        
         return new_policy
 
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.exception("Error creating policy")
+        logger.exception("error creating policy")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to create policy: {str(e)}"
+            detail=f"failed to create policy: {str(e)}"
         ) from e
 
 @router.get("/policies")
