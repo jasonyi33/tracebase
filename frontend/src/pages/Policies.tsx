@@ -553,14 +553,150 @@ const PoliciesPage: React.FC = () => {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-gradient-to-br from-gray-900 to-black border border-violet-500/30 rounded-3xl p-8 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto"
+              className="bg-gradient-to-br from-gray-900 to-black border border-violet-500/30 rounded-3xl p-8 max-w-3xl w-full shadow-2xl max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 className="text-2xl font-bold text-white mb-6 tracking-tight">Policy Details</h2>
-              <p className="text-white/70 tracking-tight">Policy details modal - Coming soon!</p>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-white tracking-tight">Policy Details</h2>
+                <button
+                  onClick={() => setShowDetailsModal(false)}
+                  className="text-white/40 hover:text-white/70 transition-colors"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-6">
+                {/* Policy Name */}
+                <div>
+                  <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-1">Name</label>
+                  <p className="text-white text-lg font-semibold tracking-tight">{selectedPolicy.name}</p>
+                </div>
+
+                {/* Description */}
+                <div>
+                  <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-1">Description</label>
+                  <p className="text-white/80 tracking-tight">{selectedPolicy.description}</p>
+                </div>
+
+                {/* Version & Status */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-1">Version</label>
+                    <p className="text-white tracking-tight">{selectedPolicy.version}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-1">Status</label>
+                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${
+                      selectedPolicy.is_active
+                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                        : 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
+                    }`}>
+                      {selectedPolicy.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Regulation Info */}
+                {selectedPolicy.regulation_type && selectedPolicy.regulation_type !== 'UNSPECIFIED' && (
+                  <div className="bg-white/5 border border-white/10 rounded-xl p-4">
+                    <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-3">Regulation Compliance</label>
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3">
+                        <span className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${
+                          REGULATION_METADATA[selectedPolicy.regulation_type]?.color || 'bg-gray-600'
+                        }`}>
+                          {REGULATION_METADATA[selectedPolicy.regulation_type]?.emoji} {selectedPolicy.regulation_type}
+                        </span>
+                        <span className="text-white/70 text-sm tracking-tight">
+                          {REGULATION_METADATA[selectedPolicy.regulation_type]?.name}
+                        </span>
+                      </div>
+                      
+                      {selectedPolicy.legal_basis && (
+                        <div>
+                          <span className="text-white/50 text-sm">Legal Basis:</span>
+                          <span className="text-white ml-2 text-sm tracking-tight">{selectedPolicy.legal_basis}</span>
+                        </div>
+                      )}
+                      
+                      {selectedPolicy.jurisdictions && selectedPolicy.jurisdictions.length > 0 && (
+                        <div>
+                          <span className="text-white/50 text-sm">Jurisdictions:</span>
+                          <div className="flex flex-wrap gap-2 mt-1">
+                            {selectedPolicy.jurisdictions.map((j) => (
+                              <span key={j} className="px-2 py-1 bg-white/10 rounded text-xs text-white/80 tracking-tight">
+                                {j}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {selectedPolicy.privacy_contact && (
+                        <div>
+                          <span className="text-white/50 text-sm">Privacy Contact:</span>
+                          <span className="text-white ml-2 text-sm tracking-tight">{selectedPolicy.privacy_contact}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Purposes */}
+                <div>
+                  <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-2">Purposes</label>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedPolicy.available_purposes.map((purpose) => (
+                      <span key={purpose} className="px-3 py-1.5 bg-violet-500/20 text-violet-300 rounded-lg text-sm tracking-tight border border-violet-500/30">
+                        {purpose}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Data Types */}
+                <div>
+                  <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-2">Data Types</label>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedPolicy.available_data_types.map((dataType) => (
+                      <span key={dataType} className="px-3 py-1.5 bg-blue-500/20 text-blue-300 rounded-lg text-sm tracking-tight border border-blue-500/30">
+                        {dataType}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Retention Periods */}
+                <div>
+                  <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-2">Retention Periods</label>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedPolicy.retention_periods.map((period) => (
+                      <span key={period} className="px-3 py-1.5 bg-amber-500/20 text-amber-300 rounded-lg text-sm tracking-tight border border-amber-500/30">
+                        {period}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Timestamps */}
+                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10">
+                  <div>
+                    <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-1">Created</label>
+                    <p className="text-white/70 text-sm tracking-tight">{new Date(selectedPolicy.created_at).toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-white/50 uppercase tracking-wider mb-1">Updated</label>
+                    <p className="text-white/70 text-sm tracking-tight">{new Date(selectedPolicy.updated_at).toLocaleString()}</p>
+                  </div>
+                </div>
+              </div>
+
               <button
                 onClick={() => setShowDetailsModal(false)}
-                className="mt-6 px-6 py-3 bg-white/5 hover:bg-white/10 rounded-xl transition-colors text-white font-medium tracking-tight uppercase"
+                className="mt-8 w-full px-6 py-3 bg-white/5 hover:bg-white/10 rounded-xl transition-colors text-white font-medium tracking-tight uppercase"
               >
                 Close
               </button>
