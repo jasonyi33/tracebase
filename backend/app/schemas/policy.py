@@ -58,8 +58,8 @@ class GDPRMetadata(BaseModel):
 
 # CCPA/CPRA-specific metadata schema
 class CCPAMetadata(BaseModel):
-    do_not_sell_link: HttpUrl = Field(..., description="do not sell my info link")
-    opt_out_link: HttpUrl = Field(..., description="opt-out request link")
+    do_not_sell_link: Optional[HttpUrl] = Field(None, description="do not sell my info link")
+    opt_out_link: Optional[HttpUrl] = Field(None, description="opt-out request link")
     data_sale_disclosure: str = Field(..., description="disclosure of data sale practices")
     third_party_categories: List[str] = Field(default_factory=list, description="categories of third parties")
     financial_incentive_terms: Optional[str] = Field(None, description="financial incentive program terms")

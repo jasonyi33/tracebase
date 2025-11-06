@@ -147,10 +147,10 @@ class TestCCPAValidation:
             regulation_type="CCPA",
             legal_basis="notice_and_opportunity",
             ccpa_metadata=CCPAMetadata(
-                do_not_sell_link="https://example.com/do-not-sell",
+                do_not_sell_link=None,
                 opt_out_link="https://example.com/opt-out",
-                data_sale_disclosure="We may sell personal information",
-                verified_request_process="Submit via privacy portal"
+                data_sale_disclosure="We may sell your personal information to third parties for marketing purposes and analytics",
+                verified_request_process="Submit your verified request via our privacy portal using your account credentials"
             )
         )
         
