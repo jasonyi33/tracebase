@@ -84,6 +84,8 @@ function App() {
           </Route>
           
           {/* Public verification page */}
+          <Route path="/proof/:consentId" element={<ProofPage />} />
+          {/* Legacy route for backwards compatibility */}
           <Route path="/verify/:consentId" element={<ProofPage />} />
           
           {/* Redirect root to login - dashboard is protected */}
