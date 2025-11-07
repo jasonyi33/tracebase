@@ -5,9 +5,12 @@ This is the JavaScript SDK for the Tracebase consent management platform. It pro
 ## Features
 
 - Record user consent for data collection and processing
+- Automatic regulation detection based on user location (GDPR, CCPA/CPRA, LGPD, PIPEDA)
+- Regulation-aware consent modal with jurisdiction-specific UI adaptation
 - Offline queue for consent recording when network is unavailable
 - Consent verification against blockchain records
 - Modal UI component for collecting consent preferences
+- Geolocation-based jurisdiction detection with 24-hour caching
 - TypeScript support with full type definitions
 
 ## Installation
@@ -79,6 +82,10 @@ console.log(`Consent revoked at: ${revokedConsent.revoked_at}`);
 
 ### Consent Modal UI
 
+The SDK provides a customizable consent modal that automatically adapts to applicable privacy regulations.
+
+#### Basic Usage
+
 ```typescript
 import { ConsentModal } from "@tracebase/sdk";
 
@@ -146,6 +153,169 @@ if (userSelection) {
   // User cancelled or closed the modal
   console.log("User declined to provide consent preferences");
 }
+```
+
+#### Automatic Regulation Detection
+
+Enable automatic jurisdiction detection and regulation-specific UI adaptation:
+
+```typescript
+import { ConsentModal } from "@tracebase/sdk";
+
+const modal = new ConsentModal({
+  userId: "user_123",
+  policyId: "policy_456",
+  purposes: [
+    { id: "ml_training", label: "AI Training" },
+    { id: "analytics", label: "Analytics" }
+  ],
+  dataTypes: [
+    { id: "chat_messages", label: "Chat Messages" }
+  ],
+  // enable automatic regulation detection
+  autoDetectRegulation: true,
+  apiUrl: "https://api.tracebase.io"
+});
+
+// modal automatically detects user's location and adapts UI
+const selection = await modal.show();
+
+// selection includes detected regulation and jurisdiction
+console.log("Detected regulation:", selection.regulation);  // "GDPR", "CCPA", "LGPD", or "PIPEDA"
+console.log("Jurisdiction:", selection.jurisdiction);  // "EU", "US", "BR", "CA"
+```
+
+#### Manual Regulation Selection
+
+Explicitly specify the regulation to use:
+
+```typescript
+// GDPR modal (explicit consent required)
+const gdprModal = new ConsentModal({
+  regulation: "GDPR",
+  title: "Cookie & Data Consent (GDPR)",
+  description: "We respect your privacy. Please select which data processing purposes you consent to.",
+  // GDPR-specific configuration automatically applied
+  // - No "Do Not Sell" toggle
+  // - Emphasis on explicit consent
+  // - Granular purpose selection
+});
+
+// CCPA modal (opt-out model)
+const ccpaModal = new ConsentModal({
+  regulation: "CCPA",
+  title: "Your Privacy Rights (CCPA)",
+  description: "California residents have the right to opt out of the sale of personal information.",
+  showDoNotSellToggle: true,
+  // CCPA-specific configuration automatically applied
+});
+
+// LGPD modal (Brazilian privacy law)
+const lgpdModal = new ConsentModal({
+  regulation: "LGPD",
+  title: "Consentimento de Dados (LGPD)",
+  description: "Respeitamos sua privacidade sob a LGPD.",
+});
+
+// PIPEDA modal (Canadian privacy law)
+const pipedaModal = new ConsentModal({
+  regulation: "PIPEDA",
+  title: "Privacy Consent (PIPEDA)",
+  description: "We are committed to protecting your personal information under PIPEDA.",
+});
+```
+
+### Geolocation Detection
+
+The SDK includes automatic geolocation detection to identify user jurisdiction and recommend applicable regulations.
+
+#### Basic Geolocation Detection
+
+```typescript
+import { GeolocationDetector } from "@tracebase/sdk";
+
+const detector = new GeolocationDetector("https://api.tracebase.io");
+
+// detect user's location and recommended regulation
+const location = await detector.detect();
+
+console.log("Country:", location.country);
+console.log("Jurisdiction:", location.jurisdiction);
+console.log("Recommended regulation:", location.regulation_recommended);  // "GDPR", "CCPA", etc.
+console.log("Confidence:", location.confidence);  // "high", "medium", "low"
+```
+
+#### Caching and Performance
+
+Geolocation results are automatically cached for 24 hours to minimize API calls:
+
+```typescript
+const detector = new GeolocationDetector("https://api.tracebase.io");
+
+// first call - fetches from API
+const location1 = await detector.detect();
+
+// subsequent calls - uses cached result
+const location2 = await detector.detect();  // returns instantly from cache
+
+// manually clear cache
+detector.clearCache();
+
+// force fresh detection bypassing cache
+const freshLocation = await detector.refresh();
+```
+
+#### Using Geolocation with Consent Recording
+
+```typescript
+import { TracebaseClient, GeolocationDetector } from "@tracebase/sdk";
+
+const client = new TracebaseClient({ apiKey: "your_api_key" });
+const detector = new GeolocationDetector("https://api.tracebase.io");
+
+// detect user's regulation
+const location = await detector.detect();
+
+// record consent with jurisdiction metadata
+const consent = await client.recordConsent({
+  user_id: "user_123",
+  policy_id: "policy_456",
+  purposes: ["ml_training"],
+  data_types: ["chat_messages"],
+  regulation: location.regulation_recommended,
+  jurisdiction: location.jurisdiction
+});
+
+console.log(`Consent recorded for ${location.regulation_recommended} compliance`);
+```
+
+### Supported Regulations
+
+The SDK supports the following privacy regulations:
+
+- **GDPR (General Data Protection Regulation)**: European Union
+  - Requires explicit consent
+  - Granular purpose selection
+  - Right to withdraw consent
+  - DPO contact requirements
+
+- **CCPA/CPRA (California Consumer Privacy Act)**: California, USA
+  - Opt-out model for data sales
+  - "Do Not Sell My Personal Information" toggle
+  - Verified request process
+  - Notice at collection
+
+- **LGPD (Lei Geral de Proteção de Dados)**: Brazil
+  - Similar to GDPR with Brazilian context
+  - DPO designation required
+  - Lawful basis tracking
+  - Data subject rights
+
+- **PIPEDA (Personal Information Protection and Electronic Documents Act)**: Canada
+  - Privacy officer designation
+  - Express/implied consent types
+  - Meaningful consent requirements
+  - Right to access personal information
 ```
 
 ### Verifying Consent
