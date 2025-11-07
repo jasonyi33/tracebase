@@ -42,6 +42,17 @@ export const ConsentStatus = {
 
 export type ConsentStatus = typeof ConsentStatus[keyof typeof ConsentStatus];
 
+// Multi-regulation types
+export const RegulationType = {
+  GDPR: 'GDPR',
+  CCPA: 'CCPA',
+  LGPD: 'LGPD',
+  PIPEDA: 'PIPEDA',
+  UNSPECIFIED: 'UNSPECIFIED',
+} as const;
+
+export type RegulationType = typeof RegulationType[keyof typeof RegulationType];
+
 export interface ConsentRecord {
   consent_id: string;
   user_id: string;
@@ -62,6 +73,13 @@ export interface ConsentRecord {
   revoked_at: string | null;
   revocation_reason: string | null;
   expires_at: string | null;
+
+  // Multi-regulation fields
+  regulation_context?: string[];
+  user_jurisdiction?: string;
+  consent_mechanism?: string;
+  granular_permissions?: Record<string, any>;
+  consent_evidence?: Record<string, any>;
 }
 
 export interface ConsentPolicy {
@@ -76,6 +94,131 @@ export interface ConsentPolicy {
   created_at: string;
   updated_at: string;
   is_active: boolean;
+
+  // Multi-regulation fields
+  regulation_type?: RegulationType;
+  legal_basis?: string;
+  is_sensitive_data?: boolean;
+  minimum_consent_age?: number;
+  user_rights?: string[];
+  applicable_jurisdictions?: string[];
+  privacy_notice_url?: string;
+  privacy_contact_email?: string;
+  effective_date?: string;
+  last_reviewed_date?: string;
+
+  // Regulation-specific metadata
+  gdpr_metadata?: GDPRMetadata;
+  ccpa_metadata?: CCPAMetadata;
+  lgpd_metadata?: LGPDMetadata;
+  pipeda_metadata?: PIPEDAMetadata;
+  compliance_metadata?: Record<string, any>;
+}
+
+// GDPR-specific metadata
+export interface GDPRMetadata {
+  special_category_data?: {
+    is_special_category: boolean;
+    categories?: string[];
+    safeguards?: string;
+  };
+  dpo_contact?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+  };
+  cross_border_transfers?: {
+    enabled: boolean;
+    mechanism?: string;
+    destination_countries?: string[];
+    safeguards?: string;
+  };
+  legitimate_interest_assessment?: {
+    necessity?: string;
+    balancing_test?: string;
+    data_subject_interests?: string;
+  };
+  automated_decision_making?: {
+    exists: boolean;
+    logic?: string;
+    significance?: string;
+    safeguards?: string;
+  };
+}
+
+// CCPA-specific metadata
+export interface CCPAMetadata {
+  personal_info_categories?: string[];
+  business_purposes?: string[];
+  sale_of_personal_info?: {
+    is_sold: boolean;
+    categories_sold?: string[];
+    third_parties?: string[];
+  };
+  sharing_for_ads?: {
+    is_shared: boolean;
+    categories_shared?: string[];
+  };
+  do_not_sell_mechanism?: {
+    webpage_url?: string;
+    toll_free_number?: string;
+  };
+  gpc_honored?: boolean;
+  service_providers?: Array<{
+    name: string;
+    purpose: string;
+  }>;
+}
+
+// LGPD-specific metadata
+export interface LGPDMetadata {
+  sensitive_data_categories?: string[];
+  data_protection_officer?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+  };
+  international_transfers?: {
+    countries?: string[];
+    adequacy_decision?: boolean;
+    safeguards?: string;
+  };
+  children_data?: {
+    collects_children_data: boolean;
+    parental_consent_mechanism?: string;
+  };
+  anpd_registration?: {
+    is_registered: boolean;
+    registration_number?: string;
+  };
+}
+
+// PIPEDA-specific metadata
+export interface PIPEDAMetadata {
+  consent_type?: {
+    type: 'express' | 'implied' | 'opt_out';
+    mechanism?: string;
+  };
+  accountability?: {
+    responsible_person?: string;
+    contact_email?: string;
+    policies_url?: string;
+  };
+  reasonable_purposes?: {
+    reasonableness_justification?: string;
+    identified_purposes?: string[];
+  };
+  third_party_disclosure?: {
+    disclosed_to_third_parties: boolean;
+    third_parties?: Array<{
+      name: string;
+      purpose: string;
+    }>;
+  };
+  safeguards?: {
+    security_measures?: string;
+    retention_policy?: string;
+  };
 }
 
 export interface ApiKey {

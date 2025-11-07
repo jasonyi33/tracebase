@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
-import { FileText, Plus, Search, Filter, CheckCircle, Clock, AlertCircle, Eye, Edit, Trash2, ChevronRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { FileText, Plus, Search, Filter, CheckCircle, Clock, AlertCircle, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolicies } from '../hooks/usePolicies';
 import type { ConsentPolicy } from '../types';
 import { policySchema, getZodErrors } from '../utils/validation';
+import { MigrationBanner } from '../components/policies/MigrationBanner';
+import { MigrationWizard } from '../components/policies/MigrationWizard';
 
 const PoliciesPage: React.FC = () => {
+  const navigate = useNavigate();
   const { policies, isLoading, error, createPolicy, updatePolicy } = usePolicies();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -13,6 +17,7 @@ const PoliciesPage: React.FC = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedPolicy, setSelectedPolicy] = useState<ConsentPolicy | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [showMigrationWizard, setShowMigrationWizard] = useState(false);
 
   // Form state for creating policy
   const [formData, setFormData] = useState({
@@ -28,6 +33,11 @@ const PoliciesPage: React.FC = () => {
   const availablePurposes = ['ml_training', 'analytics', 'product_improvement', 'marketing', 'data_sharing'];
   const availableDataTypes = ['chat_messages', 'voice_recordings', 'user_profile', 'usage_data', 'location_data'];
   const retentionPeriods = ['1_year', '2_years', '5_years', 'indefinite'];
+
+  // Get unmigrated policies (those with regulation_type='UNSPECIFIED' or missing regulation_type)
+  const unmigratedPolicies = policies.filter(
+    policy => !policy.regulation_type || policy.regulation_type === 'UNSPECIFIED'
+  );
 
   // Filter policies
   const filteredPolicies = policies.filter(policy => {
@@ -150,6 +160,19 @@ const PoliciesPage: React.FC = () => {
     return colors[purpose] || 'from-gray-500/20 to-gray-500/20 border-gray-500/30 text-gray-400';
   };
 
+  const handleMigratePolicy = async (policyId: string, migrationData: Partial<ConsentPolicy>) => {
+    // Call the update policy mutation with migration data
+    await updatePolicy.mutateAsync({
+      policyId: policyId,
+      data: migrationData
+    });
+  };
+
+  const handleMigrationComplete = () => {
+    setShowMigrationWizard(false);
+    // Policies will automatically refresh via usePolicies hook
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden flex items-center justify-center">
@@ -204,6 +227,13 @@ const PoliciesPage: React.FC = () => {
 
       {/* Content */}
       <div className="space-y-6 w-full px-4 relative z-10">
+        {/* Migration Banner */}
+        {unmigratedPolicies.length > 0 && (
+          <MigrationBanner
+            unmigratedCount={unmigratedPolicies.length}
+            onStartMigration={() => setShowMigrationWizard(true)}
+          />
+        )}
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -255,8 +285,8 @@ const PoliciesPage: React.FC = () => {
             <div className="relative z-10">
               <p className="text-sm text-white/60 uppercase tracking-wider mb-2 font-medium tracking-tight">Latest Version</p>
               <p className="text-5xl font-bold text-white tracking-tight">
-                v{policies.length > 0 
-                  ? policies.reduce((latest, p) => 
+                v{policies.length > 0
+                  ? policies.reduce((latest, p) =>
                       (p.version > latest ? p.version : latest), '1.0')
                   : '1.0'}
               </p>
@@ -294,7 +324,7 @@ const PoliciesPage: React.FC = () => {
 
           {/* Create Button */}
           <button
-            onClick={() => setShowCreateModal(true)}
+            onClick={() => navigate('/dashboard/policies/create/wizard')}
             className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 rounded-xl transition-all text-white font-medium tracking-tight uppercase shadow-lg shadow-violet-500/20"
           >
             <Plus className="w-5 h-5" />
@@ -313,7 +343,7 @@ const PoliciesPage: React.FC = () => {
             </p>
             {!searchQuery && filterStatus === 'all' && (
               <button
-                onClick={() => setShowCreateModal(true)}
+                onClick={() => navigate('/dashboard/policies/create/wizard')}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 rounded-xl transition-all text-white font-medium tracking-tight uppercase shadow-lg shadow-violet-500/20"
               >
                 <Plus className="w-5 h-5" />
@@ -402,6 +432,16 @@ const PoliciesPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Migration Wizard Modal */}
+      {showMigrationWizard && (
+        <MigrationWizard
+          unmigratedPolicies={unmigratedPolicies}
+          onComplete={handleMigrationComplete}
+          onCancel={() => setShowMigrationWizard(false)}
+          onMigratePolicy={handleMigratePolicy}
+        />
+      )}
 
       {/* Policy Details Modal - Placeholder */}
       <AnimatePresence>

@@ -21,6 +21,7 @@ import ProofPage from './pages/ProofPage';
 
 // Import components
 import ProtectedRoute from './components/common/ProtectedRoute';
+import RegulationWizard from './components/policies/RegulationWizard';
 
 // Create React Query client
 const queryClient = new QueryClient({
@@ -72,6 +73,7 @@ function App() {
               <Route index element={<DashboardHome />} />
               <Route path="api-keys" element={<ApiKeys />} />
               <Route path="policies" element={<Policies />} />
+              <Route path="policies/create/wizard" element={<RegulationWizard />} />
               <Route path="policies/create" element={<PolicyCreate />} />
               <Route path="policies/:policyId" element={<PolicyEdit />} />
               <Route path="consents" element={<Consents />} />

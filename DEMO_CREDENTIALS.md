@@ -5,7 +5,7 @@ For testing the Tracebase dashboard locally, use these credentials:
 ## Login Information
 
 **Email:** `demo@tracebase.io`
-**Password:** `demo123`
+**Password:** `demo1234`
 
 ## How It Works
 

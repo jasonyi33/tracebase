@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 
 from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth
 from app.api.v1.endpoints import settings as settings_router
+from app.api.v1.endpoints import geolocation, policies_enhanced
 from app.core.config import settings
 from app.db.database import get_supabase
 from app.services.mock_blockchain_service import MockBlockchainService
@@ -29,16 +30,16 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Log startup
-    logger.info("Starting Tracebase API server")
-    
+    logger.info("Starting Tracebase API server with multi-regulation support")
+
     try:
         # Initialize database connection
         supabase = get_supabase()
         logger.info("Connected to Supabase")
-        
+
         # Database connection is handled by supabase client
         logger.info("Database connection available")
-        
+
         # Initialize blockchain service (mock only for now)
         # Use direct mock service instead of going through the facade to avoid circular imports
         blockchain_service = MockBlockchainService()
@@ -50,10 +51,10 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.error(f"Error during application startup: {str(e)}")
         # Continue anyway - we'll handle errors in the API endpoints
-    
+
     # Yield control to FastAPI
     yield
-    
+
     # Shutdown services
     logger.info("Shutting down Tracebase API server")
     try:
@@ -65,7 +66,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Tracebase API",
-    description="Blockchain-verified consent management for AI companies",
+    description="Blockchain-verified consent management for AI companies with multi-regulation support",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -82,7 +83,16 @@ app.add_middleware(
 # Include API routers
 app.include_router(auth.router, prefix="/api/v1", tags=["auth"])
 app.include_router(consent.router, prefix="/api/v1", tags=["consents"])
+
+# Include both legacy and enhanced policy endpoints
+# Legacy policies endpoint for backward compatibility
 app.include_router(policies.router, prefix="/api/v1", tags=["policies"])
+# Enhanced policies endpoint with multi-regulation support (takes precedence)
+app.include_router(policies_enhanced.router, prefix="/api/v1", tags=["policies-enhanced"])
+
+# New geolocation endpoint for jurisdiction detection
+app.include_router(geolocation.router, prefix="/api/v1", tags=["geolocation"])
+
 app.include_router(verification.router, prefix="/api/v1", tags=["verification"])
 app.include_router(ccpa.router, prefix="/api/v1", tags=["ccpa"])
 app.include_router(api_keys.router, prefix="/api/v1", tags=["api-keys"])
@@ -93,13 +103,14 @@ app.include_router(settings_router.router, prefix="/api/v1/settings", tags=["set
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to Tracebase API - Blockchain-verified consent management"}
+    return {"message": "Welcome to Tracebase API - Blockchain-verified consent management with multi-regulation support"}
 
 @app.get("/health")
 def health_check():
     return {
         "status": "healthy",
         "version": "1.0.0",
+        "features": ["multi-regulation", "geolocation", "validation"],
         "timestamp": datetime.datetime.now().isoformat()
     }
 
