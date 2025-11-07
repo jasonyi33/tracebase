@@ -10,6 +10,7 @@
 **overall status:** mvp is 70-75% complete with core functionality implemented. major gaps are midnight blockchain integration, ci/cd pipeline, and production deployment.
 
 **critical path items:**
+
 1. midnight blockchain integration (currently using mocks)
 2. ci/cd pipeline setup
 3. production deployment configuration
@@ -22,6 +23,7 @@
 ### ✅ completed requirements
 
 #### consent collection sdk (fr-1 to fr-14)
+
 - **fr-1:** javascript sdk loadable via cdn - ✅ complete
   - files: `sdk/dist/index.umd.min.js` (14kb minified)
 - **fr-2:** sdk initialization with api key - ✅ complete
@@ -48,13 +50,15 @@
 - **fr-14:** batch revocation support - ⚠️ sdk method missing (backend implemented)
 
 #### backend api - authentication (fr-15 to fr-17)
+
 - **fr-15:** api key types (publishable/secret) - ✅ complete
   - files: `backend/app/core/security.py`
-  - prefixes: tb_live_pk_, tb_live_sk_, tb_test_pk_, tb_test_sk_
+  - prefixes: tb*live_pk*, tb*live_sk*, tb*test_pk*, tb*test_sk*
 - **fr-16:** authorization header authentication - ✅ complete
 - **fr-17:** test environment keys - ✅ complete
 
 #### backend api - consent endpoints (fr-18 to fr-22)
+
 - **fr-18:** post /api/v1/consent - ✅ complete
   - files: `backend/app/api/v1/endpoints/consent.py:create_consent()`
 - **fr-19:** get /api/v1/consent/:id - ✅ complete
@@ -63,6 +67,7 @@
 - **fr-22:** get /api/v1/consent (list with pagination) - ✅ complete
 
 #### backend api - policy endpoints (fr-23 to fr-27)
+
 - **fr-23:** post /api/v1/policies - ✅ complete
   - files: `backend/app/api/v1/endpoints/policies.py`
 - **fr-24:** get /api/v1/policies - ✅ complete
@@ -71,11 +76,13 @@
 - **fr-27:** automatic version incrementing - ✅ complete
 
 #### backend api - verification endpoints (fr-28 to fr-29)
+
 - **fr-28:** post /api/v1/verify/dataset - ✅ complete
   - files: `backend/app/api/v1/endpoints/verification.py`
 - **fr-29:** get /api/v1/verify/:consent_id - ✅ complete
 
 #### blockchain integration (fr-30 to fr-36)
+
 - **fr-30:** anchor to midnight blockchain - ⚠️ using mock
   - files: `backend/app/services/blockchain_service.py`
   - **status:** mock implementation only, real midnight integration pending
@@ -87,6 +94,7 @@
 - **fr-36:** revocation anchoring - ✅ complete
 
 #### dashboard (fr-37 to fr-80+)
+
 - **fr-37:** supabase auth - ✅ complete
   - files: `frontend/src/store/authStore.ts`
 - **fr-38:** user signup - ✅ complete
@@ -105,14 +113,12 @@
 
 1. **fr-33:** midnight migration script - not created
    - file needed: `backend/scripts/migrate_to_midnight.py`
-   
 2. **fr-14:** sdk batch revocation method - not implemented
    - sdk only has single revocation
-   
 3. **proof page:** public verification ui - not implemented
    - route /proof/:consent_id missing
-   
 4. **webhooks:** consent.created, consent.revoked events - not implemented
+
    - not in mvp scope but mentioned in tasklist post-mvp
 
 5. **python sdk:** not implemented (post-mvp)
@@ -130,18 +136,15 @@
   - docker-compose.yml exists
   - supabase integration complete
   - alembic migrations setup
-  
 - **task 2.0:** core backend api - ✅ complete
   - sqlalchemy models exist
   - pydantic schemas exist
   - api key authentication working
   - policy endpoints complete
   - consent endpoints complete
-  
 - **task 3.0:** verification & ccpa api - ✅ complete
   - dataset verification implemented
   - ccpa endpoints implemented (`backend/app/api/v1/endpoints/ccpa.py`)
-  
 - **task 4.0:** mock blockchain integration - ✅ complete
   - mock service implemented
   - batch anchoring with merkle trees
@@ -153,7 +156,6 @@
   - typescript sdk built and bundled
   - dist/ folder contains umd, esm bundles
   - offline queue with indexeddb
-  
 - **task 6.0:** sdk consent modal ui - ✅ complete
   - modal component implemented
   - ccpa-compliant ui
@@ -167,7 +169,6 @@
   - api client complete
   - zustand state management
   - missing: public proof page
-  
 - **task 9.0:** public proof pages - ❌ not started
   - /proof/:consent_id route missing
   - public verification ui missing
@@ -178,14 +179,12 @@
   - compact smart contract exists (`contracts/consent_anchor.compact`)
   - deployment script exists (`contracts/deploy.py`)
   - **blocker:** need to actually deploy and integrate
-  
 - **task 10.0:** integration testing & documentation - ⚠️ partial
   - unit tests exist (37 tests collected)
   - integration tests exist (batch_anchoring, consent_lifecycle, etc.)
-  - **gaps:** 
+  - **gaps:**
     - e2e tests with playwright not implemented
     - documentation incomplete
-  
 - **task 11.0:** deployment & launch - ❌ not started
   - railway.json exists
   - deployment scripts exist
@@ -200,6 +199,7 @@
 **total tests:** 37 collected
 
 **test files:**
+
 - `tests/test_blockchain_service.py` (6 tests)
 - `tests/test_geolocation_service.py` (14 tests)
 - `tests/test_regulation_validator.py` (number tbd)
@@ -209,10 +209,12 @@
 - `tests/integration/test_policy_versioning.py`
 
 **issues found and fixed:**
+
 - ✅ import path: `geolocation_service` → `geolocation`
 - ✅ mock patch paths corrected
 
 **pending issues:**
+
 - tests need to be run fully to check pass/fail status
 - async tests may have timing issues
 
@@ -236,7 +238,6 @@
    - replaces mock with real blockchain
    - required for production launch
    - estimated effort: 2-3 days
-   
 2. **#22: ci/cd pipeline setup** ⭐⭐⭐
    - critical for deployment automation
    - estimated effort: 1 day
@@ -247,7 +248,6 @@
    - playwright e2e tests
    - comprehensive coverage
    - estimated effort: 1-2 days
-   
 4. **#21: comprehensive documentation** ⭐⭐
    - update readme, api docs
    - deployment guides
@@ -258,7 +258,6 @@
 5. **#24: production deployment checklist** ⭐
    - railway deployment
    - depends on #19, #22
-   
 6. **#25: setup production monitoring** ⭐
    - monitoring scripts
    - alerting setup
@@ -268,11 +267,13 @@
 ## critical bugs found
 
 ### fixed bugs (committed)
+
 1. ✅ policies page blank screen - api response parsing issue
 2. ✅ geolocation import path in tests
 3. ✅ mock patch paths in geolocation tests
 
 ### potential bugs (needs investigation)
+
 1. pydantic deprecation warning: `FieldValidationInfo` → `ValidationInfo`
 2. pytest asyncio warning: `asyncio_default_fixture_loop_scope` unset
 3. test hanging issue when running full suite (needs timeout/debugging)
@@ -282,12 +283,14 @@
 ## file structure audit
 
 ### properly structured ✅
+
 - backend: fastapi app with proper routing, services, models
 - frontend: react with pages, components, hooks, api client
 - sdk: bundled for cdn with umd/esm formats
 - tests: unit and integration tests organized
 
 ### missing or incomplete ❌
+
 - `.github/workflows/ci.yml` - ci/cd pipeline
 - `frontend/tests/e2e/` - playwright e2e tests
 - `backend/scripts/migrate_to_midnight.py` - blockchain migration
@@ -300,16 +303,19 @@
 ### phase 1: stabilize current implementation (1-2 days)
 
 1. **run and fix all tests**
+
    - backend: pytest with full coverage
    - frontend: npm test
    - sdk: npm test
    - fix any failures
 
 2. **fix deprecation warnings**
+
    - pydantic fieldvalidationinfo
    - pytest asyncio config
 
 3. **verify all api endpoints work**
+
    - manual testing via postman/curl
    - check mock data flows correctly
 
@@ -318,11 +324,13 @@
 ### phase 2: complete missing features (2-3 days)
 
 5. **implement public proof page**
+
    - create `frontend/src/pages/ProofPage.tsx`
    - route: /proof/:consent_id
    - display blockchain verification details
 
 6. **setup ci/cd pipeline**
+
    - create `.github/workflows/ci.yml`
    - run tests on pr
    - deploy to railway on merge to main
@@ -333,10 +341,12 @@
 ### phase 3: midnight blockchain integration (2-3 days)
 
 8. **deploy compact smart contract**
+
    - deploy `contracts/consent_anchor.compact` to midnight testnet
    - verify contract on midnight explorer
 
 9. **integrate real midnight client**
+
    - update `blockchain_service.py` to use midnight sdk
    - test batch anchoring to real blockchain
 
@@ -347,10 +357,12 @@
 ### phase 4: testing & documentation (1-2 days)
 
 11. **implement e2e tests**
+
     - playwright tests for critical flows
     - auth, consent creation, verification
 
 12. **update documentation**
+
     - comprehensive readme
     - api documentation
     - deployment guide
@@ -363,6 +375,7 @@
 ### phase 5: production deployment (1 day)
 
 14. **deploy to railway**
+
     - backend + frontend + database
     - configure midnight connection
     - verify all services running
@@ -391,6 +404,7 @@
 **current status:** 70-75% complete
 
 **remaining work:**
+
 - stabilization: 1-2 days
 - missing features: 2-3 days
 - midnight integration: 2-3 days
@@ -400,6 +414,7 @@
 **total estimated:** 7-11 days to production-ready mvp
 
 **blockers:**
+
 - midnight blockchain integration (most complex)
 - ci/cd pipeline setup
 - comprehensive testing
@@ -411,12 +426,14 @@
 the tracebase mvp has strong foundational implementation with all core apis, dashboard pages, and sdk features working. the primary gap is the midnight blockchain integration, which is currently using mocks. with focused effort on the recommended action plan, the project can reach production-ready status within 7-11 days.
 
 **strengths:**
+
 - well-structured codebase
 - comprehensive api coverage
 - working dashboard and sdk
 - good test infrastructure
 
 **weaknesses:**
+
 - missing midnight blockchain integration
 - incomplete testing coverage
 - no ci/cd pipeline
