@@ -5,13 +5,13 @@ import uuid
 import threading
 from app.schemas.consent import ConsentCreate, ConsentResponse, ConsentDetail, ConsentRevoke, ConsentBatchRevoke, ConsentBatchRevokeResponse
 from app.services.consent_service import ConsentService
+from app.api.v1.deps import get_consent_service
 from app.core.security import get_api_key, get_secret_key
 import logging
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-consent_service = ConsentService()
 
 # Mock company ID (valid UUID for development)
 MOCK_COMPANY_ID = "12345678-1234-1234-1234-123456789012"
@@ -130,7 +130,8 @@ def get_initial_mock_consents():
 @router.post("/consent", response_model=ConsentResponse, status_code=status.HTTP_201_CREATED)
 async def create_consent(
     consent_data: ConsentCreate,
-    api_key_data: dict = Depends(get_api_key)
+    api_key_data: dict = Depends(get_api_key),
+    consent_service: ConsentService = Depends(get_consent_service)
 ):
     """
     Record a new consent event.
@@ -243,7 +244,8 @@ async def revoke_consent(
 @router.post("/consent/batch-revoke", response_model=ConsentBatchRevokeResponse)
 async def batch_revoke_consents(
     revoke_data: ConsentBatchRevoke,
-    api_key_data: dict = Depends(get_secret_key)  # Secret key required
+    api_key_data: dict = Depends(get_secret_key),  # Secret key required
+    consent_service: ConsentService = Depends(get_consent_service)
 ):
     """
     Revoke all consent records for a specific user.

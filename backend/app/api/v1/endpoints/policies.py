@@ -5,7 +5,6 @@ import uuid
 import copy
 import threading
 from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse, RegulationType
-from app.services.policy_service import PolicyService
 from app.services.regulation_validator import RegulationValidator
 from app.core.security import get_secret_key
 from app.core.config import settings
@@ -15,7 +14,6 @@ import logging
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-policy_service = PolicyService()
 
 # Guard mock data initialization - only allow in development environment
 USE_MOCK_STORAGE = settings.ENVIRONMENT == "development"

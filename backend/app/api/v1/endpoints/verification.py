@@ -2,14 +2,15 @@ from fastapi import APIRouter, Depends, HTTPException, Body
 from typing import List, Optional
 from starlette import status
 from app.services.consent_service import ConsentService
+from app.api.v1.deps import get_consent_service
 from app.core.security import get_api_key, get_secret_key
 
 router = APIRouter()
-consent_service = ConsentService()
 
 @router.get("/verify/{consent_id}")
 async def verify_consent(
     consent_id: str,
+    consent_service: ConsentService = Depends(get_consent_service)
 ):
     """
     Public endpoint to verify a specific consent record.
@@ -30,7 +31,8 @@ async def verify_dataset(
     user_ids: List[str] = Body(..., embed=True),
     required_purposes: List[str] = Body(..., embed=True),
     required_data_types: List[str] = Body(..., embed=True),
-    api_key_data: dict = Depends(get_secret_key)  # Secret key required
+    api_key_data: dict = Depends(get_secret_key),  # Secret key required
+    consent_service: ConsentService = Depends(get_consent_service)
 ):
     """
     Verify consent coverage for a dataset.
