@@ -5,7 +5,8 @@ import type {
   CreateConsentResponse, 
   ConsentRecord, 
   ConsentPolicy, 
-  ApiKey, 
+  ApiKey,
+  ApiKeyCreationResponse,
   RevokeConsentRequest,
   AnalyticsData
 } from '../types';
@@ -213,7 +214,7 @@ export class ApiClient {
   }
 
   // API Key APIs
-  public async createApiKey(data: { name: string; type: string; environment: string }): Promise<ApiKey> {
+  public async createApiKey(data: { name: string; type: string; environment: string }): Promise<ApiKeyCreationResponse> {
     const response = await this.client.post('/api/v1/api-keys', data);
     return response.data;
   }

@@ -187,6 +187,10 @@ export interface ApiKey {
   revoked_at: string | null;
 }
 
+export interface ApiKeyCreationResponse extends ApiKey {
+  key: string; // full secret key only returned on creation
+}
+
 export interface VerificationRecord {
   id: string;
   consent_id: string;
