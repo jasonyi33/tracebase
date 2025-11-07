@@ -1,10 +1,15 @@
+import { GeolocationDetector, type GeolocationResult } from './geolocation';
+
 /**
  * ConsentModal provides a blockchain-verified UI for collecting user consent
- * via a customizable modal interface with CCPA compliance support.
+ * via a customizable modal interface with multi-regulation compliance support.
+ * 
+ * Supports GDPR, CCPA/CPRA, LGPD, and PIPEDA regulations with automatic
+ * jurisdiction detection and regulation-specific UI adaptations.
  * 
  * @example
  * ```typescript
- * // Create a consent modal with custom branding
+ * // Create a consent modal with auto geolocation detection
  * const modal = new ConsentModal({
  *   title: 'Your Privacy Choices',
  *   description: 'Control how we use your data for AI training',
@@ -20,15 +25,15 @@
  *   dataTypes: [
  *     { id: 'chat_messages', label: 'Chat Messages' }
  *   ],
- *   ccpaEnabled: true,
- *   showDoNotSellToggle: true
+ *   autoDetectRegulation: true,
+ *   apiUrl: 'https://api.tracebase.io'
  * });
  * 
  * // Show modal and get user selection
  * const selection = await modal.show();
  * if (selection) {
  *   console.log('User consented to:', selection.purposes);
- *   console.log('CCPA opt-out:', selection.doNotSell);
+ *   console.log('Detected regulation:', selection.regulation);
  * }
  * ```
  */
@@ -39,6 +44,9 @@ export class ConsentModal {
   private options: ConsentModalOptions;
   private onConsentCallback: ((consent: ConsentSelection) => void) | null = null;
   private onCancelCallback: (() => void) | null = null;
+  private geoDetector: GeolocationDetector | null = null;
+  private detectedRegulation: string | null = null;
+  private detectedJurisdiction: string | null = null;
   
   /**
    * Create a new ConsentModal instance
@@ -75,8 +83,16 @@ export class ConsentModal {
       primaryColor: options.primaryColor || '#4f46e5',
       ccpaEnabled: options.ccpaEnabled !== false,
       showDoNotSellToggle: options.showDoNotSellToggle !== false,
-      companyName: options.companyName || ''
+      companyName: options.companyName || '',
+      autoDetectRegulation: options.autoDetectRegulation || false,
+      apiUrl: options.apiUrl,
+      regulation: options.regulation
     };
+    
+    // initialize geolocation detector if auto-detection enabled
+    if (this.options.autoDetectRegulation && this.options.apiUrl) {
+      this.geoDetector = new GeolocationDetector(this.options.apiUrl);
+    }
   }
   
   /**
@@ -86,7 +102,10 @@ export class ConsentModal {
    * - Purposes for data collection (e.g., ML training, analytics)
    * - Data types to be collected (e.g., chat messages, user profile)
    * - Retention period for data storage
-   * - CCPA "Do Not Sell My Personal Information" option (if enabled)
+   * - Regulation-specific options (GDPR explicit consent, CCPA opt-out, etc.)
+   * 
+   * If autoDetectRegulation is enabled, automatically detects user's jurisdiction
+   * and adapts modal UI based on applicable regulation (GDPR/CCPA/LGPD/PIPEDA).
    * 
    * User selections are blockchain-anchored for immutable verification.
    * 
@@ -106,7 +125,8 @@ export class ConsentModal {
    *     policy_id: selection.policyId,
    *     purposes: selection.purposes,
    *     data_types: selection.dataTypes,
-   *     retention_period: selection.retentionPeriod
+   *     retention_period: selection.retentionPeriod,
+   *     regulation: selection.regulation
    *   });
    * } else {
    *   // User cancelled - handle rejection
@@ -114,12 +134,33 @@ export class ConsentModal {
    * }
    * ```
    */
-  show(): Promise<ConsentSelection | null> {
+  async show(): Promise<ConsentSelection | null> {
+    // detect geolocation if enabled
+    if (this.geoDetector && !this.options.regulation) {
+      try {
+        const geoResult = await this.geoDetector.detect();
+        this.detectedRegulation = geoResult.regulation_recommended;
+        this.detectedJurisdiction = geoResult.jurisdiction;
+        
+        // adapt modal based on detected regulation
+        this.adaptModalForRegulation(geoResult.regulation_recommended);
+      } catch (error) {
+        console.warn('geolocation detection failed, using default modal:', error);
+      }
+    } else if (this.options.regulation) {
+      // use explicitly specified regulation
+      this.detectedRegulation = this.options.regulation;
+      this.adaptModalForRegulation(this.options.regulation);
+    }
+    
     return new Promise((resolve) => {
       this.createModal();
       
       // Set up callbacks
       this.onConsentCallback = (consent: ConsentSelection) => {
+        // include detected regulation in consent
+        consent.regulation = this.detectedRegulation || undefined;
+        consent.jurisdiction = this.detectedJurisdiction || undefined;
         this.hide();
         resolve(consent);
       };
@@ -129,6 +170,56 @@ export class ConsentModal {
         resolve(null);
       };
     });
+  }
+  
+  /**
+   * Adapt modal configuration based on detected regulation
+   * 
+   * GDPR: emphasis on explicit consent, granular purpose selection
+   * CCPA/CPRA: opt-out model with "Do Not Sell" toggle
+   * LGPD: similar to GDPR with Brazilian context
+   * PIPEDA: Canadian privacy requirements
+   * 
+   * @private
+   */
+  private adaptModalForRegulation(regulation: string | null): void {
+    if (!regulation) return;
+    
+    switch (regulation) {
+      case 'GDPR':
+        // gdpr requires explicit consent - all options unchecked by default
+        this.options.title = this.options.title || 'Cookie & Data Consent (GDPR)';
+        this.options.description = this.options.description || 
+          'We respect your privacy. Please select which data processing purposes you consent to.';
+        this.options.showDoNotSellToggle = false;
+        break;
+        
+      case 'CCPA':
+      case 'CPRA':
+        // ccpa uses opt-out model - show do not sell toggle
+        this.options.title = this.options.title || 'Your Privacy Rights (CCPA)';
+        this.options.description = this.options.description || 
+          'California residents have the right to opt out of the sale of personal information.';
+        this.options.ccpaEnabled = true;
+        this.options.showDoNotSellToggle = true;
+        break;
+        
+      case 'LGPD':
+        // brazilian lgpd similar to gdpr
+        this.options.title = this.options.title || 'Consentimento de Dados (LGPD)';
+        this.options.description = this.options.description || 
+          'Respeitamos sua privacidade. Selecione os fins de processamento de dados aos quais você consente.';
+        this.options.showDoNotSellToggle = false;
+        break;
+        
+      case 'PIPEDA':
+        // canadian pipeda
+        this.options.title = this.options.title || 'Privacy Consent (PIPEDA)';
+        this.options.description = this.options.description || 
+          'We are committed to protecting your personal information. Please review and consent to our data practices.';
+        this.options.showDoNotSellToggle = false;
+        break;
+    }
   }
   
   /**
@@ -918,6 +1009,9 @@ export interface ConsentModalOptions {
   ccpaEnabled?: boolean;
   showDoNotSellToggle?: boolean;
   companyName?: string;
+  autoDetectRegulation?: boolean;  // enable geolocation-based regulation detection
+  apiUrl?: string;  // api endpoint for geolocation detection
+  regulation?: 'GDPR' | 'CCPA' | 'CPRA' | 'LGPD' | 'PIPEDA';  // override detected regulation
 }
 
 export interface ConsentOption {
@@ -934,4 +1028,6 @@ export interface ConsentSelection {
   dataTypes: string[];
   retentionPeriod?: string;
   doNotSell?: boolean;
+  regulation?: string;  // detected or specified regulation
+  jurisdiction?: string;  // detected jurisdiction
 }
