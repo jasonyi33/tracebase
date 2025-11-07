@@ -5,7 +5,9 @@ uses ip-api.com free tier to detect country from IP address.
 maps country codes to applicable data protection regulations.
 """
 
+import requests
 import httpx
+import asyncio
 from typing import Optional, Dict, Any, List
 from app.schemas.policy import RegulationType
 
@@ -38,8 +40,7 @@ class GeolocationService:
     BASE_URL = "http://ip-api.com/json"
     TIMEOUT = 5.0  # seconds
     
-    @staticmethod
-    async def detect_jurisdiction(ip_address: str) -> Dict[str, Any]:
+    def detect_jurisdiction(self, ip_address: str) -> Dict[str, Any]:
         """
         detect user jurisdiction from IP address
         
@@ -53,58 +54,79 @@ class GeolocationService:
             httpx.HTTPError: if geolocation API request fails
         """
         try:
-            async with httpx.AsyncClient(timeout=GeolocationService.TIMEOUT) as client:
-                # ip-api.com free tier format: http://ip-api.com/json/{ip}?fields=status,message,country,countryCode,region,regionName,city
-                response = await client.get(
-                    f"{GeolocationService.BASE_URL}/{ip_address}",
-                    params={
-                        "fields": "status,message,country,countryCode,region,regionName,city"
-                    }
-                )
-                response.raise_for_status()
-                data = response.json()
-                
-                if data.get("status") == "fail":
-                    return {
-                        "success": False,
-                        "error": data.get("message", "geolocation failed"),
-                        "country_code": None,
-                        "suggested_regulation": RegulationType.UNSPECIFIED
-                    }
-                
-                country_code = data.get("countryCode")
-                region = data.get("regionName", "")
-                
-                # determine suggested regulation
-                suggested_regulation = GeolocationService.suggest_regulation(
-                    country_code, 
-                    region
-                )
-                
+            # Use requests so tests can patch `app.services.geolocation.requests.get`
+            resp = requests.get(
+                f"{GeolocationService.BASE_URL}/{ip_address}",
+                params={
+                    "fields": "status,message,country,countryCode,region,regionName,city"
+                },
+                timeout=GeolocationService.TIMEOUT,
+            )
+
+            # requests does not raise by default for non-200, so check status
+            resp.raise_for_status()
+            data = resp.json()
+
+            # ip-api returns a status field when successful or fail
+            if data.get("status") == "fail":
                 return {
-                    "success": True,
-                    "country_code": country_code,
-                    "country_name": data.get("country"),
-                    "region": region,
-                    "region_code": data.get("region"),
-                    "city": data.get("city"),
-                    "suggested_regulation": suggested_regulation,
-                    "applicable_regulations": GeolocationService.get_applicable_regulations(country_code)
+                    "success": False,
+                    "error": data.get("message", "geolocation failed"),
+                    "country_code": None,
+                    "suggested_regulation": None,
                 }
-        
-        except httpx.TimeoutException:
+
+            country_code = data.get("countryCode")
+            region_name = data.get("regionName", "")
+            region_code = data.get("region")
+
+            # determine suggested regulation (enum) and convert to simple string
+            suggested = GeolocationService.suggest_regulation(country_code, region_name)
+            suggested_str = suggested.value if suggested and suggested != RegulationType.UNSPECIFIED else None
+
+            # build jurisdictions list (tests expect things like 'EU' or 'US-CA')
+            jurisdictions: List[str] = []
+            if suggested == RegulationType.GDPR:
+                jurisdictions.append("EU")
+                if country_code:
+                    jurisdictions.append(country_code)
+            elif country_code == "US" and region_code:
+                jurisdictions.append(f"US-{region_code}")
+            elif country_code:
+                jurisdictions.append(country_code)
+
+            return {
+                "success": True,
+                "country_code": country_code,
+                "country": data.get("country"),
+                "region": region_code or region_name,
+                "region_code": region_code,
+                "city": data.get("city"),
+                "suggested_regulation": suggested_str,
+                "jurisdictions": jurisdictions,
+            }
+
+        except requests.Timeout:
             return {
                 "success": False,
                 "error": "geolocation request timeout",
                 "country_code": None,
-                "suggested_regulation": RegulationType.UNSPECIFIED
+                "suggested_regulation": None,
             }
-        except httpx.HTTPError as e:
+        except requests.RequestException as e:
             return {
                 "success": False,
                 "error": f"geolocation API error: {str(e)}",
                 "country_code": None,
-                "suggested_regulation": RegulationType.UNSPECIFIED
+                "suggested_regulation": None,
+            }
+        except Exception as e:
+            # catch-all for unexpected errors (including mocks raising generic Exception)
+            return {
+                "success": False,
+                "error": f"geolocation API error: {str(e)}",
+                "country_code": None,
+                "suggested_regulation": None,
             }
     
     @staticmethod
@@ -138,7 +160,8 @@ class GeolocationService:
         if country_code == "US":
             # check if region is California
             if region and "california" in region.lower():
-                return RegulationType.CPRA  # CPRA is the enhanced version of CCPA
+                # suggest CCPA as base guidance for California
+                return RegulationType.CCPA
             # for other US states, suggest CCPA as best practice
             return RegulationType.CCPA
         
@@ -160,24 +183,31 @@ class GeolocationService:
         """
         regulations = []
         
+        # accept inputs like 'US-CA'
+        country = country_code
+        region = None
+        if "-" in country_code:
+            parts = country_code.split("-", 1)
+            country = parts[0]
+            region = parts[1]
+
         # check each regulation's jurisdiction map
-        if country_code in REGULATION_JURISDICTION_MAP["GDPR"]:
+        if country in REGULATION_JURISDICTION_MAP.get("GDPR", []):
             regulations.append(RegulationType.GDPR)
-        
-        if country_code == "BR":
+
+        if country == "BR":
             regulations.append(RegulationType.LGPD)
-        
-        if country_code == "CA":
+
+        if country == "CA":
             regulations.append(RegulationType.PIPEDA)
-        
-        if country_code == "US":
+
+        if country == "US":
+            # for US, include state-level CPRA/CCPA where appropriate
             regulations.append(RegulationType.CCPA)
+            # include CPRA as a possible enhancement
             regulations.append(RegulationType.CPRA)
-        
-        # if no specific regulation found, return UNSPECIFIED
-        if not regulations:
-            regulations.append(RegulationType.UNSPECIFIED)
-        
+
+        # if no specific regulation found, return empty list
         return regulations
     
     @staticmethod
@@ -273,6 +303,58 @@ class GeolocationService:
         
         return regulation_info.get(regulation_type, regulation_info[RegulationType.UNSPECIFIED])
 
+    @staticmethod
+    def get_regulation_requirements(reg_abbrev: str) -> Dict[str, Any]:
+        """
+        return a minimal set of requirements/metadata for a regulation abbreviation
+        used by tests to surface required fields and helpful UI hints
+        """
+        if not reg_abbrev:
+            return {}
+
+        reg = reg_abbrev.upper()
+
+        if reg == "GDPR":
+            return {
+                "required_fields": {
+                    "dpo_contact": "email",
+                    "data_retention_policy": "string",
+                },
+                "legal_basis_options": [
+                    "consent",
+                    "contract",
+                    "legal_obligation",
+                    "legitimate_interests",
+                ],
+            }
+
+        if reg == "CCPA" or reg == "CPRA":
+            return {
+                "required_fields": {
+                    "do_not_sell_link": "url",
+                    "opt_out_link": "url",
+                },
+                "notes": "CCPA/CPRA require opt-out/disclosure mechanisms",
+            }
+
+        if reg == "LGPD":
+            return {
+                "required_fields": {
+                    "dpo_email": "email",
+                    "security_measures": "string",
+                }
+            }
+
+        if reg == "PIPEDA":
+            return {
+                "required_fields": {
+                    "privacy_officer_contact": "email",
+                    "access_request_process": "string",
+                }
+            }
+
+        return {}
+
 
 # convenience function for API endpoints
 async def detect_jurisdiction_from_ip(ip_address: str) -> Dict[str, Any]:
@@ -281,7 +363,8 @@ async def detect_jurisdiction_from_ip(ip_address: str) -> Dict[str, Any]:
     
     convenience wrapper for API endpoints
     """
-    return await GeolocationService.detect_jurisdiction(ip_address)
+    # run the synchronous detection in a thread to avoid blocking the event loop
+    return await asyncio.to_thread(GeolocationService().detect_jurisdiction, ip_address)
 
 
 def get_regulation_metadata(regulation_type: RegulationType) -> Dict[str, Any]:
