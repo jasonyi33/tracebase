@@ -7,8 +7,7 @@ import type {
   ConsentPolicy, 
   ApiKey,
   ApiKeyCreationResponse,
-  RevokeConsentRequest,
-  AnalyticsData
+  RevokeConsentRequest
 } from '../types';
 
 export class ApiClient {

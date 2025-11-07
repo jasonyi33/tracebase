@@ -9,7 +9,6 @@ interface ModalProps {
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   footer?: React.ReactNode;
-  closeOnEsc?: boolean;
   closeOnClickOutside?: boolean;
   showCloseButton?: boolean;
 }
@@ -21,7 +20,6 @@ const Modal: React.FC<ModalProps> = ({
   children,
   size = 'md',
   footer,
-  closeOnEsc = true,
   closeOnClickOutside = true,
   showCloseButton = true,
 }) => {

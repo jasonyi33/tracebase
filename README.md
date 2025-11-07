@@ -203,41 +203,39 @@ The SDK can automatically detect user jurisdiction and adapt the consent modal a
 
 ```javascript
 // import sdk
-import { ConsentModal, GeolocationDetector } from '@tracebase/sdk';
+import { ConsentModal, GeolocationDetector } from "@tracebase/sdk";
 
 // create modal with auto geolocation detection
 const modal = new ConsentModal({
-  userId: 'user-123',
-  policyId: 'policy-uuid',
+  userId: "user-123",
+  policyId: "policy-uuid",
   purposes: [
-    { id: 'ml_training', label: 'AI Model Training' },
-    { id: 'analytics', label: 'Product Analytics' }
+    { id: "ml_training", label: "AI Model Training" },
+    { id: "analytics", label: "Product Analytics" },
   ],
-  dataTypes: [
-    { id: 'chat_messages', label: 'Chat Messages' }
-  ],
+  dataTypes: [{ id: "chat_messages", label: "Chat Messages" }],
   autoDetectRegulation: true,
-  apiUrl: 'https://api.tracebase.io'
+  apiUrl: "https://api.tracebase.io",
 });
 
 // show modal - automatically adapts for user's regulation
 const selection = await modal.show();
 
 // selection includes detected regulation
-console.log('regulation:', selection.regulation);  // 'GDPR', 'CCPA', 'LGPD', or 'PIPEDA'
-console.log('jurisdiction:', selection.jurisdiction);
+console.log("regulation:", selection.regulation); // 'GDPR', 'CCPA', 'LGPD', or 'PIPEDA'
+console.log("jurisdiction:", selection.jurisdiction);
 ```
 
 ### Manual Geolocation Detection
 
 ```javascript
 // detect user's jurisdiction
-const detector = new GeolocationDetector('https://api.tracebase.io');
+const detector = new GeolocationDetector("https://api.tracebase.io");
 const location = await detector.detect();
 
-console.log('country:', location.country);
-console.log('recommended regulation:', location.regulation_recommended);
-console.log('confidence:', location.confidence);
+console.log("country:", location.country);
+console.log("recommended regulation:", location.regulation_recommended);
+console.log("confidence:", location.confidence);
 
 // cache result for 24 hours
 // subsequent calls use cached data
@@ -252,18 +250,18 @@ const freshLocation = await detector.refresh();
 ```javascript
 // gdpr modal (explicit consent required)
 const gdprModal = new ConsentModal({
-  regulation: 'GDPR',
-  title: 'Cookie & Data Consent',
-  description: 'We respect your privacy under GDPR...',
+  regulation: "GDPR",
+  title: "Cookie & Data Consent",
+  description: "We respect your privacy under GDPR...",
   // ...
 });
 
 // ccpa modal (opt-out model)
 const ccpaModal = new ConsentModal({
-  regulation: 'CCPA',
+  regulation: "CCPA",
   showDoNotSellToggle: true,
-  title: 'Your Privacy Rights',
-  description: 'California residents have the right to opt out...',
+  title: "Your Privacy Rights",
+  description: "California residents have the right to opt out...",
   // ...
 });
 ```

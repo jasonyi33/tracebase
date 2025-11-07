@@ -167,22 +167,20 @@ const modal = new ConsentModal({
   policyId: "policy_456",
   purposes: [
     { id: "ml_training", label: "AI Training" },
-    { id: "analytics", label: "Analytics" }
+    { id: "analytics", label: "Analytics" },
   ],
-  dataTypes: [
-    { id: "chat_messages", label: "Chat Messages" }
-  ],
+  dataTypes: [{ id: "chat_messages", label: "Chat Messages" }],
   // enable automatic regulation detection
   autoDetectRegulation: true,
-  apiUrl: "https://api.tracebase.io"
+  apiUrl: "https://api.tracebase.io",
 });
 
 // modal automatically detects user's location and adapts UI
 const selection = await modal.show();
 
 // selection includes detected regulation and jurisdiction
-console.log("Detected regulation:", selection.regulation);  // "GDPR", "CCPA", "LGPD", or "PIPEDA"
-console.log("Jurisdiction:", selection.jurisdiction);  // "EU", "US", "BR", "CA"
+console.log("Detected regulation:", selection.regulation); // "GDPR", "CCPA", "LGPD", or "PIPEDA"
+console.log("Jurisdiction:", selection.jurisdiction); // "EU", "US", "BR", "CA"
 ```
 
 #### Manual Regulation Selection
@@ -194,7 +192,8 @@ Explicitly specify the regulation to use:
 const gdprModal = new ConsentModal({
   regulation: "GDPR",
   title: "Cookie & Data Consent (GDPR)",
-  description: "We respect your privacy. Please select which data processing purposes you consent to.",
+  description:
+    "We respect your privacy. Please select which data processing purposes you consent to.",
   // GDPR-specific configuration automatically applied
   // - No "Do Not Sell" toggle
   // - Emphasis on explicit consent
@@ -205,7 +204,8 @@ const gdprModal = new ConsentModal({
 const ccpaModal = new ConsentModal({
   regulation: "CCPA",
   title: "Your Privacy Rights (CCPA)",
-  description: "California residents have the right to opt out of the sale of personal information.",
+  description:
+    "California residents have the right to opt out of the sale of personal information.",
   showDoNotSellToggle: true,
   // CCPA-specific configuration automatically applied
 });
@@ -221,7 +221,8 @@ const lgpdModal = new ConsentModal({
 const pipedaModal = new ConsentModal({
   regulation: "PIPEDA",
   title: "Privacy Consent (PIPEDA)",
-  description: "We are committed to protecting your personal information under PIPEDA.",
+  description:
+    "We are committed to protecting your personal information under PIPEDA.",
 });
 ```
 
@@ -241,8 +242,8 @@ const location = await detector.detect();
 
 console.log("Country:", location.country);
 console.log("Jurisdiction:", location.jurisdiction);
-console.log("Recommended regulation:", location.regulation_recommended);  // "GDPR", "CCPA", etc.
-console.log("Confidence:", location.confidence);  // "high", "medium", "low"
+console.log("Recommended regulation:", location.regulation_recommended); // "GDPR", "CCPA", etc.
+console.log("Confidence:", location.confidence); // "high", "medium", "low"
 ```
 
 #### Caching and Performance
@@ -256,7 +257,7 @@ const detector = new GeolocationDetector("https://api.tracebase.io");
 const location1 = await detector.detect();
 
 // subsequent calls - uses cached result
-const location2 = await detector.detect();  // returns instantly from cache
+const location2 = await detector.detect(); // returns instantly from cache
 
 // manually clear cache
 detector.clearCache();
@@ -283,10 +284,12 @@ const consent = await client.recordConsent({
   purposes: ["ml_training"],
   data_types: ["chat_messages"],
   regulation: location.regulation_recommended,
-  jurisdiction: location.jurisdiction
+  jurisdiction: location.jurisdiction,
 });
 
-console.log(`Consent recorded for ${location.regulation_recommended} compliance`);
+console.log(
+  `Consent recorded for ${location.regulation_recommended} compliance`
+);
 ```
 
 ### Supported Regulations
@@ -316,7 +319,8 @@ The SDK supports the following privacy regulations:
   - Express/implied consent types
   - Meaningful consent requirements
   - Right to access personal information
-```
+
+````
 
 ### Verifying Consent
 
@@ -333,7 +337,7 @@ if (verification.verification_result) {
 } else {
   console.error("Consent verification failed");
 }
-```
+````
 
 ## API Reference
 

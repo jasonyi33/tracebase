@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { User, Mail, Lock, Trash2, Save, Check, AlertTriangle, Shield, Bell } from 'lucide-react';
+import { Mail, Lock, Trash2, Check, AlertTriangle, Shield, Bell } from 'lucide-react';
 import apiClient from '../api/client';
 
 const AccountSettings = () => {

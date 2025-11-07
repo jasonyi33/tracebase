@@ -5,6 +5,7 @@ comprehensive testing for multi-regulation support (gdpr, ccpa, cpra, lgpd, pipe
 ## backend api testing
 
 ### geolocation detection endpoint
+
 ```bash
 # test geolocation detection
 curl http://localhost:8000/api/v1/geo/detect
@@ -21,6 +22,7 @@ curl http://localhost:8000/api/v1/geo/detect
 ```
 
 ### policy creation with regulations
+
 ```bash
 # create gdpr policy
 curl -X POST http://localhost:8000/api/v1/policies \
@@ -57,11 +59,13 @@ curl -X POST http://localhost:8000/api/v1/policies \
 ## frontend regulation wizard testing
 
 ### test url
+
 http://localhost:5174/policies
 
 ### test scenarios
 
 #### 1. gdpr policy creation
+
 1. open http://localhost:5174/policies
 2. click "create new policy"
 3. select regulation: gdpr
@@ -75,6 +79,7 @@ http://localhost:5174/policies
 7. submit and verify policy appears with "gdpr" badge
 
 #### 2. ccpa policy creation
+
 1. click "create new policy"
 2. select regulation: ccpa
 3. verify jurisdiction shows: california
@@ -86,6 +91,7 @@ http://localhost:5174/policies
 5. submit and verify policy appears with "ccpa" badge
 
 #### 3. lgpd policy creation
+
 1. click "create new policy"
 2. select regulation: lgpd
 3. verify jurisdiction shows: brazil
@@ -97,6 +103,7 @@ http://localhost:5174/policies
 5. submit and verify policy appears with "lgpd" badge
 
 #### 4. pipeda policy creation
+
 1. click "create new policy"
 2. select regulation: pipeda
 3. verify jurisdiction shows: canada
@@ -110,16 +117,19 @@ http://localhost:5174/policies
 ## sdk geolocation auto-detection testing
 
 ### test in browser console
+
 ```javascript
 // open demo.html or demo2.html
 // http://localhost:5173/demo.html (if sdk dev server running)
 
 // test geolocation detector
-const detector = new window.Tracebase.GeolocationDetector('http://localhost:8000');
+const detector = new window.Tracebase.GeolocationDetector(
+  "http://localhost:8000"
+);
 const result = await detector.detect();
-console.log('detected regulation:', result.regulation_recommended);
-console.log('jurisdiction:', result.jurisdiction);
-console.log('confidence:', result.confidence);
+console.log("detected regulation:", result.regulation_recommended);
+console.log("jurisdiction:", result.jurisdiction);
+console.log("confidence:", result.confidence);
 
 // expected for localhost:
 // regulation_recommended: "CPRA"
@@ -128,27 +138,26 @@ console.log('confidence:', result.confidence);
 ```
 
 ### test regulation-aware modal
+
 ```javascript
 // create modal with auto-detection
 const modal = new window.Tracebase.ConsentModal({
-  title: 'your privacy choices',
-  userId: 'test-user-123',
-  policyId: 'test-policy-uuid',
+  title: "your privacy choices",
+  userId: "test-user-123",
+  policyId: "test-policy-uuid",
   purposes: [
-    { id: 'ml_training', label: 'ai model training' },
-    { id: 'analytics', label: 'product analytics' }
+    { id: "ml_training", label: "ai model training" },
+    { id: "analytics", label: "product analytics" },
   ],
-  dataTypes: [
-    { id: 'chat_messages', label: 'chat conversations' }
-  ],
+  dataTypes: [{ id: "chat_messages", label: "chat conversations" }],
   autoDetectRegulation: true,
-  apiUrl: 'http://localhost:8000'
+  apiUrl: "http://localhost:8000",
 });
 
 // show modal and check adaptation
 const selection = await modal.show();
-console.log('user selection:', selection);
-console.log('detected regulation:', selection.regulation);
+console.log("user selection:", selection);
+console.log("detected regulation:", selection.regulation);
 
 // for california (ccpa):
 // - should show "do not sell" toggle
@@ -164,6 +173,7 @@ console.log('detected regulation:', selection.regulation);
 ## backend unit tests
 
 ### run all tests
+
 ```bash
 cd backend
 pytest -v
@@ -175,6 +185,7 @@ pytest -v
 ```
 
 ### run specific regulation tests
+
 ```bash
 # geolocation only
 pytest tests/test_geolocation_service.py -v
@@ -189,6 +200,7 @@ pytest tests/test_blockchain_service.py -v
 ## sdk unit tests
 
 ### run all sdk tests
+
 ```bash
 cd sdk
 npm test
@@ -200,6 +212,7 @@ npm test
 ```
 
 ### run geolocation tests only
+
 ```bash
 npm test -- geolocation.test.ts
 
