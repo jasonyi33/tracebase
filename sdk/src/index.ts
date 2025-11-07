@@ -1,5 +1,6 @@
 import { TracebaseClient } from './client';
 import { ConsentModal, ConsentModalOptions } from './modal';
+import { GeolocationDetector, GeolocationResult } from './geolocation';
 import type { 
   ApiConfig,
   ConsentRecord,
@@ -125,7 +126,7 @@ const instance = new Tracebase();
 export default instance;
 
 // Also export classes for advanced usage
-export { TracebaseClient, ConsentModal };
+export { TracebaseClient, ConsentModal, GeolocationDetector };
 export type { 
   ApiConfig,
   ConsentRecord,
@@ -135,5 +136,6 @@ export type {
   VerificationResponse,
   ConsentResponse,
   RevocationResponse,
-  RevocationRequest
+  RevocationRequest,
+  GeolocationResult
 };
