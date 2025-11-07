@@ -10,8 +10,12 @@ import time
 import requests
 from typing import List, Dict, Optional, Any
 from datetime import datetime, timezone
-from web3 import Web3
-from eth_account import Account
+try:
+    from web3 import Web3
+    from eth_account import Account
+except Exception:  # pragma: no cover - optional dependency for local/dev
+    Web3 = None
+    Account = None
 
 from app.core.config import settings
 from app.services.merkle_tree import MerkleTreeService
@@ -33,11 +37,14 @@ class MidnightBlockchainService:
         self.gas_price = settings.MIDNIGHT_GAS_PRICE
         self.gas_limit = settings.MIDNIGHT_GAS_LIMIT
 
-        # Initialize Web3 for ABI encoding and utilities
-        self.w3 = Web3()
+        # Initialize Web3 for ABI encoding and utilities if available
+        if Web3 is not None:
+            self.w3 = Web3()
+        else:
+            self.w3 = None
 
-        # Load private key and derive wallet address
-        if settings.MIDNIGHT_PRIVATE_KEY:
+        # Load private key and derive wallet address when eth account available
+        if settings.MIDNIGHT_PRIVATE_KEY and Account is not None:
             try:
                 self.account = Account.from_key(settings.MIDNIGHT_PRIVATE_KEY)
                 self.wallet_address = self.account.address
@@ -48,7 +55,7 @@ class MidnightBlockchainService:
                 logger.error(f"Failed to load private key: {e}")
                 raise ValueError(f"Invalid MIDNIGHT_PRIVATE_KEY: {e}")
         else:
-            # If no private key (mock mode), set placeholder
+            # If no private key (mock mode) or eth libs unavailable, set placeholder
             self.account = None
             self.wallet_address = "0x0000000000000000000000000000000000000000"
             logger.info(f"Initialized Midnight blockchain service in mock mode")
