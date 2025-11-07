@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from pydantic import FieldValidationInfo, field_validator
+from pydantic import ValidationInfo, field_validator
 from typing import List, Optional
 import os
 
@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     @field_validator("CORS_ORIGINS")
     @classmethod
-    def parse_cors_origins(cls, v, info: FieldValidationInfo):
+    def parse_cors_origins(cls, v, info: ValidationInfo):
         return [origin.strip() for origin in v.split(",")] if v else []
 
     # Security settings
@@ -60,7 +60,7 @@ class Settings(BaseSettings):
 
     @field_validator("SUPABASE_URL", "SUPABASE_KEY")
     @classmethod
-    def validate_supabase_settings(cls, v, info: FieldValidationInfo):
+    def validate_supabase_settings(cls, v, info: ValidationInfo):
         # Enforce non-empty credentials in production, allow empty in development/demo
         environment = info.data.get("ENVIRONMENT") or os.getenv("ENVIRONMENT", "development")
         if environment == "production" and not v:
@@ -69,7 +69,7 @@ class Settings(BaseSettings):
 
     @field_validator("MIDNIGHT_PRIVATE_KEY")
     @classmethod
-    def validate_midnight_private_key(cls, v, info: FieldValidationInfo):
+    def validate_midnight_private_key(cls, v, info: ValidationInfo):
         """Validate private key when using real blockchain"""
         use_mock = info.data.get("USE_MOCK_BLOCKCHAIN", True)
 
@@ -96,7 +96,7 @@ class Settings(BaseSettings):
 
     @field_validator("MIDNIGHT_RPC_URL")
     @classmethod
-    def validate_midnight_rpc_url(cls, v, info: FieldValidationInfo):
+    def validate_midnight_rpc_url(cls, v, info: ValidationInfo):
         """Validate RPC URL when using real blockchain"""
         use_mock = info.data.get("USE_MOCK_BLOCKCHAIN", True)
 
@@ -118,7 +118,7 @@ class Settings(BaseSettings):
 
     @field_validator("MIDNIGHT_CHAIN_ID")
     @classmethod
-    def validate_midnight_chain_id(cls, v, info: FieldValidationInfo):
+    def validate_midnight_chain_id(cls, v, info: ValidationInfo):
         """Validate chain id when using real blockchain"""
         use_mock = info.data.get("USE_MOCK_BLOCKCHAIN", True)
         if not use_mock and (not isinstance(v, int) or v <= 0):
