@@ -6,65 +6,6 @@ import os
 # Use our custom implementation instead of trying to import merkletools
 from app.services.custom_merkle import CustomMerkleTools as MerkleTools
 
-# Always use mock implementation for now
-# We'll replace this with real implementation in a later phase
-class MockMerkleTools:
-    def __init__(self, hash_type="sha256"):
-        self.hash_type = hash_type
-        self.reset_tree()
-    
-    def reset_tree(self):
-        self.leaves = []
-        self.tree = []
-        self.is_ready = False
-    
-    def add_leaf(self, data, do_hash=False):
-        if do_hash:
-            leaf = hashlib.sha256(data.encode('utf-8')).hexdigest()
-        else:
-            leaf = data
-        self.leaves.append(leaf)
-        self.is_ready = False
-    
-    def add_leaves(self, leaves, do_hash=False):
-        for leaf in leaves:
-            self.add_leaf(leaf, do_hash)
-            
-    def make_tree(self):
-        if len(self.leaves) > 0:
-            self.is_ready = True
-            # Simple mock implementation
-            self.tree = self.leaves.copy()
-            while len(self.tree) > 1:
-                temp = []
-                for i in range(0, len(self.tree), 2):
-                    if i+1 < len(self.tree):
-                        combined = self.tree[i] + self.tree[i+1]
-                        hashed = hashlib.sha256(combined.encode('utf-8')).hexdigest()
-                        temp.append(hashed)
-                    else:
-                        temp.append(self.tree[i])
-                self.tree = temp
-    
-    def get_merkle_root(self):
-        if not self.is_ready or len(self.tree) == 0:
-            return None
-        return self.tree[0]
-        
-    def get_proof(self, index):
-        if not self.is_ready or index >= len(self.leaves):
-            return None
-        # Return a simple mock proof
-        return [{"right": "mock_proof_value"}]
-        
-    def validate_proof(self, proof, leaf, merkle_root):
-        # In mock mode, always return True
-        return True
-
-# Use mock implementation
-MerkleTools = MockMerkleTools
-print("Using MockMerkleTools implementation")
-
 class MerkleTreeService:
     """
     Service for creating Merkle trees to efficiently batch multiple consent records
@@ -102,9 +43,9 @@ class MerkleTreeService:
         if not normalized_hashes:
             return ""  # Return empty string if no valid hashes
         
-        # Add leaves to the tree one by one
+        # Add leaves to the tree one by one (do_hash=False since these are already hashes)
         for hash_value in normalized_hashes:
-            self.merkle_tools.add_leaf(hash_value, True)
+            self.merkle_tools.add_leaf(hash_value, False)
         
         # Make the tree
         self.merkle_tools.make_tree()
@@ -184,7 +125,7 @@ class MerkleTreeService:
         Convert a Merkle proof to a JSON-serializable format.
         
         Args:
-            proof: Merkle proof as returned by get_proof
+            proof: Merkle proof as returned by get_proof (format: [{'position': 'left/right', 'data': 'hash'}])
             
         Returns:
             List: JSON-serializable representation of the proof
@@ -194,19 +135,17 @@ class MerkleTreeService:
         
         serializable_proof = []
         for item in proof:
-            # Convert Buffer objects to hex strings if needed
-            direction = "right" if item.get("right") else "left"
-            data = item.get("right") or item.get("left")
+            # CustomMerkleTools returns format: {'position': 'left/right', 'data': 'hash'}
+            position = item.get("position", "")
+            data = item.get("data", "")
             
-            # Ensure data is a hex string
-            if data and hasattr(data, 'hex'):
-                data = data.hex()
-            elif data is None:
-                data = ""  # Use empty string if data is None
+            # Ensure data is prefixed with 0x if it's a valid hex string
+            if data and not data.startswith("0x"):
+                data = f"0x{data}"
             
             serializable_proof.append({
-                "direction": direction,
-                "data": f"0x{data}"
+                "direction": position,
+                "data": data
             })
         
         return serializable_proof
