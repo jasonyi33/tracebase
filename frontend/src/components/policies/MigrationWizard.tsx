@@ -364,7 +364,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({
           <button
             onClick={() =>
               handleConfigureComplete({
-                applicable_jurisdictions:
+                jurisdictions:
                   selectedRegulation === 'GDPR'
                     ? ['EU']
                     : selectedRegulation === 'CCPA'
@@ -423,7 +423,7 @@ export const MigrationWizard: React.FC<MigrationWizardProps> = ({
               Applicable Jurisdictions:
             </span>
             <p className="font-medium">
-              {configData.applicable_jurisdictions?.join(', ') || 'Not set'}
+              {configData.jurisdictions?.join(', ') || 'Not set'}
             </p>
           </div>
         </div>
