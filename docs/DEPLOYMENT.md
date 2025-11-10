@@ -1,64 +1,82 @@
 # Railway Deployment Guide
 
-This document provides step-by-step instructions for deploying the Tracebase application to Railway.
+this document provides step-by-step instructions for deploying the tracebase application to railway.
 
-## Prerequisites
+## prerequisites
 
-- GitHub account with access to the Tracebase repository
-- Railway account (https://railway.app)
-- Supabase account (if using external Supabase)
-- Cloudflare account (for SDK CDN)
+- github account with access to the tracebase repository
+- railway account (https://railway.app)
+- supabase account with database configured
+- cloudflare account (for sdk cdn)
 
-## Step 1: Create Railway Account
+## step 1: setup supabase database
 
-1. Go to https://railway.app
-2. Sign up with GitHub
-3. Complete the onboarding process
+before deploying to railway, you must set up your supabase database.
 
-## Step 2: Create a New Railway Project
+### quick setup (automated)
 
-1. Click on "New Project"
-2. Select "Deploy from GitHub repo"
-3. Choose the Tracebase repository
-4. Name your project (e.g., "Tracebase Production")
+```bash
+# install requirements
+pip install psycopg2-binary python-dotenv
 
-## Step 3: Connect to GitHub Repository
+# run setup script with your supabase connection string
+python backend/scripts/setup_supabase.py --execute \
+  --url "postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres"
 
-1. If not already connected, Railway will prompt you to connect to GitHub
-2. Select the organization that owns the Tracebase repository
-3. Grant Railway access to the repository
-
-## Step 4: Set Up Database Service
-
-### Option A: Railway Postgres
-
-1. In your project, click "New Service"
-2. Select "Database"
-3. Choose "PostgreSQL"
-4. Wait for the database to provision
-5. Once created, go to the "Variables" tab to get the database connection URL
-
-### Option B: External Supabase
-
-1. Create a new project in Supabase
-2. Go to "Project Settings" > "Database"
-3. Get the connection string
-4. Note this connection string for the environment variables
-
-## Step 5: Set Up Redis Service (Optional)
-
-1. In your Railway project, click "New Service"
-2. Select "Database"
-3. Choose "Redis"
-4. Wait for Redis to provision
-
-## Step 6: Configure Environment Variables
-
-1. In your Railway project, go to "Variables"
-2. Add all required environment variables:
-
+# verify setup
+python backend/scripts/verify_supabase.py --url $DATABASE_URL
 ```
-# Database
+
+### manual setup via supabase dashboard
+
+1. go to: https://supabase.com/dashboard/project/YOUR_PROJECT_ID
+2. click "sql editor" → "new query"
+3. copy contents of `backend/db/schema.sql`
+4. paste and click "run"
+5. verify in "table editor" that all tables were created
+
+### get your credentials
+
+1. **api credentials**:
+   - go to: project settings → api
+   - copy: project url, anon key, service role key
+
+2. **database url**:
+   - go to: project settings → database
+   - under "connection pooling", copy uri
+   - format: `postgresql://postgres.[REF]:[PASS]@aws-0-region.pooler.supabase.com:5432/postgres`
+
+see `backend/db/README.md` for detailed setup instructions.
+
+## step 2: create railway account
+
+1. go to https://railway.app
+2. sign up with github
+3. complete the onboarding process
+
+## step 3: create a new railway project
+
+1. click on "new project"
+2. select "deploy from github repo"
+3. choose the tracebase repository
+4. name your project (e.g., "tracebase production")
+
+## step 4: connect to github repository
+
+1. if not already connected, railway will prompt you to connect to github
+2. select the organization that owns the tracebase repository
+3. grant railway access to the repository
+
+## step 5: configure environment variables
+
+in your railway project, go to "variables" and add all required environment variables:
+
+```bash
+# supabase database configuration
+DATABASE_URL=postgresql://postgres.[REF]:[PASS]@aws-0-region.pooler.supabase.com:5432/postgres
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_KEY=your_anon_key
+SUPABASE_SERVICE_KEY=your_service_role_key
 DATABASE_URL=postgresql://postgres:password@postgres:5432/railway
 
 # Security
