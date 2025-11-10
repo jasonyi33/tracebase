@@ -376,7 +376,7 @@ const ProofPage: React.FC = () => {
                       </div>
                       
                       {/* Merkle Path Nodes */}
-                      {consent.merkle_path.map((hash, index) => (
+                      {consent.merkle_path.map((hash: string, index: number) => (
                         <div key={index} className="flex items-center gap-2 pl-8">
                           <div className="flex flex-col items-center">
                             <div className="w-px h-4 bg-gray-300"></div>

@@ -5,9 +5,9 @@ import type {
   CreateConsentResponse, 
   ConsentRecord, 
   ConsentPolicy, 
-  ApiKey, 
-  RevokeConsentRequest,
-  AnalyticsData
+  ApiKey,
+  ApiKeyCreationResponse,
+  RevokeConsentRequest
 } from '../types';
 
 export class ApiClient {
@@ -204,7 +204,7 @@ export class ApiClient {
 
   public async listPolicies(): Promise<ConsentPolicy[]> {
     const response = await this.client.get('/api/v1/policies');
-    return response.data;
+    return response.data.policies;
   }
 
   public async updatePolicy(policyId: string, data: Partial<ConsentPolicy>): Promise<ConsentPolicy> {
@@ -213,7 +213,7 @@ export class ApiClient {
   }
 
   // API Key APIs
-  public async createApiKey(data: { name: string; type: string; environment: string }): Promise<ApiKey> {
+  public async createApiKey(data: { name: string; type: string; environment: string }): Promise<ApiKeyCreationResponse> {
     const response = await this.client.post('/api/v1/api-keys', data);
     return response.data;
   }
@@ -279,6 +279,24 @@ export class ApiClient {
 
   public async markAllNotificationsRead(): Promise<void> {
     await this.client.put('/api/v1/notifications/read-all');
+  }
+
+  // Geolocation APIs
+  public async detectGeolocation(): Promise<any> {
+    const response = await this.client.get('/api/v1/geo/detect');
+    return response.data;
+  }
+
+  public async getRegulationInfo(regulationType: string): Promise<any> {
+    const response = await this.client.get(`/api/v1/geo/regulations/${regulationType}`);
+    return response.data;
+  }
+
+  public async validateJurisdiction(regulationType: string, countryCode: string): Promise<any> {
+    const response = await this.client.get('/api/v1/geo/validate', {
+      params: { regulation_type: regulationType, country_code: countryCode }
+    });
+    return response.data;
   }
 
   // Settings APIs

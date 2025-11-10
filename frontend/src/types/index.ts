@@ -33,6 +33,62 @@ export const RetentionPeriod = {
 
 export type RetentionPeriod = typeof RetentionPeriod[keyof typeof RetentionPeriod];
 
+// regulation types
+export const RegulationType = {
+  GDPR: 'GDPR',
+  CCPA: 'CCPA',
+  CPRA: 'CPRA',
+  LGPD: 'LGPD',
+  PIPEDA: 'PIPEDA',
+  UNSPECIFIED: 'UNSPECIFIED',
+} as const;
+
+export type RegulationType = typeof RegulationType[keyof typeof RegulationType];
+
+// GDPR metadata
+export interface GDPRMetadata {
+  legal_basis: 'consent' | 'contract' | 'legal_obligation' | 'vital_interests' | 'public_task' | 'legitimate_interests';
+  dpo_contact?: string;
+  data_retention_policy?: string;
+  right_to_erasure: boolean;
+  right_to_portability: boolean;
+  automated_decision_making: boolean;
+  profiling_enabled: boolean;
+  third_country_transfer?: string;
+}
+
+// CCPA/CPRA metadata
+export interface CCPAMetadata {
+  do_not_sell_link: string;
+  opt_out_link: string;
+  data_sale_disclosure: string;
+  third_party_categories: string[];
+  financial_incentive_terms?: string;
+  verified_request_process: string;
+  sensitive_personal_info_notice?: string;
+}
+
+// LGPD metadata
+export interface LGPDMetadata {
+  legal_basis: 'consent' | 'legal_obligation' | 'public_interest' | 'research' | 'contract' | 'judicial_process' | 'health_protection' | 'credit_protection' | 'legitimate_interests';
+  data_protection_officer: string;
+  international_transfer_mechanism?: string;
+  security_measures: string;
+  incident_response_plan?: string;
+  data_subject_rights_info: string;
+}
+
+// PIPEDA metadata
+export interface PIPEDAMetadata {
+  consent_type: 'express_consent' | 'implied_consent';
+  purpose_limitation: string;
+  accuracy_measures: string;
+  safeguards: string;
+  openness_statement: string;
+  individual_access_process: string;
+  challenging_compliance: string;
+}
+
 export const ConsentStatus = {
   PENDING_ANCHOR: 'pending_anchor',
   ANCHORED: 'anchored',
@@ -91,6 +147,19 @@ export interface ConsentPolicy {
   available_purposes: ConsentPurpose[];
   available_data_types: DataType[];
   retention_periods: RetentionPeriod[];
+  
+  // regulation fields
+  regulation_type?: RegulationType;
+  jurisdictions?: string[];
+  legal_basis?: string;
+  privacy_contact?: string;
+  
+  // regulation-specific metadata
+  gdpr_metadata?: GDPRMetadata;
+  ccpa_metadata?: CCPAMetadata;
+  lgpd_metadata?: LGPDMetadata;
+  pipeda_metadata?: PIPEDAMetadata;
+  
   created_at: string;
   updated_at: string;
   is_active: boolean;
@@ -221,6 +290,32 @@ export interface PIPEDAMetadata {
   };
 }
 
+// geolocation response
+export interface GeolocationResponse {
+  success: boolean;
+  country_code?: string;
+  country_name?: string;
+  region?: string;
+  region_code?: string;
+  city?: string;
+  suggested_regulation: RegulationType;
+  applicable_regulations?: RegulationType[];
+  regulation_info?: RegulationInfo;
+  error?: string;
+}
+
+// regulation info
+export interface RegulationInfo {
+  name: string;
+  abbreviation: string;
+  jurisdictions: string[];
+  jurisdiction_name: string;
+  color: string;
+  emoji: string;
+  effective_date?: string;
+  url?: string;
+}
+
 export interface ApiKey {
   id: string;
   company_id: string;
@@ -233,6 +328,10 @@ export interface ApiKey {
   last_used_at: string | null;
   revoked: boolean;
   revoked_at: string | null;
+}
+
+export interface ApiKeyCreationResponse extends ApiKey {
+  key: string; // full secret key only returned on creation
 }
 
 export interface VerificationRecord {

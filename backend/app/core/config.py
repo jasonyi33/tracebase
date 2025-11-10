@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from pydantic import FieldValidationInfo, field_validator
+from pydantic import ValidationInfo, field_validator
 from typing import List, Optional
 import os
 
@@ -42,7 +42,7 @@ class Settings(BaseSettings):
 
     @field_validator("SUPABASE_URL", "SUPABASE_KEY")
     @classmethod
-    def validate_supabase_settings(cls, v, info: FieldValidationInfo):
+    def validate_supabase_settings(cls, v, info: ValidationInfo):
         # Enforce non-empty credentials in production, allow empty in development/demo
         environment = info.data.get("ENVIRONMENT") or os.getenv("ENVIRONMENT", "development")
         if environment == "production" and not v:

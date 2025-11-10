@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Copy, Eye, EyeOff, RefreshCw, Key, Shield, Code, Lock, CheckCircle, AlertTriangle, Book, Terminal, FileCode, ExternalLink } from 'lucide-react';
+import { Copy, Eye, EyeOff, RefreshCw, Shield, Code, Lock, CheckCircle, AlertTriangle, Book, Terminal, FileCode, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import apiClient from '../api/client';
 
@@ -19,19 +19,20 @@ interface ApiKey {
 
 const ApiKeysPage: React.FC = () => {
   const [apiKeys, setApiKeys] = useState<ApiKey[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [_isLoading, setIsLoading] = useState(true);
   const [showSecretKey, setShowSecretKey] = useState<Record<string, boolean>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [_showCreateModal, _setShowCreateModal] = useState(false);
   const [showRegenerateModal, setShowRegenerateModal] = useState(false);
   const [selectedKey, setSelectedKey] = useState<ApiKey | null>(null);
   const [activeEnvironment, setActiveEnvironment] = useState<'live' | 'test'>('test');
-  const [newlyCreatedKeySecret, setNewlyCreatedKeySecret] = useState<string | null>(null);
-  const [newKeyForm, setNewKeyForm] = useState({
-    name: '',
-    type: 'publishable'
-  });
+  const [_newlyCreatedKeySecret, setNewlyCreatedKeySecret] = useState<string | null>(null);
+  // future use: api key creation form state
+  // const [newKeyForm, setNewKeyForm] = useState({
+  //   name: '',
+  //   type: 'publishable'
+  // });
 
   // load api keys on mount
   useEffect(() => {
@@ -53,29 +54,30 @@ const ApiKeysPage: React.FC = () => {
   const publishableKey = currentKeys.find(k => k.type === 'publishable' && !k.revoked);
   const secretKey = currentKeys.find(k => k.type === 'secret' && !k.revoked);
 
-  const handleCreateKey = async () => {
-    if (!newKeyForm.name.trim()) return;
-
-    try {
-      const newKey = await apiClient.createApiKey({
-        name: newKeyForm.name,
-        type: newKeyForm.type,
-        environment: activeEnvironment
-      });
-      
-      // Store the secret key material for user to copy
-      setNewlyCreatedKeySecret(newKey.key);
-      
-      // reload keys to show the new one
-      await loadApiKeys();
-      
-      // Don't close modal yet - user needs to copy the secret
-      setNewKeyForm({ name: '', type: 'publishable' });
-    } catch (error) {
-      console.error('failed to create api key:', error);
-      alert('failed to create api key. please try again.');
-    }
-  };
+  // future use: create new api key
+  // const handleCreateKey = async () => {
+  //   if (!newKeyForm.name.trim()) return;
+  //
+  //   try {
+  //     const newKey = await apiClient.createApiKey({
+  //       name: newKeyForm.name,
+  //       type: newKeyForm.type,
+  //       environment: activeEnvironment
+  //     });
+  //     
+  //     // Store the secret key material for user to copy
+  //     setNewlyCreatedKeySecret(newKey.key);
+  //     
+  //     // reload keys to show the new one
+  //     await loadApiKeys();
+  //     
+  //     // Don't close modal yet - user needs to copy the secret
+  //     setNewKeyForm({ name: '', type: 'publishable' });
+  //   } catch (error) {
+  //     console.error('failed to create api key:', error);
+  //     alert('failed to create api key. please try again.');
+  //   }
+  // };
 
   const handleRegenerateKey = async () => {
     if (!selectedKey) return;

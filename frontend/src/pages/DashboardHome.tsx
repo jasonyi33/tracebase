@@ -14,7 +14,7 @@ const DashboardHome = () => {
     activeRatePercentage: 0,
   });
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [_isLoading, _setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -49,7 +49,7 @@ const DashboardHome = () => {
           activeRatePercentage: activeRate,
         });
       } finally {
-        setIsLoading(false);
+        _setIsLoading(false);
       }
     };
 

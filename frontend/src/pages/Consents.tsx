@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, Search, Filter, CheckCircle, Clock, AlertCircle, XCircle, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useConsentsList } from '../hooks/useConsents';
 import { ConsentStatus } from '../types';
-import type { ConsentRecord } from '../types';
 
 const ConsentsPage: React.FC = () => {
   const navigate = useNavigate();

@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useConsentsList } from '../hooks/useConsents';
-import { usePolicies } from '../hooks/usePolicies';
-import { useApiKeys } from '../hooks/useApiKeys';
 import mockDataService from '../services/mockDataService';
 import apiClient from '../api/client';
 import { logger } from '../utils/logger';
 import {
-  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
+  LineChart, Line, BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 
@@ -37,18 +35,15 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 const Analytics = () => {
   // Fetch data from hooks
-  const { data: consentsData, isLoading: isLoadingConsents } = useConsentsList();
-  const { policies, isLoading: isLoadingPolicies } = usePolicies();
-  const { apiKeys, isLoading: isLoadingApiKeys } = useApiKeys();
-
-  // Date range state for filtering
+  const { data: consentsData } = useConsentsList();
+  // Future use: policies and apiKeys analytics
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d' | 'all'>('30d');
 
   // State for analytics data from backend
   const [analyticsData, setAnalyticsData] = useState<any>(null);
   
   // Loading and mock data states for analytics fetch
-  const [isAnalyticsLoading, setIsAnalyticsLoading] = useState(true);
+  const [_isAnalyticsLoading, setIsAnalyticsLoading] = useState(true);
   const [isUsingMockData, setIsUsingMockData] = useState(false);
 
   // Fetch analytics data from backend
@@ -87,7 +82,8 @@ const Analytics = () => {
   const activeConsents = backendSummary?.active_consents ?? mockStats.activeConsents;
   const revocationRate = backendSummary?.revocation_rate ?? mockStats.revocationRate;
   const anchoringRate = backendSummary?.anchoring_success_rate ?? mockStats.anchoringSuccessRate;
-  const growthRate = backendSummary?.growth_percentage ?? mockStats.growthPercentage;
+  // Future use: growth rate metric
+  // const _growthRate = backendSummary?.growth_percentage ?? mockStats.growthPercentage;
 
   // Map dateRange to number of days for dynamic data generation
   const days = dateRange === '7d' ? 7 : dateRange === '30d' ? 30 : dateRange === '90d' ? 90 : 365;
@@ -98,38 +94,12 @@ const Analytics = () => {
   // Revocation trend
   const revocationTrend = mockDataService.getRevocationTrend(consentsByDay);
 
-  // Use backend status breakdown if available, otherwise use mock
-  const statusBreakdown = analyticsData?.status_breakdown
-    ? (() => {
-        const mappedData = analyticsData.status_breakdown.map((item: any) => ({
-          name: item.status,
-          value: item.count,
-          color: item.status === 'Active' ? '#34d399' : '#fbbf24',
-        }));
-        
-        // Only add Pending slice if backend didn't include it
-        const hasPending = analyticsData.status_breakdown.some((item: any) => item.status === 'Pending');
-        
-        return hasPending
-          ? mappedData
-          : mappedData.concat([{
-              name: 'Pending',
-              value: backendSummary?.pending_anchors || mockStats.pendingAnchors,
-              color: '#60a5fa',
-            }]);
-      })()
-    : [
-        { name: 'Anchored', value: mockStats.anchoredConsents, color: '#34d399' },
-        { name: 'Pending', value: mockStats.pendingAnchors, color: '#60a5fa' },
-        { name: 'Revoked', value: mockStats.revokedConsents, color: '#fbbf24' },
-      ];
-
   // Use backend breakdowns if available, otherwise use mock data
   const purposesBreakdown = analyticsData?.purpose_breakdown || mockAnalytics.purposeBreakdown;
   const dataTypeBreakdown = analyticsData?.data_type_breakdown || mockAnalytics.dataTypeBreakdown;
 
-  // Purpose + Data Type cross-analysis
-  const crossAnalysisData = mockDataService.getCrossAnalysisData();
+  // Future use: cross-analysis and other advanced metrics
+  // const crossAnalysisData = mockDataService.getCrossAnalysisData();
 
   // Consent retention analysis
   const retentionData = mockDataService.getRetentionData();
@@ -162,21 +132,21 @@ const Analytics = () => {
     alert('Report scheduling feature coming soon');
   };
 
-  // Shared tooltip style
-  const tooltipStyle = {
-    contentStyle: {
-      backgroundColor: 'rgba(17, 24, 39, 0.98)',
-      border: '1px solid rgba(139, 92, 246, 0.3)',
-      borderRadius: '12px',
-      color: '#fff',
-      backdropFilter: 'blur(16px)',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)'
-    },
-    itemStyle: { color: '#fff' },
-    labelStyle: { color: '#e0e7ff' },
-    cursor: false,
-    wrapperStyle: { outline: 'none' }
-  };
+  // Future use: shared tooltip configuration
+  // const tooltipStyle = {
+  //   contentStyle: {
+  //     backgroundColor: 'rgba(17, 24, 39, 0.98)',
+  //     border: '1px solid rgba(139, 92, 246, 0.3)',
+  //     borderRadius: '12px',
+  //     color: '#fff',
+  //     backdropFilter: 'blur(16px)',
+  //     boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)'
+  //   },
+  //   itemStyle: { color: '#fff' },
+  //   labelStyle: { color: '#e0e7ff' },
+  //   cursor: false,
+  //   wrapperStyle: { outline: 'none' }
+  // };
 
   return (
     <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden">
@@ -386,7 +356,7 @@ const Analytics = () => {
             <div className="relative z-10">
               <p className="text-lg text-white/80 font-medium tracking-tight uppercase mb-6">Data Type Distribution</p>
               <div className="space-y-4">
-                {dataTypeBreakdown.map((item, index) => {
+                {dataTypeBreakdown.map((item: any, index: number) => {
                   // Guard against division by zero for new tenants
                   const rawPercentage = totalConsents === 0 ? 0 : (item.count / totalConsents) * 100;
                   const percentage = Number.isFinite(rawPercentage) ? rawPercentage.toFixed(1) : '0.0';

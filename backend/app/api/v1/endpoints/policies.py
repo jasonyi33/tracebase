@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
 import copy
 import threading
-from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse
-from app.services.policy_service import PolicyService
+from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse, RegulationType
+from app.services.regulation_validator import RegulationValidator
 from app.core.security import get_secret_key
 from app.core.config import settings
 from starlette import status
@@ -14,7 +14,6 @@ import logging
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-policy_service = PolicyService()
 
 # Guard mock data initialization - only allow in development environment
 USE_MOCK_STORAGE = settings.ENVIRONMENT == "development"
@@ -45,12 +44,21 @@ def get_initial_mock_policies():
                     {
                         "id": str(uuid.uuid4()),
                         "company_id": MOCK_COMPANY_ID,
-                        "name": "Default Consent Policy",
-                        "description": "Default policy for handling user consents including ML training, analytics, and product improvement purposes.",
+                        "name": "GDPR Compliant ML Training Policy",
+                        "description": "EU-compliant policy for machine learning training with explicit consent and data protection officer contact.",
                         "version": "1.0",
-                        "available_purposes": ["ml_training", "analytics", "product_improvement"],
-                        "available_data_types": ["chat_messages", "user_profile", "usage_data"],
+                        "available_purposes": ["ml_training", "product_improvement"],
+                        "available_data_types": ["chat_messages", "user_profile"],
                         "retention_periods": ["1_year", "2_years"],
+                        "regulation_type": "GDPR",
+                        "legal_basis": "consent",
+                        "gdpr_metadata": {
+                            "dpo_contact": "dpo@example.com",
+                            "legitimate_interest_assessment": None,
+                            "data_transfer_mechanisms": ["standard_contractual_clauses"]
+                        },
+                        "jurisdictions": ["EU", "DE", "FR"],
+                        "privacy_contact": "privacy@example.com",
                         "created_at": "2024-01-15T10:30:00Z",
                         "updated_at": "2024-01-15T10:30:00Z",
                         "is_active": True
@@ -58,14 +66,58 @@ def get_initial_mock_policies():
                     {
                         "id": str(uuid.uuid4()),
                         "company_id": MOCK_COMPANY_ID,
-                        "name": "Marketing and Analytics Policy",
-                        "description": "Comprehensive policy covering marketing communications and detailed analytics tracking.",
+                        "name": "California CCPA Marketing Policy",
+                        "description": "CCPA-compliant policy for marketing and analytics with opt-out mechanisms.",
                         "version": "2.0",
-                        "available_purposes": ["marketing", "analytics", "data_sharing"],
-                        "available_data_types": ["user_profile", "usage_data", "location_data"],
-                        "retention_periods": ["2_years", "5_years"],
+                        "available_purposes": ["marketing", "analytics"],
+                        "available_data_types": ["user_profile", "usage_data"],
+                        "retention_periods": ["2_years"],
+                        "regulation_type": "CCPA",
+                        "legal_basis": "notice_and_opportunity",
+                        "ccpa_metadata": {
+                            "do_not_sell_link": "https://example.com/do-not-sell",
+                            "sale_opt_out_enabled": True,
+                            "financial_incentive_notice": None
+                        },
+                        "jurisdictions": ["US-CA"],
+                        "privacy_contact": "privacy@example.com",
                         "created_at": "2024-01-10T09:15:00Z",
                         "updated_at": "2024-01-20T14:22:00Z",
+                        "is_active": True
+                    },
+                    {
+                        "id": str(uuid.uuid4()),
+                        "company_id": MOCK_COMPANY_ID,
+                        "name": "Brazilian LGPD Data Processing Policy",
+                        "description": "LGPD-compliant policy for data processing activities in Brazil.",
+                        "version": "1.5",
+                        "available_purposes": ["analytics", "product_improvement"],
+                        "available_data_types": ["usage_data", "behavioral_data"],
+                        "retention_periods": ["1_year"],
+                        "regulation_type": "LGPD",
+                        "legal_basis": "consent",
+                        "lgpd_metadata": {
+                            "dpo_email": "encarregado@example.com",
+                            "data_sharing_countries": [],
+                            "international_transfer_safeguards": None
+                        },
+                        "jurisdictions": ["BR"],
+                        "privacy_contact": "privacidade@example.com",
+                        "created_at": "2024-02-01T08:00:00Z",
+                        "updated_at": "2024-02-01T08:00:00Z",
+                        "is_active": True
+                    },
+                    {
+                        "id": str(uuid.uuid4()),
+                        "company_id": MOCK_COMPANY_ID,
+                        "name": "General Data Collection Policy",
+                        "description": "Standard policy for basic data collection without specific regulation requirements.",
+                        "version": "1.0",
+                        "available_purposes": ["analytics", "product_improvement"],
+                        "available_data_types": ["usage_data"],
+                        "retention_periods": ["90_days", "1_year"],
+                        "created_at": "2024-01-05T12:00:00Z",
+                        "updated_at": "2024-01-05T12:00:00Z",
                         "is_active": True
                     }
                 ])
@@ -81,10 +133,12 @@ def get_initial_mock_policies():
 @router.post("/policies", response_model=PolicyResponse, status_code=status.HTTP_201_CREATED)
 async def create_policy(policy_data: PolicyCreate):
     """
-    Create a new consent policy.
+    Create a new consent policy with regulation support.
 
     In development mode, this creates a mock policy without requiring authentication.
     In production, this would require a secret API key for authentication.
+    
+    Supports GDPR, CCPA/CPRA, LGPD, and PIPEDA regulations with specific metadata validation.
     """
     if not USE_MOCK_STORAGE:
         raise HTTPException(
@@ -93,7 +147,20 @@ async def create_policy(policy_data: PolicyCreate):
         )
     
     try:
-        # Create new policy object
+        # validate regulation-specific requirements
+        validation_result = RegulationValidator.validate_policy(policy_data)
+        
+        if not validation_result["is_valid"]:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "message": "regulation validation failed",
+                    "errors": validation_result["errors"],
+                    "warnings": validation_result["warnings"]
+                }
+            )
+        
+        # create new policy object with regulation metadata
         new_policy = {
             "id": str(uuid.uuid4()),
             "company_id": MOCK_COMPANY_ID,
@@ -103,27 +170,47 @@ async def create_policy(policy_data: PolicyCreate):
             "available_purposes": policy_data.available_purposes,
             "available_data_types": policy_data.available_data_types,
             "retention_periods": policy_data.retention_periods,
+            
+            # regulation fields
+            "regulation_type": policy_data.regulation_type.value if policy_data.regulation_type else "UNSPECIFIED",
+            "jurisdictions": policy_data.jurisdictions or [],
+            "legal_basis": policy_data.legal_basis,
+            "privacy_contact": policy_data.privacy_contact,
+            
+            # regulation-specific metadata (convert to dict for JSON storage)
+            "gdpr_metadata": policy_data.gdpr_metadata.model_dump() if policy_data.gdpr_metadata else None,
+            "ccpa_metadata": policy_data.ccpa_metadata.model_dump() if policy_data.ccpa_metadata else None,
+            "lgpd_metadata": policy_data.lgpd_metadata.model_dump() if policy_data.lgpd_metadata else None,
+            "pipeda_metadata": policy_data.pipeda_metadata.model_dump() if policy_data.pipeda_metadata else None,
+            
             "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "is_active": True
         }
 
-        # Add to mock storage
+        # add to mock storage
         with _mock_data_lock:
             policies = get_initial_mock_policies()
             policies.append(new_policy)
             
-            # Initialize version history for this policy
+            # initialize version history for this policy
             mock_policy_versions[new_policy["id"]] = [new_policy.copy()]
 
-        logger.info(f"Created new policy: {new_policy['name']}")
+        logger.info(f"created new {new_policy['regulation_type']} policy: {new_policy['name']}")
+        
+        # log warnings if any
+        if validation_result["warnings"]:
+            logger.warning(f"policy created with warnings: {validation_result['warnings']}")
+        
         return new_policy
 
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.exception("Error creating policy")
+        logger.exception("error creating policy")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to create policy: {str(e)}"
+            detail=f"failed to create policy: {str(e)}"
         ) from e
 
 @router.get("/policies")

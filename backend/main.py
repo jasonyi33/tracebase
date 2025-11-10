@@ -5,7 +5,7 @@ import logging
 import sys
 from contextlib import asynccontextmanager
 
-from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth
+from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth, geolocation
 from app.api.v1.endpoints import settings as settings_router
 from app.api.v1.endpoints import geolocation, policies_enhanced
 from app.core.config import settings
@@ -100,6 +100,7 @@ app.include_router(analytics.router, prefix="/api/v1", tags=["analytics"])
 app.include_router(search.router, prefix="/api/v1/search", tags=["search"])
 app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["notifications"])
 app.include_router(settings_router.router, prefix="/api/v1/settings", tags=["settings"])
+app.include_router(geolocation.router, prefix="/api/v1", tags=["geolocation"])
 
 @app.get("/")
 def root():

@@ -18,12 +18,22 @@ For detailed documentation, see the [docs](./docs) directory:
 ## 🚀 Features
 
 - **Blockchain-verified consent records**: Immutable proof of consent using Midnight blockchain
-- **Consent modal UI**: Easy-to-integrate consent collection UI
+- **Multi-regulation support**: Automatic compliance with GDPR, CCPA/CPRA, LGPD, and PIPEDA
+- **Geolocation-based detection**: Auto-detect user jurisdiction and recommend applicable regulation
+- **Regulation-aware UI**: Consent modal adapts to regulation requirements (opt-in vs opt-out)
+- **Consent modal UI**: Easy-to-integrate consent collection UI with regulation templates
 - **Verification API**: Verify consent for datasets and individual users
-- **CCPA compliance**: Tools for managing data rights under CCPA
+- **Regulation validator**: Enforce regulation-specific metadata requirements
 - **JavaScript SDK**: Simple integration with web applications
 - **Dashboard**: Admin interface for managing consent policies and records
 - **Offline support**: Queue consent operations when offline
+
+### Supported Regulations
+
+- **GDPR (EU)**: Explicit consent, granular purpose selection, DPO contact requirements
+- **CCPA/CPRA (California)**: Opt-out model, "Do Not Sell" toggle, verified request process
+- **LGPD (Brazil)**: Brazilian privacy law compliance, DPO email, lawful basis tracking
+- **PIPEDA (Canada)**: Privacy officer designation, express/implied consent types
 
 ## 🏗️ Project Structure
 
@@ -184,6 +194,79 @@ cd sdk
 npm install
 npm run build:dev
 ```
+
+## 📝 SDK Usage Examples
+
+### Automatic Regulation Detection
+
+The SDK can automatically detect user jurisdiction and adapt the consent modal accordingly:
+
+```javascript
+// import sdk
+import { ConsentModal, GeolocationDetector } from "@tracebase/sdk";
+
+// create modal with auto geolocation detection
+const modal = new ConsentModal({
+  userId: "user-123",
+  policyId: "policy-uuid",
+  purposes: [
+    { id: "ml_training", label: "AI Model Training" },
+    { id: "analytics", label: "Product Analytics" },
+  ],
+  dataTypes: [{ id: "chat_messages", label: "Chat Messages" }],
+  autoDetectRegulation: true,
+  apiUrl: "https://api.tracebase.io",
+});
+
+// show modal - automatically adapts for user's regulation
+const selection = await modal.show();
+
+// selection includes detected regulation
+console.log("regulation:", selection.regulation); // 'GDPR', 'CCPA', 'LGPD', or 'PIPEDA'
+console.log("jurisdiction:", selection.jurisdiction);
+```
+
+### Manual Geolocation Detection
+
+```javascript
+// detect user's jurisdiction
+const detector = new GeolocationDetector("https://api.tracebase.io");
+const location = await detector.detect();
+
+console.log("country:", location.country);
+console.log("recommended regulation:", location.regulation_recommended);
+console.log("confidence:", location.confidence);
+
+// cache result for 24 hours
+// subsequent calls use cached data
+const cachedLocation = await detector.detect();
+
+// force refresh
+const freshLocation = await detector.refresh();
+```
+
+### Regulation-Specific Modal Customization
+
+```javascript
+// gdpr modal (explicit consent required)
+const gdprModal = new ConsentModal({
+  regulation: "GDPR",
+  title: "Cookie & Data Consent",
+  description: "We respect your privacy under GDPR...",
+  // ...
+});
+
+// ccpa modal (opt-out model)
+const ccpaModal = new ConsentModal({
+  regulation: "CCPA",
+  showDoNotSellToggle: true,
+  title: "Your Privacy Rights",
+  description: "California residents have the right to opt out...",
+  // ...
+});
+```
+
+For complete SDK documentation, see [docs/sdk/README.md](./docs/sdk/README.md).
 
 ## 🧪 Testing
 
