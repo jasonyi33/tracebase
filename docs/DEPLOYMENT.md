@@ -38,6 +38,7 @@ python backend/scripts/verify_supabase.py --url $DATABASE_URL
 ### get your credentials
 
 1. **api credentials**:
+
    - go to: project settings → api
    - copy: project url, anon key, service role key
 

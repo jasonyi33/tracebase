@@ -61,15 +61,18 @@ DATABASE_URL=postgresql://postgres.bepxovowzxeizpavqnvd:your_password@aws-0-us-w
 ### tables created
 
 1. **companies** - company/organization records
+
    - stores company info, contact email, logo
    - referenced by all other tables
 
 2. **consent_policies** - consent policies with multi-regulation support
+
    - defines what users can consent to
    - includes regulation-specific fields (gdpr, ccpa, lgpd, pipeda)
    - stores metadata as jsonb for flexibility
 
 3. **consent_events** - consent records with blockchain anchoring
+
    - stores user consent events
    - includes blockchain transaction ids and merkle proofs
    - supports batch anchoring for efficiency
@@ -93,6 +96,7 @@ each policy can specify its `regulation_type` and store regulation-specific meta
 ### blockchain integration
 
 consent events support blockchain anchoring with:
+
 - **proof_hash**: hash of consent data
 - **blockchain_tx_id**: transaction id on blockchain
 - **merkle_root**: root hash for batch anchoring
@@ -118,6 +122,7 @@ python backend/scripts/verify_supabase.py
 ```
 
 this checks:
+
 - all 4 tables exist
 - all required columns present
 - indexes created
@@ -174,6 +179,7 @@ alembic revision --autogenerate -m "add supabase schema"
 the schema automatically inserts test data:
 
 - **test company**:
+
   - id: `550e8400-e29b-41d4-a716-446655440000`
   - name: test company
   - email: test@tracebase.io
