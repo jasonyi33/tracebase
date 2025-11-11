@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
 interface HexChar {
   x: number;
@@ -10,6 +11,10 @@ interface HexChar {
 
 const HexStreamBackground = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { scrollYProgress } = useScroll();
+  
+  // Slow parallax for deep background layer (0.3x speed)
+  const y = useTransform(scrollYProgress, [0, 1], [0, -100]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -80,10 +85,10 @@ const HexStreamBackground = () => {
   }, []);
 
   return (
-    <canvas
+    <motion.canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none z-0 opacity-30"
-      style={{ mixBlendMode: 'screen' }}
+      style={{ mixBlendMode: 'screen', y }}
     />
   );
 };

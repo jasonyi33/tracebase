@@ -12,6 +12,11 @@ const ProductHero = () => {
   const { scrollY } = useScroll();
   const opacity = useTransform(scrollY, [0, 400], [1, 0]);
   const y = useTransform(scrollY, [0, 400], [0, 100]);
+  
+  // Different parallax speeds for depth layers
+  const orbParallaxSlow = useTransform(scrollY, [0, 1000], [0, -150]); // 0.5x speed
+  const orbParallaxMid = useTransform(scrollY, [0, 1000], [0, -250]); // 0.7x speed
+  const orbParallaxFast = useTransform(scrollY, [0, 1000], [0, -400]); // 0.9x speed
 
   // Mouse parallax effect
   useEffect(() => {
@@ -37,10 +42,19 @@ const ProductHero = () => {
             y: mousePosition.y,
           }}
         >
-          {/* Large gradient orbs */}
-          <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-violet-600/30 blur-[120px]"></div>
-          <div className="absolute top-1/2 right-1/4 w-[800px] h-[800px] rounded-full bg-purple-600/20 blur-[140px]"></div>
-          <div className="absolute bottom-1/4 left-1/3 w-[700px] h-[700px] rounded-full bg-blue-600/25 blur-[130px]"></div>
+          {/* Large gradient orbs with different parallax speeds for depth */}
+          <motion.div 
+            className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-violet-600/30 blur-[120px]"
+            style={{ y: orbParallaxSlow }}
+          />
+          <motion.div 
+            className="absolute top-1/2 right-1/4 w-[800px] h-[800px] rounded-full bg-purple-600/20 blur-[140px]"
+            style={{ y: orbParallaxMid }}
+          />
+          <motion.div 
+            className="absolute bottom-1/4 left-1/3 w-[700px] h-[700px] rounded-full bg-blue-600/25 blur-[130px]"
+            style={{ y: orbParallaxFast }}
+          />
         </motion.div>
 
         {/* Animated grid overlay */}
