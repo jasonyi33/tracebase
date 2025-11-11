@@ -1,0 +1,271 @@
+import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { Database, Lock, GitBranch, Shield, Check, Zap } from 'lucide-react';
+
+interface DataPacket {
+  id: number;
+  fromNode: number;
+  toNode: number;
+  progress: number;
+}
+
+const LiveDataFlowDiagram = () => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [packets, setPackets] = useState<DataPacket[]>([]);
+  const [activeNode, setActiveNode] = useState(0);
+
+  // Node definitions with larger spacing
+  const nodes = [
+    { id: 0, label: 'User SDK', x: 100, y: 300, icon: Lock, color: '#8b5cf6' },
+    { id: 1, label: 'API Gateway', x: 400, y: 300, icon: Zap, color: '#6366f1' },
+    { id: 2, label: 'Hash Service', x: 700, y: 200, icon: Shield, color: '#3b82f6' },
+    { id: 3, label: 'Merkle Tree', x: 700, y: 400, icon: GitBranch, color: '#06b6d4' },
+    { id: 4, label: 'Blockchain', x: 1000, y: 300, icon: Database, color: '#a855f7' },
+    { id: 5, label: 'Verified', x: 1300, y: 300, icon: Check, color: '#10b981' },
+  ];
+
+  // Connection paths
+  const connections = [
+    { from: 0, to: 1 },
+    { from: 1, to: 2 },
+    { from: 1, to: 3 },
+    { from: 2, to: 4 },
+    { from: 3, to: 4 },
+    { from: 4, to: 5 },
+  ];
+
+  // Animate data flow
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // Add new packet
+      const newPacket: DataPacket = {
+        id: Date.now(),
+        fromNode: 0,
+        toNode: 1,
+        progress: 0,
+      };
+
+      setPackets((prev) => [...prev, newPacket]);
+
+      // Progress through the system
+      const progressInterval = setInterval(() => {
+        setPackets((prev) =>
+          prev
+            .map((packet) => {
+              const newProgress = packet.progress + 0.02;
+
+              if (newProgress >= 1) {
+                // Move to next node
+                const nextConnection = connections.find((c) => c.from === packet.toNode);
+                if (nextConnection) {
+                  return {
+                    ...packet,
+                    fromNode: nextConnection.from,
+                    toNode: nextConnection.to,
+                    progress: 0,
+                  };
+                }
+                return null; // Remove packet at end
+              }
+
+              return { ...packet, progress: newProgress };
+            })
+            .filter((p) => p !== null) as DataPacket[]
+        );
+      }, 50);
+
+      return () => clearInterval(progressInterval);
+    }, 2000);
+
+    // Animate active node indicator
+    const nodeInterval = setInterval(() => {
+      setActiveNode((prev) => (prev + 1) % nodes.length);
+    }, 800);
+
+    return () => {
+      clearInterval(interval);
+      clearInterval(nodeInterval);
+    };
+  }, []);
+
+  // Draw animated connections and packets
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw connection lines with glow
+      connections.forEach(({ from, to }) => {
+        const fromNode = nodes[from];
+        const toNode = nodes[to];
+
+        ctx.strokeStyle = '#8b5cf6';
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#8b5cf6';
+
+        ctx.beginPath();
+        ctx.moveTo(fromNode.x, fromNode.y);
+        ctx.lineTo(toNode.x, toNode.y);
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+      });
+
+      // Draw packets
+      packets.forEach((packet) => {
+        const fromNode = nodes[packet.fromNode];
+        const toNode = nodes[packet.toNode];
+
+        const x = fromNode.x + (toNode.x - fromNode.x) * packet.progress;
+        const y = fromNode.y + (toNode.y - fromNode.y) * packet.progress;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#a855f7';
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#a855f7';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      requestAnimationFrame(animate);
+    };
+
+    animate();
+  }, [packets]);
+
+  return (
+    <section className="relative py-32 bg-[#0a0a0f] overflow-hidden">
+      <div className="relative w-full max-w-[1920px] mx-auto px-8">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-20"
+        >
+          <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 border border-violet-500/20 mb-6">
+            <Zap className="w-4 h-4 text-violet-400" />
+            <span className="text-sm font-medium text-violet-400">Real-Time Data Flow</span>
+          </div>
+          <h2 className="text-5xl font-bold text-white mb-6">
+            Watch consent flow through the system
+          </h2>
+          <p className="text-xl text-white/70 max-w-3xl mx-auto">
+            Every consent is hashed, batched into merkle trees, and anchored to the blockchain
+            in under 15 minutes
+          </p>
+        </motion.div>
+
+        {/* Diagram Container */}
+        <div className="relative h-[600px] rounded-3xl bg-gradient-to-br from-violet-900/10 via-purple-900/10 to-pink-900/10 backdrop-blur-xl border border-white/10 p-12">
+          {/* Canvas for animated connections */}
+          <canvas
+            ref={canvasRef}
+            width={1400}
+            height={600}
+            className="absolute inset-0 w-full h-full"
+          />
+
+          {/* Nodes */}
+          {nodes.map((node, index) => {
+            const Icon = node.icon;
+            const isActive = activeNode === index;
+
+            return (
+              <motion.div
+                key={node.id}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: index * 0.1 }}
+                className="absolute"
+                style={{ left: node.x - 60, top: node.y - 60 }}
+              >
+                <div
+                  className={`relative w-28 h-28 rounded-2xl ${
+                    isActive
+                      ? 'bg-gradient-to-br from-violet-500 to-purple-600 shadow-2xl shadow-violet-500/50'
+                      : 'bg-[#1a1a2e]/80 border border-white/10'
+                  } backdrop-blur-xl flex flex-col items-center justify-center transition-all duration-300`}
+                >
+                  <Icon
+                    className={`w-10 h-10 mb-2 ${isActive ? 'text-white' : 'text-violet-400'}`}
+                  />
+                  <span
+                    className={`text-xs font-medium ${
+                      isActive ? 'text-white' : 'text-white/60'
+                    } text-center px-2`}
+                  >
+                    {node.label}
+                  </span>
+
+                  {isActive && (
+                    <motion.div
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="absolute -inset-2 border-2 border-violet-400 rounded-2xl"
+                    ></motion.div>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+
+          {/* Stats Overlay */}
+          <div className="absolute bottom-6 left-6 right-6 grid grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl bg-black/40 backdrop-blur-xl border border-white/10">
+              <div className="text-xs text-white/60 mb-1">Throughput</div>
+              <div className="text-2xl font-bold text-white">3.2K/sec</div>
+            </div>
+            <div className="p-4 rounded-xl bg-black/40 backdrop-blur-xl border border-white/10">
+              <div className="text-xs text-white/60 mb-1">Avg Latency</div>
+              <div className="text-2xl font-bold text-white">178ms</div>
+            </div>
+            <div className="p-4 rounded-xl bg-black/40 backdrop-blur-xl border border-white/10">
+              <div className="text-xs text-white/60 mb-1">Success Rate</div>
+              <div className="text-2xl font-bold text-white">99.99%</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Technical Specs */}
+        <div className="mt-12 grid md:grid-cols-3 gap-6">
+          {[
+            {
+              title: 'SHA-256 Hashing',
+              desc: 'User IDs are hashed for privacy before storage',
+            },
+            {
+              title: 'Merkle Tree Batching',
+              desc: 'Consents are batched every 15 minutes for efficiency',
+            },
+            {
+              title: 'Blockchain Anchoring',
+              desc: 'Merkle roots anchored to Midnight for immutability',
+            },
+          ].map((spec, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1 }}
+              className="p-6 rounded-2xl bg-[#1a1a2e]/50 backdrop-blur-xl border border-white/10"
+            >
+              <h3 className="text-lg font-semibold text-white mb-2">{spec.title}</h3>
+              <p className="text-sm text-white/60">{spec.desc}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default LiveDataFlowDiagram;
