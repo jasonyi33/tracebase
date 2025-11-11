@@ -58,7 +58,7 @@ const SocialProof = () => {
       <div className="absolute top-1/4 left-0 w-96 h-96 bg-violet-500/20 rounded-full blur-[120px]"></div>
       <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-[120px]"></div>
 
-      <div className="relative max-w-[1920px] mx-auto px-8">
+      <div className="relative max-w-[1920px] mx-auto px-6">
         {/* Stats Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

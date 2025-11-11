@@ -55,7 +55,7 @@ const IsometricArchitecture = () => {
 
   return (
     <section className="relative py-32 overflow-hidden bg-[#0a0a0f]">
-      <div className="max-w-[1920px] mx-auto px-8">
+      <div className="max-w-[1920px] mx-auto px-6">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

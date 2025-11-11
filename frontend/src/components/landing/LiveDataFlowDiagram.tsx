@@ -168,7 +168,7 @@ const LiveDataFlowDiagram = () => {
 
   return (
     <section className="relative py-16 bg-[#0a0a0f] overflow-hidden">
-      <div className="relative w-full max-w-7xl mx-auto px-8">
+      <div className="relative w-full max-w-[1400px] mx-auto px-6">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
