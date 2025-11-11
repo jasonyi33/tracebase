@@ -1,7 +1,9 @@
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Html } from '@react-three/drei';
 import { motion } from 'framer-motion';
-import { Suspense, useState } from 'react';
+import { Suspense, useState, useRef } from 'react';
+import { useSpring, animated } from '@react-spring/three';
+import type { Mesh } from 'three';
 
 interface LayerData {
   id: string;
@@ -52,38 +54,56 @@ interface LayerCylinderProps {
 
 const LayerCylinder = ({ layer, index }: LayerCylinderProps) => {
   const [hovered, setHovered] = useState(false);
+  const meshRef = useRef<Mesh>(null);
+
+  // Spring-based hover scale animation
+  const { scale, emissiveIntensity } = useSpring({
+    scale: hovered ? 1.1 : 1,
+    emissiveIntensity: hovered ? 0.4 : 0.1,
+    config: { mass: 1, tension: 180, friction: 12 }
+  });
+
+  // Gentle floating oscillation
+  useFrame((state) => {
+    if (meshRef.current) {
+      const time = state.clock.getElapsedTime();
+      const offset = index * 0.5; // Phase offset for each layer
+      meshRef.current.position.y = layer.position[1] + Math.sin(time + offset) * 0.05;
+      meshRef.current.rotation.y = Math.sin(time * 0.3 + offset) * 0.02;
+    }
+  });
 
   return (
-    <group position={layer.position}>
-      {/* Cylinder mesh */}
-      <mesh
+    <group>
+      {/* Cylinder mesh with spring physics */}
+      <animated.mesh
+        ref={meshRef}
         onPointerOver={() => setHovered(true)}
         onPointerOut={() => setHovered(false)}
-        position={[0, 0, 0]}
-        rotation={[0, 0, 0]}
-        scale={hovered ? 1.05 : 1}
+        scale={scale}
+        position={layer.position}
       >
         <cylinderGeometry args={[2, 2, 0.4, 32]} />
-        <meshStandardMaterial
+        <animated.meshStandardMaterial
           color={layer.color}
           metalness={0.8}
           roughness={0.2}
           emissive={layer.color}
-          emissiveIntensity={hovered ? 0.3 : 0.1}
+          emissiveIntensity={emissiveIntensity}
           transparent
           opacity={0.9}
         />
-      </mesh>
+      </animated.mesh>
 
       {/* Glowing ring */}
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={layer.position}>
         <torusGeometry args={[2, 0.02, 16, 100]} />
         <meshBasicMaterial color={layer.color} transparent opacity={0.6} />
       </mesh>
 
       {/* Floating metric card */}
       <Html
-        position={[3, 0, 0]}
+        position={[layer.position[0] + 3, layer.position[1], layer.position[2]]}
         distanceFactor={8}
         style={{
           transition: 'all 0.3s',
