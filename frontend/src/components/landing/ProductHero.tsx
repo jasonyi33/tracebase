@@ -94,7 +94,7 @@ const ProductHero = () => {
               Sign In
             </Link>
             <Link
-              to="/signup"
+              to="/login"
               className="px-5 py-2.5 rounded-full bg-gradient-to-r from-violet-600 to-purple-600 text-white text-sm font-semibold hover:shadow-lg hover:shadow-violet-500/50 transition-all"
             >
               Get Started Free
@@ -179,7 +179,7 @@ const ProductHero = () => {
             className="flex flex-wrap items-center gap-4"
           >
             <Link
-              to="/signup"
+              to="/login"
               className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold text-lg hover:shadow-2xl hover:shadow-violet-500/50 transition-all"
             >
               <span>Start Building Free</span>
