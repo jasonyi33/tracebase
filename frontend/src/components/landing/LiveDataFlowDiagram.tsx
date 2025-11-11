@@ -141,7 +141,7 @@ const LiveDataFlowDiagram = () => {
   }, [packets]);
 
   return (
-    <section className="relative py-24 bg-[#0a0a0f] overflow-hidden">
+    <section className="relative py-16 bg-[#0a0a0f] overflow-hidden">
       <div className="relative w-full max-w-7xl mx-auto px-8">
         {/* Section Header */}
         <motion.div
@@ -149,7 +149,7 @@ const LiveDataFlowDiagram = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-          className="text-center mb-12"
+          className="text-center mb-8"
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-4">
             <Zap className="w-3.5 h-3.5 text-violet-400" />

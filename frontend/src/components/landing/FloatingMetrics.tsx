@@ -133,7 +133,7 @@ const FloatingMetrics = () => {
   ];
 
   return (
-    <section className="relative py-24 overflow-hidden bg-gradient-to-b from-[#0a0a0f] via-[#0f0f14] to-[#0a0a0f]">
+    <section className="relative py-16 overflow-hidden bg-gradient-to-b from-[#0a0a0f] via-[#0f0f14] to-[#0a0a0f]">
       <div className="max-w-7xl mx-auto px-8">
         {/* Section Header */}
         <motion.div
@@ -141,7 +141,7 @@ const FloatingMetrics = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-          className="text-center mb-12"
+          className="text-center mb-8"
         >
           <div className="inline-block mb-4">
             <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10">

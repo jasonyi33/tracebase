@@ -53,7 +53,7 @@ const SocialProof = () => {
   const isInView = useInView(ref, { once: true, amount: 0.2 });
 
   return (
-    <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#0a0a0f] to-[#1a1a2e]">
+    <section className="relative py-16 overflow-hidden bg-gradient-to-b from-[#0a0a0f] to-[#1a1a2e]">
       {/* Background gradient blobs */}
       <div className="absolute top-1/4 left-0 w-96 h-96 bg-violet-500/20 rounded-full blur-[120px]"></div>
       <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-[120px]"></div>
@@ -65,9 +65,9 @@ const SocialProof = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-          className="mb-24"
+          className="mb-20"
         >
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <h2 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight tracking-tight" style={{
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
               letterSpacing: '-0.03em'
@@ -124,9 +124,9 @@ const SocialProof = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-          className="mb-16"
+          className="mb-12"
         >
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <div className="inline-block mb-6">
               <div className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 border border-violet-500/20">
                 <span className="text-violet-300 text-sm font-medium tracking-wider uppercase">

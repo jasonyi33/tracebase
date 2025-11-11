@@ -170,7 +170,7 @@ const ProductHero = () => {
   }, []);
 
   return (
-    <section ref={containerRef} className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-[#0a0a0f] py-20">
+    <section ref={containerRef} className="relative min-h-[85vh] flex items-center justify-center overflow-hidden bg-[#0a0a0f] py-16">
       {/* Gradient Mesh Background */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
@@ -238,10 +238,10 @@ const ProductHero = () => {
       {/* Hero Content - Split Layout */}
       <motion.div
         style={{ opacity, y }}
-        className="relative z-10 w-full max-w-7xl mx-auto px-8 grid lg:grid-cols-2 gap-12 items-center"
+        className="relative z-10 w-full max-w-7xl mx-auto px-8 grid lg:grid-cols-2 gap-10 items-center"
       >
         {/* Left: Copy */}
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Badge */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}

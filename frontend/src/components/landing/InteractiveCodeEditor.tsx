@@ -37,14 +37,14 @@ const InteractiveCodeEditor = () => {
   ];
 
   return (
-    <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#0a0a0f] to-[#1a1a2e]">
+    <section className="relative py-16 overflow-hidden bg-gradient-to-b from-[#0a0a0f] to-[#1a1a2e]">
       <div className="max-w-[1920px] mx-auto px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-          className="text-center mb-16"
+          className="text-center mb-10"
         >
           <div className="inline-block mb-6">
             <div className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 border border-violet-500/20">
