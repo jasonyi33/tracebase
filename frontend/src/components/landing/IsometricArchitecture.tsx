@@ -117,6 +117,8 @@ const IsometricArchitecture = () => {
             <g className="connections">
               {connections.map((conn, i) => {
                 const path = getConnectionPath(conn.from, conn.to);
+                const packetSpeed = i % 2 === 0 ? 2.5 : 1.8; // Varying speeds
+                
                 return (
                   <g key={`${conn.from}-${conn.to}`}>
                     {/* Background line */}
@@ -130,6 +132,7 @@ const IsometricArchitecture = () => {
                       viewport={{ once: true }}
                       transition={{ duration: 1, delay: i * 0.2 }}
                     />
+                    
                     {/* Animated dashed line */}
                     <motion.path
                       d={path}
@@ -146,24 +149,86 @@ const IsometricArchitecture = () => {
                         strokeDashoffset: { duration: 2, repeat: Infinity, ease: 'linear' }
                       }}
                     />
-                    {/* Data packet traveling along line */}
-                    <motion.circle
-                      r="4"
-                      fill="#a855f7"
-                      filter="url(#glow)"
-                      initial={{ offsetDistance: '0%', opacity: 0 }}
-                      animate={{ 
-                        offsetDistance: ['0%', '100%'],
-                        opacity: [0, 1, 1, 0]
-                      }}
-                      transition={{
-                        duration: 2,
-                        delay: i * 0.3,
-                        repeat: Infinity,
-                        ease: 'linear'
-                      }}
-                      style={{ offsetPath: `path("${path}")` } as any}
-                    />
+                    
+                    {/* Primary data packet cluster (3 packets) */}
+                    {[0, 0.15, 0.3].map((offset, packetIndex) => (
+                      <motion.g key={`packet-${i}-${packetIndex}`}>
+                        {/* Glow trail */}
+                        <motion.circle
+                          r="6"
+                          fill="rgba(168, 85, 247, 0.3)"
+                          filter="url(#glow)"
+                          initial={{ offsetDistance: '0%', opacity: 0 }}
+                          animate={{ 
+                            offsetDistance: ['0%', '100%'],
+                            opacity: [0, 0.4, 0.4, 0]
+                          }}
+                          transition={{
+                            duration: packetSpeed,
+                            delay: i * 0.3 + offset,
+                            repeat: Infinity,
+                            ease: 'linear'
+                          }}
+                          style={{ offsetPath: `path("${path}")` } as any}
+                        />
+                        {/* Main packet */}
+                        <motion.circle
+                          r="3"
+                          fill={packetIndex === 0 ? '#a855f7' : '#8b5cf6'}
+                          filter="url(#glow)"
+                          initial={{ offsetDistance: '0%', opacity: 0 }}
+                          animate={{ 
+                            offsetDistance: ['0%', '100%'],
+                            opacity: [0, 1, 1, 0]
+                          }}
+                          transition={{
+                            duration: packetSpeed,
+                            delay: i * 0.3 + offset,
+                            repeat: Infinity,
+                            ease: 'linear'
+                          }}
+                          style={{ offsetPath: `path("${path}")` } as any}
+                        />
+                      </motion.g>
+                    ))}
+                    
+                    {/* Bidirectional return packet (slower, green for verification) */}
+                    <motion.g>
+                      <motion.circle
+                        r="4"
+                        fill="rgba(34, 197, 94, 0.3)"
+                        filter="url(#glow)"
+                        initial={{ offsetDistance: '100%', opacity: 0 }}
+                        animate={{ 
+                          offsetDistance: ['100%', '0%'],
+                          opacity: [0, 0.5, 0.5, 0]
+                        }}
+                        transition={{
+                          duration: packetSpeed * 1.5,
+                          delay: i * 0.4 + 1,
+                          repeat: Infinity,
+                          ease: 'linear'
+                        }}
+                        style={{ offsetPath: `path("${path}")` } as any}
+                      />
+                      <motion.circle
+                        r="2.5"
+                        fill="#22c55e"
+                        filter="url(#glow)"
+                        initial={{ offsetDistance: '100%', opacity: 0 }}
+                        animate={{ 
+                          offsetDistance: ['100%', '0%'],
+                          opacity: [0, 1, 1, 0]
+                        }}
+                        transition={{
+                          duration: packetSpeed * 1.5,
+                          delay: i * 0.4 + 1,
+                          repeat: Infinity,
+                          ease: 'linear'
+                        }}
+                        style={{ offsetPath: `path("${path}")` } as any}
+                      />
+                    </motion.g>
                   </g>
                 );
               })}
