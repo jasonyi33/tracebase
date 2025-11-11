@@ -63,19 +63,19 @@ CREATE TABLE IF NOT EXISTS consent_policies (
     available_purposes TEXT[] NOT NULL,
     available_data_types TEXT[] NOT NULL,
     retention_periods TEXT[] NOT NULL,
-    
+
     -- multi-regulation fields
     regulation_type VARCHAR(50) DEFAULT 'UNSPECIFIED',
     jurisdictions TEXT[] DEFAULT ARRAY[]::TEXT[],
     legal_basis VARCHAR(100),
     privacy_contact VARCHAR(255),
-    
+
     -- regulation-specific metadata (stored as JSONB)
     gdpr_metadata JSONB,
     ccpa_metadata JSONB,
     lgpd_metadata JSONB,
     pipeda_metadata JSONB,
-    
+
     is_active BOOLEAN DEFAULT true,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -163,7 +163,7 @@ CREATE POLICY "allow anon read on companies" ON companies
     USING (true);
 
 -- insert test data
-INSERT INTO companies (id, name, contact_email) 
+INSERT INTO companies (id, name, contact_email)
 VALUES (
     '550e8400-e29b-41d4-a716-446655440000',
     'test company',
@@ -171,13 +171,13 @@ VALUES (
 ) ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO consent_policies (
-    id, 
-    company_id, 
-    name, 
-    description, 
-    version, 
-    available_purposes, 
-    available_data_types, 
+    id,
+    company_id,
+    name,
+    description,
+    version,
+    available_purposes,
+    available_data_types,
     retention_periods,
     regulation_type,
     is_active
@@ -271,7 +271,8 @@ SELECT 'api_keys', COUNT(*) FROM api_keys;
 ```
 
 expected output:
+
 - companies: 1 row
-- consent_policies: 1 row  
+- consent_policies: 1 row
 - consent_events: 0 rows (initially)
 - api_keys: 0 rows (initially)
