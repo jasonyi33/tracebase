@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useSpring, useTransform } from 'framer-motion';
 import { AreaChart, Area, ResponsiveContainer } from 'recharts';
+import { BarChart3, Zap, CheckCircle, Search } from 'lucide-react';
 
 interface AnimatedNumberProps {
   value: number;
@@ -172,8 +173,8 @@ const AnimatedMetrics = () => {
             <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 to-purple-600 rounded-2xl blur-xl opacity-0 group-hover:opacity-30 transition-opacity"></div>
             <div className="relative p-8 rounded-2xl bg-gradient-to-br from-[#1a1a2e]/90 to-[#0d0d12]/90 backdrop-blur-xl border border-white/10 hover:border-violet-500/30 transition-all">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-xl bg-violet-500/20 flex items-center justify-center text-2xl">
-                  📊
+                <div className="w-12 h-12 rounded-xl bg-violet-500/20 flex items-center justify-center">
+                  <BarChart3 className="w-6 h-6 text-violet-400" />
                 </div>
                 <div className="px-3 py-1 rounded-full bg-green-500/20 border border-green-500/30 text-green-400 text-xs font-medium">
                   +12.5%
@@ -201,8 +202,8 @@ const AnimatedMetrics = () => {
             <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl blur-xl opacity-0 group-hover:opacity-30 transition-opacity"></div>
             <div className="relative p-8 rounded-2xl bg-gradient-to-br from-[#1a1a2e]/90 to-[#0d0d12]/90 backdrop-blur-xl border border-white/10 hover:border-blue-500/30 transition-all">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center text-2xl">
-                  ⚡
+                <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-blue-400" />
                 </div>
                 <div className="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-500/30 text-blue-400 text-xs font-medium">
                   Excellent
@@ -229,8 +230,8 @@ const AnimatedMetrics = () => {
             <div className="absolute -inset-1 bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl blur-xl opacity-0 group-hover:opacity-30 transition-opacity"></div>
             <div className="relative p-8 rounded-2xl bg-gradient-to-br from-[#1a1a2e]/90 to-[#0d0d12]/90 backdrop-blur-xl border border-white/10 hover:border-emerald-500/30 transition-all">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-2xl">
-                  ✅
+                <div className="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                  <CheckCircle className="w-6 h-6 text-emerald-400" />
                 </div>
                 <div className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
                   99.99%
@@ -257,8 +258,8 @@ const AnimatedMetrics = () => {
             <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl blur-xl opacity-0 group-hover:opacity-30 transition-opacity"></div>
             <div className="relative p-8 rounded-2xl bg-gradient-to-br from-[#1a1a2e]/90 to-[#0d0d12]/90 backdrop-blur-xl border border-white/10 hover:border-purple-500/30 transition-all">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-2xl">
-                  🔍
+                <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                  <Search className="w-6 h-6 text-purple-400" />
                 </div>
                 <div className="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-400 text-xs font-medium">
                   +24.3%
