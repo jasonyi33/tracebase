@@ -27,13 +27,13 @@ const LoadingSection = () => (
 const LandingPage = () => {
   return (
     <ScrollProvider>
-      <div className="min-h-screen bg-[#0a0a0f] overflow-x-hidden relative">
+      <div className="min-h-screen overflow-x-hidden relative">
         {/* Scroll progress indicator */}
         <ScrollProgressIndicator />
-        
-        {/* Midnight stars animated background */}
+
+        {/* Midnight stars animated background - visible behind all content */}
         <MidnightStarsBackground />
-        
+
         <div className="relative z-10">
           {/* New product-focused hero with split layout */}
           <Suspense fallback={<LoadingSection />}>
