@@ -66,38 +66,32 @@ const ProductHero = () => {
         style={{ opacity }}
         className="absolute top-0 left-0 right-0 z-20 px-8 py-6"
       >
-        <div className="max-w-[1920px] mx-auto flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-purple-600 flex items-center justify-center">
-              <Shield className="w-6 h-6 text-white" />
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-purple-600 flex items-center justify-center">
+              <Shield className="w-5 h-5 text-white" />
             </div>
-            <span className="text-2xl font-bold text-white">Tracebase</span>
+            <span className="text-xl font-semibold text-white">tracebase</span>
           </Link>
 
-          <div className="flex items-center gap-6">
-            <a href="#features" className="text-white/70 hover:text-white transition-colors text-sm font-medium">
-              Features
+          <div className="flex items-center gap-8">
+            <a href="#features" className="text-gray-400 hover:text-white transition-colors text-sm">
+              features
             </a>
-            <a href="#architecture" className="text-white/70 hover:text-white transition-colors text-sm font-medium">
-              Architecture
-            </a>
-            <a href="#docs" className="text-white/70 hover:text-white transition-colors text-sm font-medium">
-              Docs
-            </a>
-            <a href="#pricing" className="text-white/70 hover:text-white transition-colors text-sm font-medium">
-              Pricing
+            <a href="#docs" className="text-gray-400 hover:text-white transition-colors text-sm">
+              docs
             </a>
             <Link
               to="/login"
-              className="px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-sm font-medium hover:bg-white/20 transition-all"
+              className="px-4 py-2 rounded-lg text-gray-300 text-sm hover:text-white transition-colors"
             >
-              Sign In
+              login
             </Link>
             <Link
               to="/login"
-              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-violet-600 to-purple-600 text-white text-sm font-semibold hover:shadow-lg hover:shadow-violet-500/50 transition-all"
+              className="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 transition-colors"
             >
-              Get Started Free
+              get started
             </Link>
           </div>
         </div>
