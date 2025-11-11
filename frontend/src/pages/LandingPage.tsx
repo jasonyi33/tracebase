@@ -3,6 +3,8 @@ import HexStreamBackground from '../components/landing/HexStreamBackground';
 import SocialProof from '../components/landing/SocialProof';
 import FinalCTA from '../components/landing/FinalCTA';
 import NewFooter from '../components/landing/NewFooter';
+import ScrollProgressIndicator from '../components/common/ScrollProgressIndicator';
+import { ScrollProvider } from '../contexts/ScrollContext';
 
 // Lazy load heavy components for better performance
 const ProductHero = lazy(() => import('../components/landing/ProductHero'));
@@ -27,27 +29,31 @@ const LoadingSection = () => (
 
 const LandingPage = () => {
   return (
-    <div className="min-h-screen bg-[#0a0a0f] overflow-x-hidden relative">
-      {/* Hex stream background for cryptographic signature */}
-      <HexStreamBackground />
-      
-      <div className="relative z-10">
-        {/* New product-focused hero with split layout */}
-        <Suspense fallback={<LoadingSection />}>
-          <ProductHero />
-        </Suspense>
+    <ScrollProvider>
+      <div className="min-h-screen bg-[#0a0a0f] overflow-x-hidden relative">
+        {/* Scroll progress indicator */}
+        <ScrollProgressIndicator />
         
-        {/* Live animated data flow diagram */}
-        <Suspense fallback={<LoadingSection />}>
-          <LiveDataFlowDiagram />
-        </Suspense>
+        {/* Hex stream background for cryptographic signature */}
+        <HexStreamBackground />
         
-        {/* Isometric architecture diagram */}
-        <Suspense fallback={<LoadingSection />}>
-          <IsometricArchitecture />
-        </Suspense>
-        
-        {/* Layered 3D infrastructure */}
+        <div className="relative z-10">
+          {/* New product-focused hero with split layout */}
+          <Suspense fallback={<LoadingSection />}>
+            <ProductHero />
+          </Suspense>
+          
+          {/* Live animated data flow diagram */}
+          <Suspense fallback={<LoadingSection />}>
+            <LiveDataFlowDiagram />
+          </Suspense>
+          
+          {/* Isometric architecture diagram */}
+          <Suspense fallback={<LoadingSection />}>
+            <IsometricArchitecture />
+          </Suspense>
+          
+          {/* Layered 3D infrastructure */}
         <Suspense fallback={<LoadingSection />}>
           <LayeredInfrastructure />
         </Suspense>
@@ -87,6 +93,7 @@ const LandingPage = () => {
         <NewFooter />
       </div>
     </div>
+    </ScrollProvider>
   );
 };
 
