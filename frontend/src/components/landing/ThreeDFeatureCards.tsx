@@ -1,8 +1,9 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { useRef } from 'react';
+import { Zap, Lock, Link2, BarChart3, Rocket, Search } from 'lucide-react';
 
 interface FeatureCardProps {
-  icon: string;
+  icon: React.ReactNode;
   title: string;
   description: string;
   color: string;
@@ -68,8 +69,8 @@ const FeatureCard3D = ({ icon, title, description, color, delay }: FeatureCardPr
         }}
       >
         {/* Icon */}
-        <motion.div 
-          className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-4xl"
+        <motion.div
+          className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-white"
           style={{
             backgroundColor: color + "20",
             transform: "translateZ(25px)",
@@ -111,42 +112,42 @@ const FeatureCard3D = ({ icon, title, description, color, delay }: FeatureCardPr
 const ThreeDFeatureCards = () => {
   const features = [
     {
-      icon: '⚡',
+      icon: <Zap className="w-8 h-8" />,
       title: 'Lightning Fast SDK',
       description: 'Drop-in SDK for React, Node.js, Python, and more. Start recording consents in under 5 minutes with sub-200ms API latency.',
       color: '#8b5cf6',
       delay: 0
     },
     {
-      icon: '🔒',
+      icon: <Lock className="w-8 h-8" />,
       title: 'Privacy by Design',
       description: 'User IDs are cryptographically hashed before storage. Zero PII exposure. Full CCPA and GDPR compliance out of the box.',
       color: '#3b82f6',
       delay: 0.1
     },
     {
-      icon: '⛓️',
+      icon: <Link2 className="w-8 h-8" />,
       title: 'Blockchain Anchored',
       description: 'Every consent is anchored to Midnight blockchain via Merkle trees. Immutable, verifiable, and cryptographically secure.',
       color: '#06b6d4',
       delay: 0.2
     },
     {
-      icon: '📊',
+      icon: <BarChart3 className="w-8 h-8" />,
       title: 'Real-time Analytics',
       description: 'Track consent rates, revocations, and verifications in real-time. Beautiful dashboards with actionable insights.',
       color: '#8b5cf6',
       delay: 0.3
     },
     {
-      icon: '🚀',
+      icon: <Rocket className="w-8 h-8" />,
       title: 'Enterprise Scale',
       description: 'Built to handle millions of consent records. 99.99% uptime SLA. Distributed architecture for global low latency.',
       color: '#3b82f6',
       delay: 0.4
     },
     {
-      icon: '🔍',
+      icon: <Search className="w-8 h-8" />,
       title: 'Public Verification',
       description: 'Users can independently verify their consents via blockchain proofs. Full transparency without compromising privacy.',
       color: '#06b6d4',
