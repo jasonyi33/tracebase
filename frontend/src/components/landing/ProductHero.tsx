@@ -32,7 +32,7 @@ const ProductHero = () => {
   }, []);
 
   return (
-    <section ref={containerRef} className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#0a0a0f]">
+    <section ref={containerRef} className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-[#0a0a0f] py-20">
       {/* Gradient Mesh Background */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
@@ -100,10 +100,10 @@ const ProductHero = () => {
       {/* Hero Content - Split Layout */}
       <motion.div
         style={{ opacity, y }}
-        className="relative z-10 w-full max-w-[1920px] mx-auto px-8 grid lg:grid-cols-2 gap-16 items-center"
+        className="relative z-10 w-full max-w-7xl mx-auto px-8 grid lg:grid-cols-2 gap-12 items-center"
       >
         {/* Left: Copy */}
-        <div className="space-y-8">
+        <div className="space-y-6">
           {/* Badge */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -125,11 +125,11 @@ const ProductHero = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-6xl xl:text-7xl 2xl:text-8xl font-bold text-white leading-[1.1] tracking-tight"
+            className="text-5xl xl:text-6xl font-bold text-white leading-tight tracking-tight"
           >
-            Turn user consent into
-            <span className="block mt-2 bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-              verifiable proof
+            blockchain-verified consent
+            <span className="block mt-2 bg-gradient-to-r from-violet-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+              for ai companies
             </span>
           </motion.h1>
 
@@ -138,10 +138,10 @@ const ProductHero = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-xl xl:text-2xl text-white/70 leading-relaxed max-w-2xl"
+            className="text-lg text-gray-400 leading-relaxed max-w-xl"
           >
-            Privacy-first SDK that lets AI companies collect, anchor, and verify user consents on the blockchain. 
-            <span className="text-white font-semibold"> Integrate in under 5 minutes.</span>
+            privacy-first sdk for collecting, anchoring, and verifying user consents on-chain. 
+            <span className="text-white"> integrate in 5 minutes.</span>
           </motion.p>
 
           {/* Trust Indicators */}
@@ -152,16 +152,16 @@ const ProductHero = () => {
             className="flex flex-wrap items-center gap-6"
           >
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
-              <span className="text-sm text-white/60">Sub-200ms latency</span>
+              <div className="w-2 h-2 rounded-full bg-emerald-400"></div>
+              <span className="text-sm text-gray-500">sub-200ms latency</span>
             </div>
             <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-green-400" />
-              <span className="text-sm text-white/60">CCPA & GDPR compliant</span>
+              <Check className="w-4 h-4 text-emerald-400" />
+              <span className="text-sm text-gray-500">ccpa & gdpr compliant</span>
             </div>
             <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-yellow-400" />
-              <span className="text-sm text-white/60">10M+ consents verified</span>
+              <Zap className="w-4 h-4 text-violet-400" />
+              <span className="text-sm text-gray-500">10m+ consents verified</span>
             </div>
           </motion.div>
 
@@ -174,14 +174,14 @@ const ProductHero = () => {
           >
             <Link
               to="/login"
-              className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold text-lg hover:shadow-2xl hover:shadow-violet-500/50 transition-all"
+              className="group inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-violet-600 text-white font-medium hover:bg-violet-700 transition-colors"
             >
-              <span>Start Building Free</span>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <span>start building</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </Link>
-            <button className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white/5 backdrop-blur-xl border border-white/10 text-white font-semibold text-lg hover:bg-white/10 transition-all">
-              <Play className="w-5 h-5" />
-              <span>Watch Demo</span>
+            <button className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors">
+              <Play className="w-4 h-4" />
+              <span>watch demo</span>
             </button>
           </motion.div>
 
