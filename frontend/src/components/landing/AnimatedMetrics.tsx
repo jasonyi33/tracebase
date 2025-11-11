@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useSpring, useTransform } from 'framer-motion';
+import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 
 interface AnimatedNumberProps {
   value: number;
@@ -82,10 +83,53 @@ const CircularProgress = ({ percentage, size = 120, strokeWidth = 8, color = '#8
   );
 };
 
+// Generate mock historical data for sparklines
+const generateSparklineData = (baseValue: number, variance: number = 0.15, days: number = 30) => {
+  return Array.from({ length: days }, (_, i) => ({
+    day: i,
+    value: Math.floor(baseValue * (1 - variance / 2 + Math.random() * variance))
+  }));
+};
+
+interface SparklineProps {
+  data: Array<{ day: number; value: number }>;
+  color: string;
+}
+
+const Sparkline = ({ data, color }: SparklineProps) => {
+  return (
+    <ResponsiveContainer width="100%" height={40}>
+      <AreaChart data={data} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+        <defs>
+          <linearGradient id={`gradient-${color}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity={0.4} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <Area
+          type="monotone"
+          dataKey="value"
+          stroke={color}
+          strokeWidth={2}
+          fill={`url(#gradient-${color})`}
+          isAnimationActive={true}
+          animationDuration={1500}
+        />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+};
+
 const AnimatedMetrics = () => {
+  // Generate historical data for sparklines
+  const consentData = generateSparklineData(10543821, 0.12);
+  const latencyData = generateSparklineData(178, 0.08);
+  const uptimeData = generateSparklineData(99.99, 0.001);
+  const verificationData = generateSparklineData(3247891, 0.20);
+
   return (
     <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#1a1a2e] to-[#0a0a0f]">
-      <div className="max-w-[1920px] mx-auto px-8">
+      <div className="max-w-[1920px] mx-auto px-8">{/* Section header */}
         {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -138,7 +182,11 @@ const AnimatedMetrics = () => {
               <div className="text-4xl font-bold text-white mb-2">
                 <AnimatedNumber value={10543821} suffix="+" />
               </div>
-              <div className="text-white/60 text-sm">Total Consent Records</div>
+              <div className="text-white/60 text-sm mb-4">Total Consent Records</div>
+              {/* Sparkline */}
+              <div className="mt-4 -mx-2">
+                <Sparkline data={consentData} color="#8b5cf6" />
+              </div>
             </div>
           </motion.div>
 
@@ -163,7 +211,10 @@ const AnimatedMetrics = () => {
               <div className="text-4xl font-bold text-white mb-2">
                 <AnimatedNumber value={178} suffix="ms" />
               </div>
-              <div className="text-white/60 text-sm">Average API Response</div>
+              <div className="text-white/60 text-sm mb-4">Average API Response</div>
+              <div className="mt-4 -mx-2">
+                <Sparkline data={latencyData} color="#3b82f6" />
+              </div>
             </div>
           </motion.div>
 
@@ -188,7 +239,10 @@ const AnimatedMetrics = () => {
               <div className="text-4xl font-bold text-white mb-2">
                 <AnimatedNumber value={99.99} suffix="%" />
               </div>
-              <div className="text-white/60 text-sm">Service Uptime (SLA)</div>
+              <div className="text-white/60 text-sm mb-4">Service Uptime (SLA)</div>
+              <div className="mt-4 -mx-2">
+                <Sparkline data={uptimeData} color="#10b981" />
+              </div>
             </div>
           </motion.div>
 
@@ -213,7 +267,10 @@ const AnimatedMetrics = () => {
               <div className="text-4xl font-bold text-white mb-2">
                 <AnimatedNumber value={3247891} suffix="+" />
               </div>
-              <div className="text-white/60 text-sm">Public Verifications</div>
+              <div className="text-white/60 text-sm mb-4">Public Verifications</div>
+              <div className="mt-4 -mx-2">
+                <Sparkline data={verificationData} color="#a855f7" />
+              </div>
             </div>
           </motion.div>
         </div>
