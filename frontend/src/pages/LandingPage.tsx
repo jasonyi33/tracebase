@@ -1,13 +1,10 @@
-import Hero from '../components/landing/Hero';
-import Stats from '../components/landing/Stats';
-import Problem from '../components/landing/Problem';
-import Solution from '../components/landing/Solution';
-import Features from '../components/landing/Features';
-import TargetAudience from '../components/landing/TargetAudience';
-import CodeDemo from '../components/landing/CodeDemo';
-import Trust from '../components/landing/Trust';
-import CTA from '../components/landing/CTA';
-import Footer from '../components/landing/Footer';
+import NewHero from '../components/landing/NewHero';
+import NewFeatures from '../components/landing/NewFeatures';
+import HowItWorks from '../components/landing/HowItWorks';
+import SocialProof from '../components/landing/SocialProof';
+import NewCodeDemo from '../components/landing/NewCodeDemo';
+import FinalCTA from '../components/landing/FinalCTA';
+import NewFooter from '../components/landing/NewFooter';
 
 const LandingPage = () => {
   return (
@@ -32,16 +29,13 @@ const LandingPage = () => {
 
       {/* Content */}
       <div className="relative z-10">
-        <Hero />
-        <Stats />
-        <Problem />
-        <Solution />
-        <Features />
-        <TargetAudience />
-        <CodeDemo />
-        <Trust />
-        <CTA />
-        <Footer />
+        <NewHero />
+        <NewFeatures />
+        <HowItWorks />
+        <SocialProof />
+        <NewCodeDemo />
+        <FinalCTA />
+        <NewFooter />
       </div>
     </div>
   );
