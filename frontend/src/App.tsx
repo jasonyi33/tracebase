@@ -5,6 +5,7 @@ import './App.css'
 import useAuthStore from './store/authStore';
 
 // Import pages
+import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import DashboardHome from './pages/DashboardHome';
@@ -89,9 +90,9 @@ function App() {
           <Route path="/proof/:consentId" element={<ProofPage />} />
           {/* Legacy route for backwards compatibility */}
           <Route path="/verify/:consentId" element={<ProofPage />} />
-          
-          {/* Redirect root to login - dashboard is protected */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
+
+          {/* Landing page at root */}
+          <Route path="/" element={<LandingPage />} />
           
           {/* Catch-all route for 404 */}
           <Route path="*" element={
