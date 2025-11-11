@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useScrollAnimation } from '../../hooks/useScrollAnimation';
+import { Package, Plug, CheckCircle2 } from 'lucide-react';
 
 const CodeDemo = () => {
   const { elementRef, isVisible } = useScrollAnimation({ threshold: 0.2 });
@@ -70,9 +71,9 @@ if (verification.verified && verification.blockchainTxId) {
   };
 
   const tabs = [
-    { id: 'sdk' as const, label: 'JavaScript SDK', icon: '📦' },
-    { id: 'api' as const, label: 'REST API', icon: '🔌' },
-    { id: 'verify' as const, label: 'Verification', icon: '✓' }
+    { id: 'sdk' as const, label: 'JavaScript SDK', Icon: Package },
+    { id: 'api' as const, label: 'REST API', Icon: Plug },
+    { id: 'verify' as const, label: 'Verification', Icon: CheckCircle2 }
   ];
 
   return (
@@ -117,7 +118,7 @@ if (verification.verified && verification.blockchainTxId) {
                     fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif'
                   }}
                 >
-                  <span className="mr-2">{tab.icon}</span>
+                  <tab.Icon className="w-5 h-5 mr-2 inline" />
                   {tab.label}
                 </button>
               ))}

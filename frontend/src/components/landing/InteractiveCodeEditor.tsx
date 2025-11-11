@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Highlight, themes } from 'prism-react-renderer';
+import { Code2, Server, FileCode } from 'lucide-react';
 
 const InteractiveCodeEditor = () => {
   const [activeTab, setActiveTab] = useState('react');
@@ -89,9 +90,9 @@ def verify_consent(consent_id):
   };
 
   const tabs = [
-    { id: 'react', label: 'React', icon: '⚛️' },
-    { id: 'node', label: 'Node.js', icon: '🟢' },
-    { id: 'python', label: 'Python', icon: '🐍' }
+    { id: 'react', label: 'React', Icon: Code2 },
+    { id: 'node', label: 'Node.js', Icon: Server },
+    { id: 'python', label: 'Python', Icon: FileCode }
   ];
 
   return (
@@ -150,7 +151,7 @@ def verify_consent(consent_id):
                         : 'text-white/50 hover:text-white/70 hover:bg-white/5'
                     }`}
                   >
-                    <span className="text-lg">{tab.icon}</span>
+                    <tab.Icon className="w-5 h-5" />
                     <span className="text-sm font-medium">{tab.label}</span>
                   </button>
                 ))}

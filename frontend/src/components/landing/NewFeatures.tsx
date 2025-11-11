@@ -1,39 +1,40 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
+import { Lock, Link2, CheckCircle, Target, Zap, BarChart3 } from 'lucide-react';
 
 const features = [
   {
-    icon: '🔒',
+    icon: Lock,
     title: 'Granular Consent Collection',
     description: 'Collect user-specific consent for ML training, analytics, product improvement, and more. Give users full control over their data.',
     metrics: { value: '15+', label: 'Consent Categories' }
   },
   {
-    icon: '⛓️',
+    icon: Link2,
     title: 'Blockchain Anchoring',
     description: 'Every consent record is anchored to Midnight blockchain with zero-knowledge proofs. Immutable, verifiable, and privacy-preserving.',
     metrics: { value: '<15min', label: 'Anchoring Time' }
   },
   {
-    icon: '✅',
+    icon: CheckCircle,
     title: 'Instant Verification',
     description: 'Generate cryptographic proofs that any consent record exists and is valid. Share proof URLs with partners, regulators, or auditors.',
     metrics: { value: '100%', label: 'Verifiable' }
   },
   {
-    icon: '🎯',
+    icon: Target,
     title: 'Privacy-First Architecture',
     description: 'User identities are hashed before storage. Zero-knowledge proofs ensure verification without exposing sensitive data.',
     metrics: { value: 'SHA-256', label: 'Encryption' }
   },
   {
-    icon: '⚡',
+    icon: Zap,
     title: 'Developer-Friendly SDK',
     description: 'Drop-in JavaScript SDK with offline queue, consent modal UI, and automatic retry logic. Integration takes less than 10 minutes.',
     metrics: { value: '3 lines', label: 'of Code' }
   },
   {
-    icon: '📊',
+    icon: BarChart3,
     title: 'Real-Time Analytics',
     description: 'Track consent rates, revocation trends, and compliance metrics in a beautiful dashboard. Export reports for audits.',
     metrics: { value: 'Live', label: 'Dashboard' }
@@ -113,8 +114,8 @@ const NewFeatures = () => {
               
               <div className="relative z-10">
                 {/* Icon */}
-                <div className="text-5xl mb-6 group-hover:scale-110 transition-transform duration-300">
-                  {feature.icon}
+                <div className="mb-6 group-hover:scale-110 transition-transform duration-300 text-violet-400">
+                  <feature.icon className="w-12 h-12" />
                 </div>
 
                 {/* Title */}

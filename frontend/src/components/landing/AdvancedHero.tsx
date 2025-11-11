@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BookOpen, Zap, Lock, Link2, CheckCircle } from 'lucide-react';
 
 const AdvancedHero = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -215,7 +216,7 @@ const AdvancedHero = () => {
             </Link>
             <button className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white font-semibold text-lg hover:bg-white/20 transition-all">
               <span>View documentation</span>
-              <span>📖</span>
+              <BookOpen className="w-5 h-5" />
             </button>
           </motion.div>
 
@@ -227,19 +228,19 @@ const AdvancedHero = () => {
             className="mt-16 flex flex-wrap items-center justify-center gap-8 text-white/50"
           >
             <div className="flex items-center gap-2">
-              <span className="text-2xl">⚡</span>
+              <Zap className="w-5 h-5 text-violet-400" />
               <span className="text-sm">Sub-200ms latency</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-2xl">🔒</span>
+              <Lock className="w-5 h-5 text-violet-400" />
               <span className="text-sm">CCPA & GDPR ready</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-2xl">⛓️</span>
+              <Link2 className="w-5 h-5 text-violet-400" />
               <span className="text-sm">Midnight blockchain</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-2xl">✅</span>
+              <CheckCircle className="w-5 h-5 text-violet-400" />
               <span className="text-sm">10M+ consents</span>
             </div>
           </motion.div>

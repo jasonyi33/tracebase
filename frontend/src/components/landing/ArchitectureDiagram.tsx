@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
+import { User, Package, Zap, Hash, GitBranch, Link2, CheckCircle2 } from 'lucide-react';
 
 interface Node {
   id: string;
@@ -9,7 +10,7 @@ interface Node {
   width: number;
   height: number;
   color: string;
-  icon: string;
+  icon: React.ReactNode;
 }
 
 interface Connection {
@@ -41,7 +42,7 @@ const ArchitectureDiagram = () => {
       width: 120,
       height: 100,
       color: '#8b5cf6',
-      icon: '👤'
+      icon: <User className="w-8 h-8" />
     },
     {
       id: 'sdk',
@@ -51,7 +52,7 @@ const ArchitectureDiagram = () => {
       width: 140,
       height: 110,
       color: '#6366f1',
-      icon: '📦'
+      icon: <Package className="w-8 h-8" />
     },
     {
       id: 'api',
@@ -61,7 +62,7 @@ const ArchitectureDiagram = () => {
       width: 130,
       height: 105,
       color: '#3b82f6',
-      icon: '⚡'
+      icon: <Zap className="w-8 h-8" />
     },
     {
       id: 'hash',
@@ -71,7 +72,7 @@ const ArchitectureDiagram = () => {
       width: 120,
       height: 100,
       color: '#0ea5e9',
-      icon: '🔐'
+      icon: <Hash className="w-8 h-8" />
     },
     {
       id: 'merkle',
@@ -81,7 +82,7 @@ const ArchitectureDiagram = () => {
       width: 140,
       height: 110,
       color: '#06b6d4',
-      icon: '🌳'
+      icon: <GitBranch className="w-8 h-8" />
     },
     {
       id: 'blockchain',
@@ -91,7 +92,7 @@ const ArchitectureDiagram = () => {
       width: 150,
       height: 120,
       color: '#8b5cf6',
-      icon: '⛓️'
+      icon: <Link2 className="w-8 h-8" />
     },
     {
       id: 'verify',
@@ -101,7 +102,7 @@ const ArchitectureDiagram = () => {
       width: 130,
       height: 100,
       color: '#a855f7',
-      icon: '✅'
+      icon: <CheckCircle2 className="w-8 h-8" />
     }
   ];
 
@@ -306,7 +307,7 @@ const ArchitectureDiagram = () => {
                   >
                     {/* Content */}
                     <div className="flex flex-col items-center justify-center h-full p-4">
-                      <div className="text-4xl mb-3 group-hover:scale-110 transition-transform">
+                      <div className="mb-3 group-hover:scale-110 transition-transform text-white">
                         {node.icon}
                       </div>
                       <div className="text-white font-semibold text-center text-sm leading-tight">
