@@ -7,6 +7,7 @@ import NewFooter from '../components/landing/NewFooter';
 // Lazy load heavy components for better performance
 const ProductHero = lazy(() => import('../components/landing/ProductHero'));
 const LiveDataFlowDiagram = lazy(() => import('../components/landing/LiveDataFlowDiagram'));
+const IsometricArchitecture = lazy(() => import('../components/landing/IsometricArchitecture'));
 const ThreeDFeatureCards = lazy(() => import('../components/landing/ThreeDFeatureCards'));
 const ComparisonSection = lazy(() => import('../components/landing/ComparisonSection'));
 const InteractiveCodeEditor = lazy(() => import('../components/landing/InteractiveCodeEditor'));
@@ -37,6 +38,11 @@ const LandingPage = () => {
         {/* Live animated data flow diagram */}
         <Suspense fallback={<LoadingSection />}>
           <LiveDataFlowDiagram />
+        </Suspense>
+        
+        {/* Isometric architecture diagram */}
+        <Suspense fallback={<LoadingSection />}>
+          <IsometricArchitecture />
         </Suspense>
         
         {/* 3D feature cards */}
