@@ -14,7 +14,6 @@ const FloatingMetrics = lazy(() => import('../components/landing/FloatingMetrics
 const ThreeDFeatureCards = lazy(() => import('../components/landing/ThreeDFeatureCards'));
 const ComparisonSection = lazy(() => import('../components/landing/ComparisonSection'));
 const InteractiveCodeEditor = lazy(() => import('../components/landing/InteractiveCodeEditor'));
-const AnimatedMetrics = lazy(() => import('../components/landing/AnimatedMetrics'));
 
 // Loading fallback component
 const LoadingSection = () => (
@@ -70,11 +69,6 @@ const LandingPage = () => {
         {/* Interactive code editor */}
         <Suspense fallback={<LoadingSection />}>
           <InteractiveCodeEditor />
-        </Suspense>
-        
-        {/* Animated metrics */}
-        <Suspense fallback={<LoadingSection />}>
-          <AnimatedMetrics />
         </Suspense>
         
         {/* Social proof/testimonials */}
