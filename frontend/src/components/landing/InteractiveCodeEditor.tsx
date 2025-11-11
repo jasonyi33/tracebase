@@ -1,92 +1,33 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Highlight, themes } from 'prism-react-renderer';
+import { LiveProvider, LiveEditor, LiveError, LivePreview } from 'react-live';
+import { themes } from 'prism-react-renderer';
 import { Code2, Server, FileCode } from 'lucide-react';
+
+const mockTracebase = {
+  recordConsent: async () => {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return {
+      consentId: 'consent_' + Math.random().toString(36).substring(7),
+      blockchainTxId: '0x' + Math.random().toString(16).substring(2, 18),
+      proofHash: '0x' + Math.random().toString(16).substring(2, 66),
+      status: 'pending_anchor'
+    };
+  }
+};
 
 const InteractiveCodeEditor = () => {
   const [activeTab, setActiveTab] = useState('react');
-  const [output, setOutput] = useState('// Output will appear here\nconsole.log("Consent recorded successfully!");');
 
-  const codeExamples = {
-    react: `import Tracebase from '@tracebase/sdk';
-
-const tracebase = new Tracebase({
-  publishableKey: 'tb_live_pk_...'
-});
-
-function ConsentButton() {
-  const handleConsent = async () => {
-    const consent = await tracebase.recordConsent({
-      userId: 'user-123',
-      policyId: 'policy-abc',
-      purposes: ['ml_training', 'analytics'],
-      dataTypes: ['chat_messages']
-    });
-    
-    console.log('Consent ID:', consent.consentId);
-    console.log('Blockchain TX:', consent.blockchainTxId);
+  const codeExamples: Record<string, string> = {
+    react: 'function ConsentButton() {\n  const [status, setStatus] = React.useState(\'\');\n  \n  const handleConsent = async () => {\n    setStatus(\'Recording consent...\');\n    const consent = await Tracebase.recordConsent();\n    setStatus(`✅ Consent ID: ${consent.consentId}`);\n  };\n\n  return (\n    <div style={{ padding: \'20px\', fontFamily: \'system-ui\' }}>\n      <button onClick={handleConsent} style={{\n        background: \'linear-gradient(135deg, #8b5cf6, #a855f7)\',\n        color: \'white\', padding: \'12px 24px\', border: \'none\',\n        borderRadius: \'8px\', cursor: \'pointer\', fontSize: \'16px\'\n      }}>\n        Grant Consent\n      </button>\n      {status && <div style={{\n        marginTop: \'16px\', padding: \'12px\',\n        background: \'#10b981\', color: \'white\',\n        borderRadius: \'8px\', fontSize: \'14px\'\n      }}>{status}</div>}\n    </div>\n  );\n}\n\nrender(<ConsentButton />);',
+    node: 'function APIResponse() {\n  const response = {\n    success: true,\n    consentId: "consent_xyz789",\n    blockchainTx: "0x1a2b3c4d",\n    proof: "0xabcd1234..."\n  };\n\n  return (\n    <pre style={{\n      padding: \'16px\',\n      background: \'#1a1a2e\',\n      color: \'#10b981\',\n      borderRadius: \'8px\',\n      fontSize: \'14px\',\n      fontFamily: \'monospace\'\n    }}>\n      {JSON.stringify(response, null, 2)}\n    </pre>\n  );\n}\n\nrender(<APIResponse />);',
+    python: 'function PythonResponse() {\n  const data = {\n    consent_id: "consent_abc123",\n    blockchain_tx: "0x9f8e7d6c",\n    merkle_proof: ["0xaaa...", "0xbbb...", "0xccc..."]\n  };\n\n  return (\n    <div style={{ padding: \'20px\', fontFamily: \'monospace\' }}>\n      <div style={{\n        background: \'#1a1a2e\', padding: \'16px\',\n        borderRadius: \'8px\', color: \'#10b981\', fontSize: \'14px\'\n      }}>\n        {Object.entries(data).map(([key, value]) => (\n          <div key={key} style={{ marginBottom: \'8px\' }}>\n            <span style={{ color: \'#8b5cf6\' }}>"{key}"</span>\n            : {JSON.stringify(value)}\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}\n\nrender(<PythonResponse />);'
   };
 
-  return (
-    <button onClick={handleConsent}>
-      Grant Consent
-    </button>
-  );
-}`,
-    node: `const Tracebase = require('@tracebase/sdk');
-
-const tracebase = new Tracebase({
-  secretKey: 'tb_live_sk_...'
-});
-
-// Record consent on backend
-app.post('/api/consent', async (req, res) => {
-  const { userId, policyId } = req.body;
-  
-  try {
-    const consent = await tracebase.recordConsent({
-      userId,
-      policyId,
-      purposes: ['ml_training', 'analytics'],
-      dataTypes: ['chat_messages'],
-      retentionPeriod: '2_years'
-    });
-    
-    res.json({
-      success: true,
-      consentId: consent.consentId,
-      proof: consent.proofHash
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});`,
-    python: `from tracebase import Tracebase
-
-tracebase = Tracebase(
-    secret_key="tb_live_sk_..."
-)
-
-# Record consent
-def record_user_consent(user_id, policy_id):
-    consent = tracebase.record_consent(
-        user_id=user_id,
-        policy_id=policy_id,
-        purposes=["ml_training", "analytics"],
-        data_types=["chat_messages"],
-        retention_period="2_years"
-    )
-    
-    print(f"Consent ID: {consent.consent_id}")
-    print(f"Blockchain TX: {consent.blockchain_tx_id}")
-    print(f"Merkle Proof: {consent.merkle_path}")
-    
-    return consent
-
-# Verify consent
-def verify_consent(consent_id):
-    result = tracebase.verify_consent(consent_id)
-    return result.verified`
+  const scope = {
+    Tracebase: mockTracebase,
+    React: { useState }
   };
 
   const tabs = [
@@ -98,7 +39,6 @@ def verify_consent(consent_id):
   return (
     <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#0a0a0f] to-[#1a1a2e]">
       <div className="max-w-[1920px] mx-auto px-8">
-        {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -116,18 +56,16 @@ def verify_consent(consent_id):
             fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
             letterSpacing: '-0.03em'
           }}>
-            Start building in
-            <br />
+            Start building in<br />
             <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
               under 5 minutes
             </span>
           </h2>
           <p className="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed">
-            Drop-in SDK for React, Node.js, Python, and more. No complex setup required.
+            Edit the code below and see live results. Drop-in SDK for React, Node.js, Python, and more.
           </p>
         </motion.div>
 
-        {/* Code editor */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -135,100 +73,88 @@ def verify_consent(consent_id):
           transition={{ duration: 0.8 }}
           className="grid lg:grid-cols-2 gap-8"
         >
-          {/* Editor panel */}
-          <div className="relative">
-            <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 to-purple-600 rounded-2xl blur-xl opacity-20"></div>
-            <div className="relative bg-[#1a1a2e]/90 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden">
-              {/* Tab bar */}
-              <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-black/20">
-                {tabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
-                      activeTab === tab.id
-                        ? 'bg-violet-500/20 text-violet-300 border border-violet-500/30'
-                        : 'text-white/50 hover:text-white/70 hover:bg-white/5'
-                    }`}
-                  >
-                    <tab.Icon className="w-5 h-5" />
-                    <span className="text-sm font-medium">{tab.label}</span>
-                  </button>
-                ))}
-              </div>
+          <LiveProvider
+            code={codeExamples[activeTab]}
+            scope={scope}
+            theme={themes.nightOwl}
+          >
+            <div className="relative">
+              <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 to-purple-600 rounded-2xl blur-xl opacity-20"></div>
+              <div className="relative bg-[#1a1a2e]/90 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden">
+                <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-black/20">
+                  {tabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={'flex items-center gap-2 px-4 py-2 rounded-lg transition-all ' + (
+                        activeTab === tab.id
+                          ? 'bg-violet-500/20 text-violet-300 border border-violet-500/30'
+                          : 'text-white/50 hover:text-white/70 hover:bg-white/5'
+                      )}
+                    >
+                      <tab.Icon className="w-5 h-5" />
+                      <span className="text-sm font-medium">{tab.label}</span>
+                    </button>
+                  ))}
+                </div>
 
-              {/* Code content */}
-              <div className="relative overflow-auto" style={{ maxHeight: '600px' }}>
-                <Highlight
-                  theme={themes.nightOwl}
-                  code={codeExamples[activeTab as keyof typeof codeExamples]}
-                  language={activeTab === 'python' ? 'python' : 'jsx'}
-                >
-                  {({ className, style, tokens, getLineProps, getTokenProps }) => (
-                    <pre className={`${className} p-6 text-sm leading-relaxed`} style={style}>
-                      {tokens.map((line, i) => (
-                        <div key={i} {...getLineProps({ line })} className="table-row">
-                          <span className="table-cell text-right pr-4 text-white/30 select-none" style={{ width: '1%' }}>
-                            {i + 1}
-                          </span>
-                          <span className="table-cell">
-                            {line.map((token, key) => (
-                              <span key={key} {...getTokenProps({ token })} />
-                            ))}
-                          </span>
-                        </div>
-                      ))}
-                    </pre>
-                  )}
-                </Highlight>
-              </div>
+                <div className="relative overflow-auto" style={{ maxHeight: '600px' }}>
+                  <LiveEditor
+                    style={{
+                      fontFamily: 'Menlo, Monaco, "Courier New", monospace',
+                      fontSize: '14px',
+                      lineHeight: '1.6',
+                      padding: '24px',
+                      minHeight: '500px'
+                    }}
+                  />
+                </div>
 
-              {/* Footer */}
-              <div className="flex items-center justify-between px-6 py-3 border-t border-white/10 bg-black/20">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                    <span className="text-xs text-white/50">Ready</span>
+                <div className="flex items-center justify-between px-6 py-3 border-t border-white/10 bg-black/20">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                      <span className="text-xs text-white/50">Ready - Try editing!</span>
+                    </div>
+                  </div>
+                  <div className="text-xs text-white/40">
+                    Live preview →
                   </div>
                 </div>
-                <button 
-                  onClick={() => setOutput(`✅ Consent recorded!\nConsent ID: ${Math.random().toString(36).substring(7)}\nBlockchain TX: 0x${Math.random().toString(16).substring(2, 10)}`)}
-                  className="px-4 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/30 text-violet-300 text-xs font-medium transition-all"
-                >
-                  ▶ Run Code
-                </button>
+
+                <LiveError
+                  style={{
+                    fontFamily: 'Menlo, Monaco, monospace',
+                    fontSize: '12px',
+                    padding: '12px 24px',
+                    margin: 0,
+                    color: '#ff6b6b',
+                    background: 'rgba(255, 107, 107, 0.1)',
+                    borderTop: '1px solid rgba(255, 107, 107, 0.2)'
+                  }}
+                />
               </div>
             </div>
-          </div>
 
-          {/* Output panel */}
-          <div className="relative">
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl blur-xl opacity-20"></div>
-            <div className="relative bg-[#1a1a2e]/90 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden h-full">
-              {/* Header */}
-              <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 bg-black/20">
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-white/70">Console Output</span>
-                </div>
-                <button className="text-white/50 hover:text-white/70 text-xs">
-                  Clear
-                </button>
-              </div>
-
-              {/* Output content */}
-              <div className="p-6 font-mono text-sm text-green-400 leading-relaxed min-h-[540px]">
-                {output.split('\n').map((line, i) => (
-                  <div key={i} className="mb-2">
-                    <span className="text-white/30 mr-4">{'>'}</span>
-                    {line}
+            <div className="relative">
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl blur-xl opacity-20"></div>
+              <div className="relative bg-[#1a1a2e]/90 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden h-full">
+                <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 bg-black/20">
+                  <div className="flex items-center gap-3">
+                    <div className="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></div>
+                    <span className="text-sm font-medium text-white/70">Live Preview</span>
                   </div>
-                ))}
+                  <div className="text-xs text-white/40">Auto-updating</div>
+                </div>
+
+                <div className="p-6 min-h-[540px] bg-white/[0.02]">
+                  <LivePreview />
+                </div>
               </div>
             </div>
-          </div>
+          </LiveProvider>
         </motion.div>
 
-        {/* Feature highlights */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -250,6 +176,29 @@ def verify_consent(consent_id):
             <div className="text-3xl mb-4">⛓️</div>
             <h3 className="text-white font-semibold mb-2">Blockchain Verified</h3>
             <p className="text-white/60 text-sm">Every consent anchored to Midnight for immutability</p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.5 }}
+          className="mt-12 p-6 rounded-xl bg-violet-500/5 border border-violet-500/20"
+        >
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center">
+                <span className="text-xl">💡</span>
+              </div>
+            </div>
+            <div>
+              <h4 className="text-white font-semibold mb-2">Try it yourself!</h4>
+              <p className="text-white/70 text-sm leading-relaxed">
+                This is a fully interactive code editor. Modify the code on the left and watch the preview update in real-time on the right.
+                Try changing the button text, colors, or add your own logic!
+              </p>
+            </div>
           </div>
         </motion.div>
       </div>
