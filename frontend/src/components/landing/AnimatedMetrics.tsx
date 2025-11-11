@@ -128,7 +128,7 @@ const AnimatedMetrics = () => {
   const verificationData = generateSparklineData(3247891, 0.20);
 
   return (
-    <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#1a1a2e] to-[#0a0a0f]">
+    <section className="relative py-32 overflow-hidden">
       <div className="max-w-[1920px] mx-auto px-6">{/* Section header */}
         {/* Section header */}
         <motion.div

@@ -206,7 +206,7 @@ const Scene = () => {
 
 const LayeredInfrastructure = () => {
   return (
-    <section className="relative py-24 overflow-hidden bg-[#0a0a0f]">
+    <section className="relative py-24 overflow-hidden">
       <div className="max-w-7xl mx-auto px-8">
         {/* Section Header */}
         <motion.div

@@ -156,7 +156,7 @@ const ThreeDFeatureCards = () => {
   ];
 
   return (
-    <section className="relative py-16 overflow-hidden bg-gradient-to-b from-[#0f0f14] to-[#0a0a0f]">
+    <section className="relative py-16 overflow-hidden">
       <style>{`
         @keyframes float {
           0%, 100% { transform: translateZ(75px) translateY(0px); }

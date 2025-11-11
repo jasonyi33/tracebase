@@ -167,7 +167,7 @@ const LiveDataFlowDiagram = () => {
   }, [packets]);
 
   return (
-    <section className="relative py-16 bg-[#0a0a0f] overflow-hidden">
+    <section className="relative py-16 overflow-hidden">
       <div className="relative w-full max-w-[1400px] mx-auto px-6">
         {/* Section Header */}
         <motion.div

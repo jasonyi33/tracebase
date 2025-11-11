@@ -40,7 +40,7 @@ const ComparisonSection = () => {
   ];
 
   return (
-    <section className="relative py-16 bg-gradient-to-b from-[#0a0a0f] to-[#0f0f14] overflow-hidden">
+    <section className="relative py-16 overflow-hidden">
       <div className="relative w-full max-w-[1400px] mx-auto px-6">
         {/* Header */}
         <motion.div

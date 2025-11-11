@@ -170,7 +170,7 @@ const ProductHero = () => {
   }, []);
 
   return (
-    <section ref={containerRef} className="relative min-h-[85vh] flex items-center justify-center overflow-hidden bg-[#0a0a0f] py-16">
+    <section ref={containerRef} className="relative min-h-[85vh] flex items-center justify-center overflow-hidden py-16">
       {/* Gradient Mesh Background */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
