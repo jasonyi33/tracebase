@@ -109,14 +109,11 @@ const ProductHero = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 backdrop-blur-xl border border-violet-500/20"
+            className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/5 border border-white/10"
           >
             <Sparkles className="w-4 h-4 text-violet-400" />
-            <span className="text-sm font-medium text-violet-400">
-              Blockchain-Verified Consent Management
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-xs font-semibold text-violet-300">
-              v1.0
+            <span className="text-sm text-gray-400">
+              blockchain-verified compliance
             </span>
           </motion.div>
 
