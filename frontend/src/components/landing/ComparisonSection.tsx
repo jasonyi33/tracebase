@@ -46,7 +46,8 @@ const ComparisonSection = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
           className="text-center mb-20"
         >
           <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 border border-violet-500/20 mb-6">
@@ -66,7 +67,8 @@ const ComparisonSection = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
           className="max-w-6xl mx-auto"
         >
           {/* Table Header */}
@@ -107,8 +109,8 @@ const ComparisonSection = () => {
                   key={itemIndex}
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: itemIndex * 0.05 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ delay: 0.3 + (catIndex * 0.1) + (itemIndex * 0.05), duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
                   className="grid grid-cols-4 gap-4 mb-4"
                 >
                   <div className="p-6 rounded-xl bg-[#1a1a2e]/30 backdrop-blur-xl border border-white/5 flex items-center">
