@@ -42,7 +42,8 @@ const InteractiveCodeEditor = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
           className="text-center mb-16"
         >
           <div className="inline-block mb-6">
@@ -69,8 +70,8 @@ const InteractiveCodeEditor = () => {
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
           className="grid lg:grid-cols-2 gap-8"
         >
           <LiveProvider
@@ -158,8 +159,8 @@ const InteractiveCodeEditor = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ delay: 0.3, duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
           className="grid md:grid-cols-3 gap-6 mt-12"
         >
           <div className="p-6 rounded-xl bg-white/[0.02] border border-white/[0.08] backdrop-blur-xl">
@@ -182,8 +183,8 @@ const InteractiveCodeEditor = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.5 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ delay: 0.5, duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
           className="mt-12 p-6 rounded-xl bg-violet-500/5 border border-violet-500/20"
         >
           <div className="flex items-start gap-4">
