@@ -32,62 +32,62 @@ const MetricCard = ({ icon, label, value, detail, delay }: MetricCardProps) => {
           ease: 'easeInOut',
           delay: delay * 0.5
         }}
-        className="relative p-6 rounded-2xl backdrop-blur-xl border overflow-hidden"
+        className="relative p-5 rounded-xl backdrop-blur-xl border overflow-hidden"
         style={{
-          background: 'rgba(15, 15, 20, 0.7)',
+          background: 'rgba(15, 15, 20, 0.5)',
           borderColor: 'rgba(255, 255, 255, 0.1)',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)'
+          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.3)'
         }}
       >
         {/* Stippled background texture */}
         <div
-          className="absolute inset-0 opacity-30"
+          className="absolute inset-0 opacity-20"
           style={{
             backgroundImage: `
-              radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
-              radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.05) 1px, transparent 1px)
+              radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+              radial-gradient(circle at 80% 70%, rgba(99, 102, 241, 0.03) 1px, transparent 1px)
             `,
             backgroundSize: '20px 20px, 30px 30px'
           }}
         />
 
         {/* Icon */}
-        <div className="relative mb-4">
-          <div className="inline-flex p-3 rounded-xl bg-gradient-to-br from-violet-500/20 to-purple-500/20 border border-violet-500/30">
+        <div className="relative mb-3">
+          <div className="inline-flex p-2.5 rounded-lg bg-white/5 border border-white/10">
             {icon}
           </div>
         </div>
 
         {/* Label */}
-        <div className="relative text-gray-400 text-sm font-medium mb-2 tracking-wide uppercase">
+        <div className="relative text-gray-500 text-xs mb-2">
           {label}
         </div>
 
         {/* Value */}
-        <div className="relative text-4xl font-bold bg-gradient-to-r from-violet-400 to-purple-400 bg-clip-text text-transparent mb-1">
+        <div className="relative text-3xl font-bold bg-gradient-to-r from-violet-400 to-indigo-400 bg-clip-text text-transparent mb-1">
           {value}
         </div>
 
         {/* Detail */}
-        <div className="relative text-gray-500 text-sm">
+        <div className="relative text-gray-500 text-xs">
           {detail}
         </div>
 
         {/* Hover glow effect */}
         <motion.div
-          className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           style={{
-            background: 'radial-gradient(circle at center, rgba(139, 92, 246, 0.15) 0%, transparent 70%)',
+            background: 'radial-gradient(circle at center, rgba(99, 102, 241, 0.08) 0%, transparent 70%)',
             pointerEvents: 'none'
           }}
         />
 
-        {/* Pulse animation on hover */}
+        {/* Pulse animation on hover - reduced */}
         <motion.div
-          className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100"
+          className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100"
           animate={{
-            scale: [1, 1.05, 1],
-            opacity: [0, 0.3, 0]
+            scale: [1, 1.02, 1],
+            opacity: [0, 0.15, 0]
           }}
           transition={{
             duration: 2,
@@ -95,7 +95,7 @@ const MetricCard = ({ icon, label, value, detail, delay }: MetricCardProps) => {
             ease: 'easeInOut'
           }}
           style={{
-            background: 'rgba(139, 92, 246, 0.2)',
+            background: 'rgba(99, 102, 241, 0.1)',
             pointerEvents: 'none'
           }}
         />
@@ -107,63 +107,62 @@ const MetricCard = ({ icon, label, value, detail, delay }: MetricCardProps) => {
 const FloatingMetrics = () => {
   const metrics = [
     {
-      icon: <Activity className="w-6 h-6 text-violet-400" />,
-      label: 'Consent Rate',
-      value: '3.2K/sec',
-      detail: 'Real-time processing'
+      icon: <Activity className="w-5 h-5 text-violet-400" />,
+      label: 'consent rate',
+      value: '3.2k/sec',
+      detail: 'real-time processing'
     },
     {
-      icon: <Zap className="w-6 h-6 text-violet-400" />,
-      label: 'API Latency',
+      icon: <Zap className="w-5 h-5 text-violet-400" />,
+      label: 'api latency',
       value: '178ms',
       detail: 'p95 globally'
     },
     {
-      icon: <Shield className="w-6 h-6 text-violet-400" />,
-      label: 'Success Rate',
+      icon: <Shield className="w-5 h-5 text-violet-400" />,
+      label: 'success rate',
       value: '99.99%',
-      detail: 'Verification accuracy'
+      detail: 'verification accuracy'
     },
     {
-      icon: <Clock className="w-6 h-6 text-violet-400" />,
-      label: 'Blockchain Time',
+      icon: <Clock className="w-5 h-5 text-violet-400" />,
+      label: 'blockchain time',
       value: '<15min',
-      detail: 'Batch anchoring'
+      detail: 'batch anchoring'
     }
   ];
 
   return (
-    <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#0a0a0f] via-[#1a1a2e] to-[#0a0a0f]">
-      <div className="max-w-[1920px] mx-auto px-8">
+    <section className="relative py-24 overflow-hidden bg-gradient-to-b from-[#0a0a0f] via-[#0f0f14] to-[#0a0a0f]">
+      <div className="max-w-7xl mx-auto px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-          className="text-center mb-16"
+          className="text-center mb-12"
         >
-          <div className="inline-block mb-6">
-            <div className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 border border-violet-500/20">
-              <div className="w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
-              <span className="text-violet-300 text-sm font-medium tracking-wider uppercase">
-                Live Metrics
+          <div className="inline-block mb-4">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10">
+              <div className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+              <span className="text-gray-400 text-sm">
+                live metrics
               </span>
             </div>
           </div>
-          <h2 className="text-5xl md:text-6xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-white via-violet-200 to-white bg-clip-text text-transparent">
-              Performance at a Glance
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+            <span className="bg-gradient-to-r from-white via-gray-200 to-white bg-clip-text text-transparent">
+              performance at a glance
             </span>
           </h2>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
-            Real-time insights into system performance, blockchain anchoring,
-            and verification accuracy
+          <p className="text-lg text-gray-400 max-w-2xl mx-auto">
+            real-time insights into system performance, blockchain anchoring, and verification accuracy
           </p>
         </motion.div>
 
         {/* Metric Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {metrics.map((metric, i) => (
             <MetricCard
               key={metric.label}
@@ -182,21 +181,21 @@ const FloatingMetrics = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ delay: 0.8, duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-          className="mt-16 text-center"
+          className="mt-12 text-center"
         >
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full backdrop-blur-xl border"
+          <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full backdrop-blur-xl border"
             style={{
-              background: 'rgba(15, 15, 20, 0.7)',
-              borderColor: 'rgba(139, 92, 246, 0.3)'
+              background: 'rgba(15, 15, 20, 0.5)',
+              borderColor: 'rgba(255, 255, 255, 0.1)'
             }}
           >
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              <span className="text-green-400 text-sm font-medium">All Systems Operational</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="text-emerald-400 text-sm">all systems operational</span>
             </div>
             <div className="w-px h-4 bg-gray-700" />
-            <span className="text-gray-400 text-sm">
-              Last updated: <span className="text-white">Just now</span>
+            <span className="text-gray-500 text-sm">
+              last updated: <span className="text-white">just now</span>
             </span>
           </div>
         </motion.div>
