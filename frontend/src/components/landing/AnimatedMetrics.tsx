@@ -84,8 +84,8 @@ const CircularProgress = ({ percentage, size = 120, strokeWidth = 8, color = '#8
 
 const AnimatedMetrics = () => {
   return (
-    <section className="relative py-32 px-6 overflow-hidden">
-      <div className="max-w-7xl mx-auto">
+    <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#1a1a2e] to-[#0a0a0f]">
+      <div className="max-w-[1920px] mx-auto px-8">
         {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -156,7 +156,7 @@ const ThreeDFeatureCards = () => {
   ];
 
   return (
-    <section className="relative py-32 px-6 overflow-hidden">
+    <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#1a1a2e] to-[#0a0a0f]">
       <style>{`
         @keyframes float {
           0%, 100% { transform: translateZ(75px) translateY(0px); }
@@ -164,7 +164,7 @@ const ThreeDFeatureCards = () => {
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-[1920px] mx-auto px-8">
         {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 const FinalCTA = () => {
   return (
-    <section className="relative py-32 px-6 overflow-hidden">
+    <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#1a1a2e] to-[#0a0a0f]">
       {/* Background effects */}
       <div className="absolute inset-0">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-violet-500/20 rounded-full blur-[150px]"></div>
@@ -23,7 +23,7 @@ const FinalCTA = () => {
         }}
       ></div>
 
-      <div className="relative max-w-5xl mx-auto">
+      <div className="relative max-w-[1920px] mx-auto px-8">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}

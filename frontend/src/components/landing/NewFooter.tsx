@@ -29,8 +29,8 @@ const footerLinks = {
 
 const NewFooter = () => {
   return (
-    <footer className="relative border-t border-white/[0.08] px-6 py-16">
-      <div className="max-w-7xl mx-auto">
+    <footer className="relative border-t border-white/[0.08] bg-[#0a0a0f] py-16">
+      <div className="max-w-[1920px] mx-auto px-8">
         {/* Main footer content */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-12">
           {/* Brand column */}

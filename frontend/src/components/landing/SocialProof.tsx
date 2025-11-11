@@ -53,12 +53,12 @@ const SocialProof = () => {
   const isInView = useInView(ref, { once: true, amount: 0.2 });
 
   return (
-    <section className="relative py-32 px-6 overflow-hidden">
+    <section className="relative py-32 overflow-hidden bg-gradient-to-b from-[#0a0a0f] to-[#1a1a2e]">
       {/* Background gradient blobs */}
       <div className="absolute top-1/4 left-0 w-96 h-96 bg-violet-500/20 rounded-full blur-[120px]"></div>
       <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-[120px]"></div>
 
-      <div className="relative max-w-7xl mx-auto">
+      <div className="relative max-w-[1920px] mx-auto px-8">
         {/* Stats Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
