@@ -240,7 +240,7 @@ const LayeredInfrastructure = () => {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="relative h-[600px] rounded-3xl overflow-hidden"
+          className="relative h-[400px] md:h-[500px] lg:h-[600px] rounded-3xl overflow-hidden"
           style={{
             background: 'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.1) 0%, rgba(10, 10, 15, 0.95) 70%)'
           }}
@@ -253,6 +253,7 @@ const LayeredInfrastructure = () => {
             <Suspense fallback={null}>
               <Scene />
             </Suspense>
+```
           </Canvas>
 
           {/* Interaction hint */}
