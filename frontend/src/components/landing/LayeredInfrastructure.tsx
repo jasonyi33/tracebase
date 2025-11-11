@@ -206,31 +206,30 @@ const Scene = () => {
 
 const LayeredInfrastructure = () => {
   return (
-    <section className="relative py-32 overflow-hidden bg-[#0a0a0f]">
-      <div className="max-w-[1920px] mx-auto px-8">
+    <section className="relative py-24 overflow-hidden bg-[#0a0a0f]">
+      <div className="max-w-7xl mx-auto px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-12"
         >
-          <div className="inline-block mb-6">
-            <div className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 border border-violet-500/20">
-              <div className="w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
-              <span className="text-violet-300 text-sm font-medium tracking-wider uppercase">
-                Infrastructure Stack
+          <div className="inline-block mb-4">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10">
+              <div className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+              <span className="text-gray-400 text-sm">
+                infrastructure stack
               </span>
             </div>
           </div>
-          <h2 className="text-5xl md:text-6xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-white via-violet-200 to-white bg-clip-text text-transparent">
-              Layered for Reliability
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+            <span className="bg-gradient-to-r from-white via-gray-200 to-white bg-clip-text text-transparent">
+              layered for reliability
             </span>
           </h2>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
-            Multi-tier architecture ensuring high availability, fault tolerance,
-            and seamless blockchain integration
+          <p className="text-lg text-gray-400 max-w-2xl mx-auto">
+            multi-tier architecture ensuring high availability and seamless blockchain integration
           </p>
         </motion.div>
 
@@ -240,9 +239,9 @@ const LayeredInfrastructure = () => {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-          className="relative h-[400px] md:h-[500px] lg:h-[600px] rounded-3xl overflow-hidden"
+          className="relative h-[350px] md:h-[450px] lg:h-[500px] rounded-2xl overflow-hidden"
           style={{
-            background: 'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.1) 0%, rgba(10, 10, 15, 0.95) 70%)'
+            background: 'radial-gradient(ellipse at center, rgba(99, 102, 241, 0.05) 0%, rgba(10, 10, 15, 0.95) 70%)'
           }}
         >
           <Canvas
@@ -257,12 +256,12 @@ const LayeredInfrastructure = () => {
           </Canvas>
 
           {/* Interaction hint */}
-          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-center">
-            <div className="text-sm text-gray-500 flex items-center gap-2">
-              <svg className="w-4 h-4 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-center">
+            <div className="text-xs text-gray-500 flex items-center gap-2">
+              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
               </svg>
-              <span>Hover over layers to explore | Auto-rotating</span>
+              <span>hover over layers to explore</span>
             </div>
           </div>
         </motion.div>
@@ -272,27 +271,27 @@ const LayeredInfrastructure = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+          className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
         >
           {[
             {
-              title: 'Zero Downtime',
-              description: 'Multi-region deployment with automatic failover',
+              title: 'zero downtime',
+              description: 'multi-region deployment with automatic failover',
               metric: '99.99%'
             },
             {
-              title: 'Auto-Scaling',
-              description: 'Dynamic resource allocation based on traffic',
+              title: 'auto-scaling',
+              description: 'dynamic resource allocation based on traffic',
               metric: '10-1000x'
             },
             {
-              title: 'Data Redundancy',
-              description: 'Replicated across multiple availability zones',
+              title: 'data redundancy',
+              description: 'replicated across multiple availability zones',
               metric: '3x backup'
             },
             {
-              title: 'Real-time Sync',
-              description: 'Sub-second propagation across all layers',
+              title: 'real-time sync',
+              description: 'sub-second propagation across all layers',
               metric: '<500ms'
             }
           ].map((feature, i) => (
@@ -302,13 +301,13 @@ const LayeredInfrastructure = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="p-6 rounded-2xl bg-gradient-to-br from-violet-500/5 to-transparent border border-violet-500/10 hover:border-violet-500/30 transition-colors duration-300"
+              className="p-5 rounded-xl bg-white/5 border border-white/10 hover:border-violet-500/30 transition-colors duration-300"
             >
-              <div className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-purple-400 bg-clip-text text-transparent mb-2">
+              <div className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-indigo-400 bg-clip-text text-transparent mb-2">
                 {feature.metric}
               </div>
-              <div className="text-white font-semibold mb-2">{feature.title}</div>
-              <div className="text-sm text-gray-500">{feature.description}</div>
+              <div className="text-white font-semibold text-sm mb-1">{feature.title}</div>
+              <div className="text-xs text-gray-500">{feature.description}</div>
             </motion.div>
           ))}
         </motion.div>
