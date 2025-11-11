@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import HexStreamBackground from '../components/landing/HexStreamBackground';
+import MidnightStarsBackground from '../components/landing/MidnightStarsBackground';
 import SocialProof from '../components/landing/SocialProof';
 import FinalCTA from '../components/landing/FinalCTA';
 import NewFooter from '../components/landing/NewFooter';
@@ -31,8 +31,8 @@ const LandingPage = () => {
         {/* Scroll progress indicator */}
         <ScrollProgressIndicator />
         
-        {/* Hex stream background for cryptographic signature */}
-        <HexStreamBackground />
+        {/* Midnight stars animated background */}
+        <MidnightStarsBackground />
         
         <div className="relative z-10">
           {/* New product-focused hero with split layout */}
