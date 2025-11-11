@@ -48,8 +48,8 @@ const InteractiveCodeEditor = () => {
         >
           <div className="inline-block mb-6">
             <div className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 border border-violet-500/20">
-              <span className="text-violet-300 text-sm font-medium tracking-wider uppercase">
-                Interactive Playground
+              <span className="text-violet-300 text-sm font-medium tracking-wider">
+                interactive playground
               </span>
             </div>
           </div>
@@ -57,13 +57,13 @@ const InteractiveCodeEditor = () => {
             fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
             letterSpacing: '-0.03em'
           }}>
-            Start building in<br />
+            start building in<br />
             <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
               under 5 minutes
             </span>
           </h2>
           <p className="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed">
-            Edit the code below and see live results. Drop-in SDK for React, Node.js, Python, and more.
+            edit the code below and see live results. drop-in sdk for react, node.js, python, and more.
           </p>
         </motion.div>
 

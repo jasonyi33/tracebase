@@ -46,8 +46,8 @@ const FinalCTA = () => {
             >
               <div className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 border border-violet-500/20 backdrop-blur-sm">
                 <div className="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></div>
-                <span className="text-violet-300 text-sm font-medium tracking-wider uppercase">
-                  Start Building Today
+                <span className="text-violet-300 text-sm font-medium tracking-wider">
+                  start building today
                 </span>
               </div>
             </motion.div>
@@ -64,10 +64,10 @@ const FinalCTA = () => {
                 letterSpacing: '-0.04em'
               }}
             >
-              Ready to make your
+              ready to make your
               <br />
               <span className="bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent">
-                AI compliant?
+                ai compliant?
               </span>
             </motion.h2>
 
@@ -79,7 +79,7 @@ const FinalCTA = () => {
               transition={{ duration: 0.6, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
               className="text-xl md:text-2xl text-white/70 leading-relaxed max-w-2xl mx-auto"
             >
-              Join leading AI companies building trust with blockchain-verified consent. Free to start, scales with you.
+              join leading ai companies building trust with blockchain-verified consent. free to start, scales with you.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -97,7 +97,7 @@ const FinalCTA = () => {
               >
                 <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
                 <div className="relative flex items-center justify-center gap-3">
-                  <span>Start Building Free</span>
+                  <span>start building free</span>
                   <svg className="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
@@ -112,7 +112,7 @@ const FinalCTA = () => {
                 rel="noopener noreferrer"
               >
                 <div className="relative flex items-center justify-center gap-3">
-                  <span>Read Documentation</span>
+                  <span>read documentation</span>
                   <svg className="w-5 h-5 group-hover:rotate-45 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>

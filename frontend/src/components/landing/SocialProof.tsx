@@ -72,10 +72,10 @@ const SocialProof = () => {
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
               letterSpacing: '-0.03em'
             }}>
-              Trusted by
+              trusted by
               <br />
               <span className="bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent">
-                leading AI companies
+                leading ai companies
               </span>
             </h2>
           </div>
@@ -129,8 +129,8 @@ const SocialProof = () => {
           <div className="text-center mb-10">
             <div className="inline-block mb-6">
               <div className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-violet-500/10 border border-violet-500/20">
-                <span className="text-violet-300 text-sm font-medium tracking-wider uppercase">
-                  Testimonials
+                <span className="text-violet-300 text-sm font-medium tracking-wider">
+                  testimonials
                 </span>
               </div>
             </div>
@@ -138,7 +138,7 @@ const SocialProof = () => {
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
               letterSpacing: '-0.03em'
             }}>
-              What developers are saying
+              what developers are saying
             </h3>
           </div>
 
