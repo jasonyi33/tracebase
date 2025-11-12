@@ -41,15 +41,15 @@ const MidnightStarsBackground = () => {
     // Generate stars
     const generateStars = () => {
       const stars: Star[] = [];
-      const numStars = 150; // Good balance of stars
+      const numStars = 200; // More stars for better effect
 
       for (let i = 0; i < numStars; i++) {
         stars.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          size: Math.random() * 1 + 0.4, // Size between 0.4 and 1.4
-          opacity: Math.random() * 0.25 + 0.15, // Visible but subtle: 0.15 to 0.4
-          twinkleSpeed: Math.random() * 0.0015 + 0.0008,
+          size: Math.random() * 1.5 + 0.5, // Size between 0.5 and 2
+          opacity: Math.random() * 0.4 + 0.2, // More visible: 0.2 to 0.6
+          twinkleSpeed: Math.random() * 0.003 + 0.001, // Faster twinkling
           twinkleOffset: Math.random() * Math.PI * 2,
         });
       }
@@ -82,12 +82,12 @@ const MidnightStarsBackground = () => {
       });
     };
 
-    // Create shooting stars occasionally
+    // Create shooting stars more frequently - 1-2 visible at a time
     const shootingStarInterval = setInterval(() => {
-      if (Math.random() > 0.85) { // 15% chance - occasional
+      if (Math.random() > 0.7) { // 30% chance
         createShootingStar();
       }
-    }, 4000);
+    }, 3000);
 
     // Animation loop
     let time = 0;
@@ -167,11 +167,11 @@ const MidnightStarsBackground = () => {
 
   return (
     <>
-      {/* Subtle gradient background */}
+      {/* Base dark background with slight purple tint */}
       <div
         className="fixed inset-0 z-0"
         style={{
-          background: 'radial-gradient(ellipse at top, rgba(99, 102, 241, 0.08) 0%, rgba(10, 10, 15, 1) 50%, rgba(10, 10, 15, 1) 100%)',
+          background: 'linear-gradient(180deg, #0a0a1f 0%, #0a0a0f 50%, #050510 100%)'
         }}
       />
 
@@ -182,31 +182,48 @@ const MidnightStarsBackground = () => {
         style={{ width: '100%', height: '100%' }}
       />
 
-      {/* Subtle moving nebula effect */}
+      {/* Large vibrant gradient orbs distributed throughout the page - matching hero section */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        {/* Top area - most vibrant to match hero */}
+        <div className="absolute top-1/4 left-1/4 w-[800px] h-[800px] bg-violet-600/30 blur-[140px] rounded-full"></div>
+        <div className="absolute top-1/2 right-1/4 w-[900px] h-[900px] bg-purple-600/25 blur-[160px] rounded-full"></div>
+        <div className="absolute top-1/3 left-1/3 w-[700px] h-[700px] bg-blue-600/20 blur-[130px] rounded-full"></div>
+
+        {/* Middle area - maintain purple presence */}
+        <div className="absolute top-1/2 right-0 w-[600px] h-[600px] bg-violet-500/25 blur-[120px] rounded-full"></div>
+        <div className="absolute top-1/2 left-0 w-[650px] h-[650px] bg-purple-500/22 blur-[130px] rounded-full"></div>
+
+        {/* Bottom area - keep consistent gradient */}
+        <div className="absolute bottom-1/4 left-1/3 w-[750px] h-[750px] bg-purple-600/28 blur-[140px] rounded-full"></div>
+        <div className="absolute bottom-0 right-1/4 w-[800px] h-[800px] bg-violet-600/26 blur-[150px] rounded-full"></div>
+        <div className="absolute bottom-1/3 left-1/4 w-[650px] h-[650px] bg-indigo-600/20 blur-[120px] rounded-full"></div>
+      </div>
+
+      {/* Animated overlay for depth and movement */}
       <motion.div
         className="fixed inset-0 z-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.04) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(99, 102, 241, 0.03) 0%, transparent 50%)',
+          background: 'radial-gradient(ellipse 100% 100% at 50% 50%, rgba(139, 92, 246, 0.08) 0%, transparent 70%)',
         }}
         animate={{
-          opacity: [0.3, 0.5, 0.3],
+          scale: [1, 1.06, 1],
+          opacity: [0.6, 0.8, 0.6],
         }}
         transition={{
-          duration: 10,
+          duration: 15,
           repeat: Infinity,
-          ease: 'easeInOut',
+          ease: [0.4, 0.0, 0.2, 1],
         }}
       />
 
-      {/* Additional subtle glow */}
+      {/* Additional purple wash for consistency */}
       <motion.div
         className="fixed inset-0 z-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.02) 0%, transparent 70%)',
+          background: 'radial-gradient(circle at 30% 40%, rgba(168, 85, 247, 0.12) 0%, transparent 50%)',
         }}
         animate={{
-          scale: [1, 1.08, 1],
-          opacity: [0.3, 0.5, 0.3],
+          opacity: [0.5, 0.7, 0.5],
         }}
         transition={{
           duration: 12,
