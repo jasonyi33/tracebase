@@ -164,13 +164,16 @@ const InfrastructureVisualization = () => {
           </p>
         </motion.div>
 
-        {/* Global Stats Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-12 grid grid-cols-2 md:grid-cols-4 gap-4"
-        >
+        {/* Split Screen Layout: Stats Grid + Map */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 mb-12">
+          {/* Left: Stats Grid (2/5 width) */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="lg:col-span-2 space-y-4"
+          >
           {[
             { label: 'Total Requests/sec', value: globalStats.totalRequests.toLocaleString(), icon: Zap, color: '#6366f1' },
             { label: 'Active Replicas', value: globalStats.totalReplicas, icon: Server, color: '#10b981' },
@@ -200,9 +203,10 @@ const InfrastructureVisualization = () => {
               </motion.div>
             );
           })}
-        </motion.div>
+          </motion.div>
 
-        {/* Regional Infrastructure Map */}
+          {/* Right: Regional Infrastructure Map (3/5 width) */}
+          <div className="lg:col-span-3">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -395,8 +399,10 @@ const InfrastructureVisualization = () => {
             })}
           </svg>
         </motion.div>
+          </div>
+        </div>
 
-        {/* Service Breakdown Tables */}
+        {/* Service Breakdown Tables - Full Width Below */}
         <div className="grid md:grid-cols-3 gap-6">
           {regions.map((region, regionIdx) => (
             <motion.div
