@@ -167,8 +167,18 @@ const MidnightStarsBackground = () => {
 
   return (
     <>
-      {/* Base gradient - exact same as dashboard */}
-      <div className="fixed inset-0 z-0 bg-gradient-to-br from-[#0a0a0f] via-[#0f0f1a] to-[#0a0a0f]" />
+      {/* Base gradient - exact copy from Dashboard */}
+      <div className="fixed inset-0 z-0 bg-gradient-to-br from-[#0a0a0f] via-[#0f0f1a] to-[#0a0a0f]"></div>
+
+      {/* Subtle grid pattern - exact copy from Dashboard */}
+      <div 
+        className="fixed inset-0 z-0 opacity-[0.02]" 
+        style={{
+          backgroundImage: `linear-gradient(rgba(147, 51, 234, 0.1) 1px, transparent 1px),
+                           linear-gradient(90deg, rgba(147, 51, 234, 0.1) 1px, transparent 1px)`,
+          backgroundSize: '50px 50px'
+        }}
+      ></div>
 
       {/* Animated stars canvas */}
       <canvas
@@ -177,30 +187,19 @@ const MidnightStarsBackground = () => {
         style={{ width: '100%', height: '100%' }}
       />
 
-      {/* Subtle grid pattern - same as dashboard */}
-      <div 
-        className="fixed inset-0 z-0 opacity-[0.02] pointer-events-none" 
-        style={{
-          backgroundImage: `linear-gradient(rgba(147, 51, 234, 0.1) 1px, transparent 1px),
-                           linear-gradient(90deg, rgba(147, 51, 234, 0.1) 1px, transparent 1px)`,
-          backgroundSize: '50px 50px'
-        }}
-      />
-
-      {/* Subtle animated overlay for depth */}
+      {/* Subtle animated overlay for depth - NO ORBS */}
       <motion.div
         className="fixed inset-0 z-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse 100% 100% at 50% 50%, rgba(139, 92, 246, 0.03) 0%, transparent 70%)',
+          background: 'radial-gradient(ellipse 120% 100% at 50% 20%, rgba(139, 92, 246, 0.04) 0%, transparent 60%)',
         }}
         animate={{
-          scale: [1, 1.05, 1],
-          opacity: [0.4, 0.6, 0.4],
+          opacity: [0.3, 0.5, 0.3],
         }}
         transition={{
-          duration: 15,
+          duration: 20,
           repeat: Infinity,
-          ease: [0.4, 0.0, 0.2, 1],
+          ease: 'easeInOut',
         }}
       />
     </>

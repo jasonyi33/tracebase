@@ -132,7 +132,7 @@ const NewFeatures = () => {
                 </p>
 
                 {/* Animated Metric */}
-                <div className="pt-6">
+                <div className="pt-6 border-t border-white/[0.08]">
                   <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
