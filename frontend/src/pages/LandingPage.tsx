@@ -14,12 +14,6 @@ const ThreeDFeatureCards = lazy(() => import('../components/landing/ThreeDFeatur
 const ComparisonSection = lazy(() => import('../components/landing/ComparisonSection'));
 const InteractiveCodeEditor = lazy(() => import('../components/landing/InteractiveCodeEditor'));
 
-// New advanced components for enhanced complexity
-const AdvancedArchitecture = lazy(() => import('../components/landing/AdvancedArchitecture'));
-const DetailedHowItWorks = lazy(() => import('../components/landing/DetailedHowItWorks'));
-const InfrastructureVisualization = lazy(() => import('../components/landing/InfrastructureVisualization'));
-const RealTimeMetricsDashboard = lazy(() => import('../components/landing/RealTimeMetricsDashboard'));
-
 // Loading fallback component
 const LoadingSection = () => (
   <div className="min-h-[400px] flex items-center justify-center">
@@ -41,7 +35,7 @@ const LandingPage = () => {
         <MidnightStarsBackground />
 
         <div className="relative z-10">
-          {/* New product-focused hero with split layout */}
+          {/* Hero with split layout */}
           <Suspense fallback={<LoadingSection />}>
             <ProductHero />
           </Suspense>
@@ -51,56 +45,36 @@ const LandingPage = () => {
             <LiveDataFlowDiagram />
           </Suspense>
 
-        {/* Floating metrics dashboard */}
+          {/* Floating metrics dashboard */}
           <Suspense fallback={<LoadingSection />}>
             <FloatingMetrics />
           </Suspense>
 
-          {/* NEW: Advanced multi-layer architecture diagram */}
-          <Suspense fallback={<LoadingSection />}>
-            <AdvancedArchitecture />
-          </Suspense>
-
-          {/* NEW: Detailed isometric flow diagram */}
-          <Suspense fallback={<LoadingSection />}>
-            <DetailedHowItWorks />
-          </Suspense>
-
           {/* 3D feature cards */}
-        <Suspense fallback={<LoadingSection />}>
-          <ThreeDFeatureCards />
-        </Suspense>
-
-          {/* NEW: Real-time metrics dashboard */}
           <Suspense fallback={<LoadingSection />}>
-            <RealTimeMetricsDashboard />
+            <ThreeDFeatureCards />
           </Suspense>
 
-        {/* Comparison vs competitors */}
-        <Suspense fallback={<LoadingSection />}>
-          <ComparisonSection />
-        </Suspense>
-
-          {/* NEW: Multi-region infrastructure visualization */}
+          {/* Comparison vs competitors */}
           <Suspense fallback={<LoadingSection />}>
-            <InfrastructureVisualization />
+            <ComparisonSection />
           </Suspense>
 
-        {/* Interactive code editor */}
-        <Suspense fallback={<LoadingSection />}>
-          <InteractiveCodeEditor />
-        </Suspense>
+          {/* Interactive code editor */}
+          <Suspense fallback={<LoadingSection />}>
+            <InteractiveCodeEditor />
+          </Suspense>
         
-        {/* Social proof/testimonials */}
-        <SocialProof />
+          {/* Social proof/testimonials */}
+          <SocialProof />
         
-        {/* Final CTA */}
-        <FinalCTA />
+          {/* Final CTA */}
+          <FinalCTA />
         
-        {/* Footer */}
-        <NewFooter />
+          {/* Footer */}
+          <NewFooter />
+        </div>
       </div>
-    </div>
     </ScrollProvider>
   );
 };
