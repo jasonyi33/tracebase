@@ -4,37 +4,37 @@ import { Check, X, Zap, Shield, TrendingUp } from 'lucide-react';
 const ComparisonSection = () => {
   const features = [
     {
-      category: 'Integration',
+      category: 'integration',
       items: [
-        { name: 'Setup Time', tracebase: '< 5 minutes', onetrust: '2-4 weeks', datagrail: '1-2 weeks' },
-        { name: 'Code Required', tracebase: '3 lines', onetrust: 'Heavy SDK', datagrail: 'Heavy SDK' },
-        { name: 'SDK Size', tracebase: '< 10KB', onetrust: '~150KB', datagrail: '~200KB' },
+        { name: 'setup time', tracebase: '< 5 minutes', onetrust: '2-4 weeks', datagrail: '1-2 weeks' },
+        { name: 'code required', tracebase: '3 lines', onetrust: 'heavy sdk', datagrail: 'heavy sdk' },
+        { name: 'sdk size', tracebase: '< 10kb', onetrust: '~150kb', datagrail: '~200kb' },
       ],
     },
     {
-      category: 'Capabilities',
+      category: 'capabilities',
       items: [
-        { name: 'Blockchain Verification', tracebase: true, onetrust: false, datagrail: false },
-        { name: 'Public Proof URLs', tracebase: true, onetrust: false, datagrail: false },
-        { name: 'Granular Purposes', tracebase: true, onetrust: true, datagrail: true },
-        { name: 'Dataset Verification API', tracebase: true, onetrust: false, datagrail: false },
-        { name: 'Offline Queue', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'blockchain verification', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'public proof urls', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'granular purposes', tracebase: true, onetrust: true, datagrail: true },
+        { name: 'dataset verification api', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'offline queue', tracebase: true, onetrust: false, datagrail: false },
       ],
     },
     {
-      category: 'Performance',
+      category: 'performance',
       items: [
-        { name: 'API Latency', tracebase: '< 200ms', onetrust: '~800ms', datagrail: '~1.2s' },
-        { name: 'Blockchain Anchoring', tracebase: '< 15 min', onetrust: 'N/A', datagrail: 'N/A' },
-        { name: 'Uptime SLA', tracebase: '99.99%', onetrust: '99.9%', datagrail: '99.5%' },
+        { name: 'api latency', tracebase: '< 200ms', onetrust: '~800ms', datagrail: '~1.2s' },
+        { name: 'blockchain anchoring', tracebase: '< 15 min', onetrust: 'n/a', datagrail: 'n/a' },
+        { name: 'uptime sla', tracebase: '99.99%', onetrust: '99.9%', datagrail: '99.5%' },
       ],
     },
     {
-      category: 'Pricing',
+      category: 'pricing',
       items: [
-        { name: 'Starting Price', tracebase: '$0/month', onetrust: '$5K/year', datagrail: '$10K/year' },
-        { name: 'Pay As You Grow', tracebase: true, onetrust: false, datagrail: false },
-        { name: 'Free Tier', tracebase: '10K consents/mo', onetrust: false, datagrail: false },
+        { name: 'starting price', tracebase: '$0/month', onetrust: '$5k/year', datagrail: '$10k/year' },
+        { name: 'pay as you grow', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'free tier', tracebase: '10k consents/mo', onetrust: false, datagrail: false },
       ],
     },
   ];
@@ -62,145 +62,97 @@ const ComparisonSection = () => {
           </p>
         </motion.div>
 
-        {/* Bento Box Comparison Grid */}
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Hero Card - Tracebase (spans 2 columns) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="lg:col-span-2 p-8 rounded-2xl bg-gradient-to-br from-violet-600/90 to-indigo-600/90 backdrop-blur-xl border border-violet-400/30 relative overflow-hidden"
-          >
-            <div className="absolute top-4 right-4">
-              <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-bold text-white">
-                recommended
-              </span>
+        {/* Comparison Table */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+          className="max-w-6xl mx-auto"
+        >
+          {/* Table Header */}
+          <div className="grid grid-cols-4 gap-3 mb-6">
+            <div className="p-4 rounded-xl bg-white/5 backdrop-blur-xl border border-white/10">
+              <h3 className="text-base font-semibold text-white">feature</h3>
             </div>
-            <div className="flex items-center gap-3 mb-4">
-              <Shield className="w-8 h-8 text-white" />
-              <h3 className="text-2xl font-bold text-white">tracebase</h3>
+            <div className="p-4 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 backdrop-blur-xl border border-violet-400/30 relative overflow-hidden">
+              <div className="absolute top-2 right-2">
+                <span className="px-2 py-0.5 rounded-full bg-white/20 text-xs font-bold text-white">
+                  best
+                </span>
+              </div>
+              <div className="flex items-center gap-2 mb-1">
+                <Shield className="w-5 h-5 text-white" />
+                <h3 className="text-base font-bold text-white">tracebase</h3>
+              </div>
+              <p className="text-xs text-white/80">blockchain-verified</p>
             </div>
-            <p className="text-white/90 text-lg mb-6">blockchain-verified consent management for ai companies</p>
-
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="p-4 rounded-xl bg-white/10 backdrop-blur-sm">
-                <div className="text-2xl font-bold text-white mb-1">< 5 min</div>
-                <div className="text-sm text-white/80">setup time</div>
-              </div>
-              <div className="p-4 rounded-xl bg-white/10 backdrop-blur-sm">
-                <div className="text-2xl font-bold text-white mb-1">3 lines</div>
-                <div className="text-sm text-white/80">of code</div>
-              </div>
-              <div className="p-4 rounded-xl bg-white/10 backdrop-blur-sm">
-                <div className="text-2xl font-bold text-white mb-1">< 10KB</div>
-                <div className="text-sm text-white/80">SDK size</div>
-              </div>
-              <div className="p-4 rounded-xl bg-white/10 backdrop-blur-sm">
-                <div className="text-2xl font-bold text-white mb-1">$0</div>
-                <div className="text-sm text-white/80">to start</div>
-              </div>
+            <div className="p-4 rounded-xl bg-[#1a1a2e]/40 backdrop-blur-xl border border-white/10">
+              <h3 className="text-base font-semibold text-gray-400">onetrust</h3>
+              <p className="text-xs text-gray-500">cookie consent</p>
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              {['Blockchain Verified', 'Public Proofs', 'Offline Queue', 'Dataset API'].map((feature) => (
-                <div key={feature} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm">
-                  <Check className="w-4 h-4 text-emerald-300" />
-                  <span className="text-sm text-white">{feature}</span>
-                </div>
-              ))}
+            <div className="p-4 rounded-xl bg-[#1a1a2e]/40 backdrop-blur-xl border border-white/10">
+              <h3 className="text-base font-semibold text-gray-400">datagrail</h3>
+              <p className="text-xs text-gray-500">privacy ops</p>
             </div>
-          </motion.div>
-
-          {/* Competitors - Stacked Cards */}
-          <div className="space-y-6">
-            {/* OneTrust Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="p-6 rounded-2xl bg-[#1a1a2e]/60 backdrop-blur-xl border border-white/10"
-            >
-              <h3 className="text-lg font-semibold text-gray-300 mb-1">onetrust</h3>
-              <p className="text-sm text-gray-500 mb-4">cookie consent platform</p>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-400">setup</span>
-                  <span className="text-sm text-gray-300">2-4 weeks</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-400">starting at</span>
-                  <span className="text-sm text-gray-300">$5K/year</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-400">blockchain</span>
-                  <X className="w-4 h-4 text-red-400/70" />
-                </div>
-              </div>
-            </motion.div>
-
-            {/* DataGrail Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.7, delay: 0.3 }}
-              className="p-6 rounded-2xl bg-[#1a1a2e]/60 backdrop-blur-xl border border-white/10"
-            >
-              <h3 className="text-lg font-semibold text-gray-300 mb-1">datagrail</h3>
-              <p className="text-sm text-gray-500 mb-4">privacy operations</p>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-400">setup</span>
-                  <span className="text-sm text-gray-300">1-2 weeks</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-400">starting at</span>
-                  <span className="text-sm text-gray-300">$10K/year</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-400">blockchain</span>
-                  <X className="w-4 h-4 text-red-400/70" />
-                </div>
-              </div>
-            </motion.div>
           </div>
 
-          {/* Feature Category Cards - Spanning full width below */}
+          {/* Feature Rows by Category */}
           {features.map((category, catIndex) => (
-            <motion.div
-              key={catIndex}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.6, delay: 0.4 + (catIndex * 0.1) }}
-              className="p-6 rounded-2xl bg-[#1a1a2e]/40 backdrop-blur-xl border border-white/10"
-            >
-              <h4 className="text-sm font-semibold text-violet-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+            <div key={catIndex} className="mb-6">
+              <h4 className="text-xs font-semibold text-violet-400 tracking-wider mb-3 px-4">
                 {category.category}
               </h4>
-              <div className="space-y-3">
-                {category.items.map((item, itemIndex) => (
-                  <div key={itemIndex} className="flex items-center justify-between">
-                    <span className="text-sm text-gray-400">{item.name.toLowerCase()}</span>
-                    <div className="flex items-center gap-2">
-                      {typeof item.tracebase === 'boolean' ? (
-                        item.tracebase ? (
-                          <Check className="w-4 h-4 text-emerald-400" />
-                        ) : (
-                          <X className="w-4 h-4 text-red-400" />
-                        )
-                      ) : (
-                        <span className="text-sm font-semibold text-white">{item.tracebase}</span>
-                      )}
-                    </div>
+              {category.items.map((item, itemIndex) => (
+                <motion.div
+                  key={itemIndex}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ delay: 0.3 + (catIndex * 0.1) + (itemIndex * 0.05), duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                  className="grid grid-cols-4 gap-3 mb-3"
+                >
+                  <div className="p-4 rounded-lg bg-[#1a1a2e]/20 backdrop-blur-xl border border-white/5 flex items-center">
+                    <span className="text-sm text-gray-400">{item.name}</span>
                   </div>
-                ))}
-              </div>
-            </motion.div>
+                  <div className="p-4 rounded-lg bg-violet-500/10 backdrop-blur-xl border border-violet-500/20 flex items-center justify-center">
+                    {typeof item.tracebase === 'boolean' ? (
+                      item.tracebase ? (
+                        <Check className="w-5 h-5 text-emerald-400" />
+                      ) : (
+                        <X className="w-5 h-5 text-red-400" />
+                      )
+                    ) : (
+                      <span className="text-sm font-semibold text-white">{item.tracebase}</span>
+                    )}
+                  </div>
+                  <div className="p-4 rounded-lg bg-[#1a1a2e]/15 backdrop-blur-xl border border-white/5 flex items-center justify-center">
+                    {typeof item.onetrust === 'boolean' ? (
+                      item.onetrust ? (
+                        <Check className="w-5 h-5 text-emerald-400/50" />
+                      ) : (
+                        <X className="w-5 h-5 text-red-400/50" />
+                      )
+                    ) : (
+                      <span className="text-sm text-gray-500">{item.onetrust}</span>
+                    )}
+                  </div>
+                  <div className="p-4 rounded-lg bg-[#1a1a2e]/15 backdrop-blur-xl border border-white/5 flex items-center justify-center">
+                    {typeof item.datagrail === 'boolean' ? (
+                      item.datagrail ? (
+                        <Check className="w-5 h-5 text-emerald-400/50" />
+                      ) : (
+                        <X className="w-5 h-5 text-red-400/50" />
+                      )
+                    ) : (
+                      <span className="text-sm text-gray-500">{item.datagrail}</span>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Bottom CTA */}
         <motion.div

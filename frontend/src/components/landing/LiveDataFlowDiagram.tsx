@@ -14,14 +14,14 @@ const LiveDataFlowDiagram = () => {
   const [packets, setPackets] = useState<DataPacket[]>([]);
   const [activeNode, setActiveNode] = useState(0);
 
-  // Node definitions with larger spacing
+  // Node definitions with responsive spacing (percentages of container)
   const nodes = [
-    { id: 0, label: 'User SDK', x: 100, y: 300, icon: Lock, color: '#8b5cf6' },
-    { id: 1, label: 'API Gateway', x: 400, y: 300, icon: Zap, color: '#6366f1' },
-    { id: 2, label: 'Hash Service', x: 700, y: 200, icon: Shield, color: '#3b82f6' },
-    { id: 3, label: 'Merkle Tree', x: 700, y: 400, icon: GitBranch, color: '#06b6d4' },
-    { id: 4, label: 'Blockchain', x: 1000, y: 300, icon: Database, color: '#a855f7' },
-    { id: 5, label: 'Verified', x: 1300, y: 300, icon: Check, color: '#10b981' },
+    { id: 0, label: 'user sdk', x: 8, y: 50, icon: Lock, color: '#8b5cf6' },
+    { id: 1, label: 'api gateway', x: 25, y: 50, icon: Zap, color: '#6366f1' },
+    { id: 2, label: 'hash service', x: 45, y: 30, icon: Shield, color: '#3b82f6' },
+    { id: 3, label: 'merkle tree', x: 45, y: 70, icon: GitBranch, color: '#06b6d4' },
+    { id: 4, label: 'blockchain', x: 70, y: 50, icon: Database, color: '#a855f7' },
+    { id: 5, label: 'verified', x: 90, y: 50, icon: Check, color: '#10b981' },
   ];
 
   // Connection paths
@@ -96,6 +96,11 @@ const LiveDataFlowDiagram = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    // Get canvas dimensions
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -104,14 +109,20 @@ const LiveDataFlowDiagram = () => {
         const fromNode = nodes[from];
         const toNode = nodes[to];
 
+        // Convert percentage to pixels
+        const fromX = (fromNode.x / 100) * canvas.width;
+        const fromY = (fromNode.y / 100) * canvas.height;
+        const toX = (toNode.x / 100) * canvas.width;
+        const toY = (toNode.y / 100) * canvas.height;
+
         ctx.strokeStyle = '#8b5cf6';
         ctx.lineWidth = 2;
         ctx.shadowBlur = 10;
         ctx.shadowColor = '#8b5cf6';
 
         ctx.beginPath();
-        ctx.moveTo(fromNode.x, fromNode.y);
-        ctx.lineTo(toNode.x, toNode.y);
+        ctx.moveTo(fromX, fromY);
+        ctx.lineTo(toX, toY);
         ctx.stroke();
 
         ctx.shadowBlur = 0;
@@ -122,8 +133,13 @@ const LiveDataFlowDiagram = () => {
         const fromNode = nodes[packet.fromNode];
         const toNode = nodes[packet.toNode];
 
-        const x = fromNode.x + (toNode.x - fromNode.x) * packet.progress;
-        const y = fromNode.y + (toNode.y - fromNode.y) * packet.progress;
+        const fromX = (fromNode.x / 100) * canvas.width;
+        const fromY = (fromNode.y / 100) * canvas.height;
+        const toX = (toNode.x / 100) * canvas.width;
+        const toY = (toNode.y / 100) * canvas.height;
+
+        const x = fromX + (toX - fromX) * packet.progress;
+        const y = fromY + (toY - fromY) * packet.progress;
 
         ctx.beginPath();
         ctx.arc(x, y, 6, 0, Math.PI * 2);
@@ -164,13 +180,11 @@ const LiveDataFlowDiagram = () => {
         </motion.div>
 
         {/* Diagram Container */}
-        <div className="relative h-[500px] rounded-2xl bg-gradient-to-br from-violet-900/5 via-purple-900/5 to-indigo-900/5 backdrop-blur-xl border border-white/10 p-10">
+        <div className="relative h-[600px] rounded-2xl bg-gradient-to-br from-violet-900/5 via-purple-900/5 to-indigo-900/5 backdrop-blur-xl border border-white/10 p-12">
           {/* Canvas for animated connections */}
           <canvas
             ref={canvasRef}
-            width={1400}
-            height={600}
-            className="absolute inset-0 w-full h-full"
+            className="absolute inset-0 w-full h-full rounded-2xl"
           />
 
           {/* Nodes */}
@@ -185,7 +199,10 @@ const LiveDataFlowDiagram = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: index * 0.1 }}
                 className="absolute"
-                style={{ left: node.x - 60, top: node.y - 60 }}
+                style={{
+                  left: `calc(${node.x}% - 56px)`,
+                  top: `calc(${node.y}% - 56px)`
+                }}
               >
                 <div
                   className={`relative w-28 h-28 rounded-2xl ${
@@ -202,7 +219,7 @@ const LiveDataFlowDiagram = () => {
                       isActive ? 'text-white' : 'text-gray-400'
                     } text-center px-2`}
                   >
-                    {node.label.toLowerCase()}
+                    {node.label}
                   </span>
 
                   {isActive && (

@@ -171,7 +171,7 @@ const MidnightStarsBackground = () => {
       <div
         className="fixed inset-0 z-0"
         style={{
-          background: 'radial-gradient(ellipse at top, rgba(99, 102, 241, 0.08) 0%, rgba(10, 10, 15, 1) 55%, rgba(0, 0, 0, 1) 100%)',
+          background: 'radial-gradient(ellipse at top, rgba(99, 102, 241, 0.08) 0%, rgba(10, 10, 15, 1) 50%, rgba(10, 10, 15, 1) 100%)',
         }}
       />
 

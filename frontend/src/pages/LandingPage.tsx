@@ -42,8 +42,8 @@ const LandingPage = () => {
           </Suspense>
 
           {/* How It Works Section */}
-          <section className="relative py-20 md:py-32 bg-gradient-to-b from-transparent via-violet-950/10 to-transparent">
-            <div className="container mx-auto px-6 md:px-12">
+          <section className="relative py-24 md:py-32 bg-gradient-to-b from-transparent via-violet-950/10 to-transparent">
+            <div className="container mx-auto px-4 md:px-6 max-w-[1600px]">
               <Suspense fallback={<LoadingSection />}>
                 <DetailedHowItWorks />
               </Suspense>
@@ -51,11 +51,11 @@ const LandingPage = () => {
           </section>
 
           {/* Comparison Section - Full Width with Angled Background */}
-          <section className="relative py-20 md:py-32 overflow-hidden">
+          <section className="relative py-24 md:py-32 overflow-hidden">
             {/* Angled background accent */}
             <div className="absolute inset-0 bg-gradient-to-br from-violet-950/20 via-transparent to-fuchsia-950/10 -skew-y-3"></div>
 
-            <div className="relative container mx-auto px-6 md:px-12 max-w-7xl">
+            <div className="relative container mx-auto px-4 md:px-6 max-w-[1600px]">
               <Suspense fallback={<LoadingSection />}>
                 <ComparisonSection />
               </Suspense>
@@ -63,15 +63,15 @@ const LandingPage = () => {
           </section>
 
           {/* Infrastructure Section - Full Width with Dramatic Background */}
-          <section className="relative py-32 md:py-40 overflow-hidden">
+          <section className="relative py-28 md:py-36 overflow-hidden">
             {/* Dramatic gradient background with glow effect */}
             <div className="absolute inset-0">
               <div className="absolute inset-0 bg-gradient-to-b from-violet-500/10 via-violet-500/5 to-transparent"></div>
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-violet-500/5 rounded-full blur-3xl"></div>
               <div className="absolute top-1/4 right-1/4 w-[400px] h-[400px] bg-fuchsia-500/5 rounded-full blur-3xl"></div>
             </div>
-            
-            <div className="relative container mx-auto px-6 md:px-12">
+
+            <div className="relative container mx-auto px-4 md:px-6 max-w-[1700px]">
               <Suspense fallback={<LoadingSection />}>
                 <InfrastructureVisualization />
               </Suspense>
@@ -79,8 +79,8 @@ const LandingPage = () => {
           </section>
 
           {/* Interactive Code Editor Section */}
-          <section className="relative py-20 md:py-32 bg-gradient-to-b from-transparent via-fuchsia-950/10 to-transparent">
-            <div className="container mx-auto px-6 md:px-12">
+          <section className="relative py-24 md:py-32 bg-gradient-to-b from-transparent via-fuchsia-950/10 to-transparent">
+            <div className="container mx-auto px-4 md:px-6 max-w-[1600px]">
               <Suspense fallback={<LoadingSection />}>
                 <InteractiveCodeEditor />
               </Suspense>
@@ -88,15 +88,15 @@ const LandingPage = () => {
           </section>
 
           {/* Social Proof Section */}
-          <section className="relative py-20 md:py-32">
-            <div className="container mx-auto px-6 md:px-12 max-w-7xl">
+          <section className="relative py-24 md:py-32">
+            <div className="container mx-auto px-4 md:px-6 max-w-[1600px]">
               <SocialProof />
             </div>
           </section>
 
           {/* Final CTA Section */}
-          <section className="relative py-20 md:py-32">
-            <div className="container mx-auto px-6 md:px-12 max-w-5xl">
+          <section className="relative py-24 md:py-32">
+            <div className="container mx-auto px-4 md:px-6 max-w-[1400px]">
               <FinalCTA />
             </div>
           </section>

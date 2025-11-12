@@ -78,45 +78,45 @@ const InfrastructureVisualization = () => {
 
   const regions: RegionData[] = [
     {
-      name: 'US East',
-      location: 'us-east-1 (Virginia)',
+      name: 'us east',
+      location: 'us-east-1 (virginia)',
       x: 200,
       y: 200,
       totalRequests: liveMetrics['us-east']?.requests || 17234,
       avgLatency: liveMetrics['us-east']?.latency || 156,
       services: [
-        { name: 'API Gateway', replicas: 8, cpu: 67, memory: 72, requests: 18234, latency: 142, status: 'healthy', region: 'us-east' },
-        { name: 'Hash Service', replicas: 6, cpu: 73, memory: 68, requests: 15432, latency: 38, status: 'healthy', region: 'us-east' },
-        { name: 'Merkle Service', replicas: 5, cpu: 81, memory: 75, requests: 12156, latency: 124, status: 'warning', region: 'us-east' },
-        { name: 'Blockchain Node', replicas: 3, cpu: 58, memory: 82, requests: 2843, latency: 187, status: 'healthy', region: 'us-east' },
+        { name: 'api gateway', replicas: 8, cpu: 67, memory: 72, requests: 18234, latency: 142, status: 'healthy', region: 'us-east' },
+        { name: 'hash service', replicas: 6, cpu: 73, memory: 68, requests: 15432, latency: 38, status: 'healthy', region: 'us-east' },
+        { name: 'merkle service', replicas: 5, cpu: 81, memory: 75, requests: 12156, latency: 124, status: 'warning', region: 'us-east' },
+        { name: 'blockchain node', replicas: 3, cpu: 58, memory: 82, requests: 2843, latency: 187, status: 'healthy', region: 'us-east' },
       ]
     },
     {
-      name: 'EU West',
-      location: 'eu-west-1 (Ireland)',
+      name: 'eu west',
+      location: 'eu-west-1 (ireland)',
       x: 520,
       y: 180,
       totalRequests: liveMetrics['eu-west']?.requests || 13892,
       avgLatency: liveMetrics['eu-west']?.latency || 178,
       services: [
-        { name: 'API Gateway', replicas: 6, cpu: 62, memory: 69, requests: 14672, latency: 168, status: 'healthy', region: 'eu-west' },
-        { name: 'Hash Service', replicas: 5, cpu: 69, memory: 65, requests: 12341, latency: 42, status: 'healthy', region: 'eu-west' },
-        { name: 'Merkle Service', replicas: 4, cpu: 74, memory: 71, requests: 9834, latency: 138, status: 'healthy', region: 'eu-west' },
-        { name: 'Blockchain Node', replicas: 2, cpu: 54, memory: 79, requests: 2145, latency: 192, status: 'healthy', region: 'eu-west' },
+        { name: 'api gateway', replicas: 6, cpu: 62, memory: 69, requests: 14672, latency: 168, status: 'healthy', region: 'eu-west' },
+        { name: 'hash service', replicas: 5, cpu: 69, memory: 65, requests: 12341, latency: 42, status: 'healthy', region: 'eu-west' },
+        { name: 'merkle service', replicas: 4, cpu: 74, memory: 71, requests: 9834, latency: 138, status: 'healthy', region: 'eu-west' },
+        { name: 'blockchain node', replicas: 2, cpu: 54, memory: 79, requests: 2145, latency: 192, status: 'healthy', region: 'eu-west' },
       ]
     },
     {
-      name: 'Asia Pacific',
-      location: 'ap-southeast-1 (Singapore)',
+      name: 'asia pacific',
+      location: 'ap-southeast-1 (singapore)',
       x: 850,
       y: 240,
       totalRequests: liveMetrics['asia-pacific']?.requests || 11456,
       avgLatency: liveMetrics['asia-pacific']?.latency || 198,
       services: [
-        { name: 'API Gateway', replicas: 5, cpu: 58, memory: 64, requests: 11892, latency: 184, status: 'healthy', region: 'asia' },
-        { name: 'Hash Service', replicas: 4, cpu: 64, memory: 61, requests: 9823, latency: 45, status: 'healthy', region: 'asia' },
-        { name: 'Merkle Service', replicas: 3, cpu: 68, memory: 67, requests: 7645, latency: 152, status: 'healthy', region: 'asia' },
-        { name: 'Blockchain Node', replicas: 2, cpu: 51, memory: 76, requests: 1734, latency: 203, status: 'healthy', region: 'asia' },
+        { name: 'api gateway', replicas: 5, cpu: 58, memory: 64, requests: 11892, latency: 184, status: 'healthy', region: 'asia' },
+        { name: 'hash service', replicas: 4, cpu: 64, memory: 61, requests: 9823, latency: 45, status: 'healthy', region: 'asia' },
+        { name: 'merkle service', replicas: 3, cpu: 68, memory: 67, requests: 7645, latency: 152, status: 'healthy', region: 'asia' },
+        { name: 'blockchain node', replicas: 2, cpu: 51, memory: 76, requests: 1734, latency: 203, status: 'healthy', region: 'asia' },
       ]
     }
   ];
@@ -307,11 +307,11 @@ const InfrastructureVisualization = () => {
                   <motion.circle
                     cx={region.x}
                     cy={region.y}
-                    r={isSelected ? 85 : 75}
+                    r={isSelected ? 110 : 95}
                     fill="rgba(99, 102, 241, 0.1)"
                     filter="url(#regionGlow)"
                     animate={{
-                      r: isSelected ? [85, 95, 85] : [75, 80, 75],
+                      r: isSelected ? [110, 120, 110] : [95, 105, 95],
                       opacity: [0.3, 0.5, 0.3]
                     }}
                     transition={{
@@ -325,7 +325,7 @@ const InfrastructureVisualization = () => {
                   <motion.circle
                     cx={region.x}
                     cy={region.y}
-                    r={65}
+                    r={85}
                     fill="rgba(10, 10, 15, 0.9)"
                     stroke={isSelected ? '#6366f1' : 'rgba(99, 102, 241, 0.5)'}
                     strokeWidth={isSelected ? 3 : 2}
@@ -335,10 +335,10 @@ const InfrastructureVisualization = () => {
                   {/* Region name */}
                   <text
                     x={region.x}
-                    y={region.y - 10}
+                    y={region.y - 15}
                     textAnchor="middle"
                     fill="white"
-                    fontSize="16"
+                    fontSize="18"
                     fontWeight="700"
                   >
                     {region.name}
@@ -347,10 +347,10 @@ const InfrastructureVisualization = () => {
                   {/* Location */}
                   <text
                     x={region.x}
-                    y={region.y + 8}
+                    y={region.y + 5}
                     textAnchor="middle"
                     fill="rgba(255, 255, 255, 0.6)"
-                    fontSize="10"
+                    fontSize="12"
                     fontWeight="500"
                   >
                     {region.location}
@@ -359,10 +359,10 @@ const InfrastructureVisualization = () => {
                   {/* Requests metric */}
                   <text
                     x={region.x}
-                    y={region.y + 25}
+                    y={region.y + 28}
                     textAnchor="middle"
                     fill="#10b981"
-                    fontSize="14"
+                    fontSize="16"
                     fontWeight="700"
                   >
                     {region.totalRequests.toLocaleString()} req/s
@@ -371,10 +371,10 @@ const InfrastructureVisualization = () => {
                   {/* Latency metric */}
                   <text
                     x={region.x}
-                    y={region.y + 40}
+                    y={region.y + 48}
                     textAnchor="middle"
                     fill="#f59e0b"
-                    fontSize="11"
+                    fontSize="13"
                     fontWeight="600"
                   >
                     {region.avgLatency}ms avg
