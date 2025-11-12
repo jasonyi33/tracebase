@@ -82,7 +82,7 @@ const InteractiveCodeEditor = () => {
             <div className="relative">
               <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 to-purple-600 rounded-2xl blur-xl opacity-20"></div>
               <div className="relative bg-[#1a1a2e]/90 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden">
-                <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-black/20">
+                <div className="flex items-center gap-2 px-4 py-3 bg-black/20">
                   {tabs.map((tab) => (
                     <button
                       key={tab.id}
@@ -111,7 +111,7 @@ const InteractiveCodeEditor = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between px-6 py-3 border-t border-white/10 bg-black/20">
+                <div className="flex items-center justify-between px-6 py-3 bg-black/20">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full bg-green-500"></div>
@@ -140,7 +140,7 @@ const InteractiveCodeEditor = () => {
             <div className="relative">
               <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl blur-xl opacity-20"></div>
               <div className="relative bg-[#1a1a2e]/90 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden h-full">
-                <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 bg-black/20">
+                <div className="flex items-center justify-between px-6 py-3 bg-black/20">
                   <div className="flex items-center gap-3">
                     <div className="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></div>
                     <span className="text-sm font-medium text-white/70">Live Preview</span>

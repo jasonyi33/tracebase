@@ -166,7 +166,7 @@ const NewCodeDemo = () => {
             className="relative rounded-2xl bg-[#0d0d12] border border-white/[0.08] overflow-hidden group"
           >
             {/* Code header */}
-            <div className="flex items-center justify-between px-8 py-6 border-b border-white/[0.08]">
+            <div className="flex items-center justify-between px-8 py-6">
               <div className="flex items-center gap-3">
                 <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
                 <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
