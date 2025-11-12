@@ -38,7 +38,7 @@ const InteractiveCodeEditor = () => {
 
   return (
     <section className="relative py-16 overflow-hidden">
-      <div className="max-w-[1920px] mx-auto px-6">
+      <div className="max-w-[1920px] mx-auto px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

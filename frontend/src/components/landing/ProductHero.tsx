@@ -238,7 +238,7 @@ const ProductHero = () => {
       {/* Hero Content - Split Layout */}
       <motion.div
         style={{ opacity, y }}
-        className="relative z-10 w-full max-w-[1400px] mx-auto px-6 grid lg:grid-cols-2 gap-10 items-center"
+        className="relative z-10 w-full max-w-7xl mx-auto px-8 grid lg:grid-cols-2 gap-10 items-center"
       >
         {/* Left: Copy */}
         <div className="space-y-5">

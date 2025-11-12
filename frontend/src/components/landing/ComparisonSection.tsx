@@ -41,7 +41,7 @@ const ComparisonSection = () => {
 
   return (
     <section className="relative py-16 overflow-hidden">
-      <div className="relative w-full max-w-[1400px] mx-auto px-6">
+      <div className="relative w-full max-w-7xl mx-auto px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
