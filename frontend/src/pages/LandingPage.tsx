@@ -14,6 +14,11 @@ const ThreeDFeatureCards = lazy(() => import('../components/landing/ThreeDFeatur
 const ComparisonSection = lazy(() => import('../components/landing/ComparisonSection'));
 const InteractiveCodeEditor = lazy(() => import('../components/landing/InteractiveCodeEditor'));
 
+// Advanced technical components for enhanced complexity
+const AdvancedArchitecture = lazy(() => import('../components/landing/AdvancedArchitecture'));
+const DetailedHowItWorks = lazy(() => import('../components/landing/DetailedHowItWorks'));
+const InfrastructureVisualization = lazy(() => import('../components/landing/InfrastructureVisualization'));
+
 // Loading fallback component
 const LoadingSection = () => (
   <div className="min-h-[400px] flex items-center justify-center">
@@ -50,6 +55,16 @@ const LandingPage = () => {
             <FloatingMetrics />
           </Suspense>
 
+          {/* Advanced multi-layer architecture diagram */}
+          <Suspense fallback={<LoadingSection />}>
+            <AdvancedArchitecture />
+          </Suspense>
+
+          {/* Detailed isometric flow diagram */}
+          <Suspense fallback={<LoadingSection />}>
+            <DetailedHowItWorks />
+          </Suspense>
+
           {/* 3D feature cards */}
           <Suspense fallback={<LoadingSection />}>
             <ThreeDFeatureCards />
@@ -58,6 +73,11 @@ const LandingPage = () => {
           {/* Comparison vs competitors */}
           <Suspense fallback={<LoadingSection />}>
             <ComparisonSection />
+          </Suspense>
+
+          {/* Multi-region infrastructure visualization */}
+          <Suspense fallback={<LoadingSection />}>
+            <InfrastructureVisualization />
           </Suspense>
 
           {/* Interactive code editor */}
