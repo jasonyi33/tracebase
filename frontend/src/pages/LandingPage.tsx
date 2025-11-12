@@ -8,14 +8,10 @@ import { ScrollProvider } from '../contexts/ScrollContext';
 
 // Lazy load heavy components for better performance
 const ProductHero = lazy(() => import('../components/landing/ProductHero'));
-const LiveDataFlowDiagram = lazy(() => import('../components/landing/LiveDataFlowDiagram'));
-const FloatingMetrics = lazy(() => import('../components/landing/FloatingMetrics'));
-const ThreeDFeatureCards = lazy(() => import('../components/landing/ThreeDFeatureCards'));
 const ComparisonSection = lazy(() => import('../components/landing/ComparisonSection'));
 const InteractiveCodeEditor = lazy(() => import('../components/landing/InteractiveCodeEditor'));
 
 // Advanced technical components for enhanced complexity
-const AdvancedArchitecture = lazy(() => import('../components/landing/AdvancedArchitecture'));
 const DetailedHowItWorks = lazy(() => import('../components/landing/DetailedHowItWorks'));
 const InfrastructureVisualization = lazy(() => import('../components/landing/InfrastructureVisualization'));
 
@@ -44,30 +40,10 @@ const LandingPage = () => {
           <Suspense fallback={<LoadingSection />}>
             <ProductHero />
           </Suspense>
-          
-          {/* Live animated data flow diagram */}
-          <Suspense fallback={<LoadingSection />}>
-            <LiveDataFlowDiagram />
-          </Suspense>
-
-          {/* Floating metrics dashboard */}
-          <Suspense fallback={<LoadingSection />}>
-            <FloatingMetrics />
-          </Suspense>
-
-          {/* Advanced multi-layer architecture diagram */}
-          <Suspense fallback={<LoadingSection />}>
-            <AdvancedArchitecture />
-          </Suspense>
 
           {/* Detailed isometric flow diagram */}
           <Suspense fallback={<LoadingSection />}>
             <DetailedHowItWorks />
-          </Suspense>
-
-          {/* 3D feature cards */}
-          <Suspense fallback={<LoadingSection />}>
-            <ThreeDFeatureCards />
           </Suspense>
 
           {/* Comparison vs competitors */}
