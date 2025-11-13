@@ -13,5 +13,5 @@ python-multipart==0.0.6
 merkletools==1.0.3
 psycopg2-binary==2.9.9
 slowapi==0.1.9
-redis==5.0.1
+redis==7.0.1
 sentry-sdk==1.40.0
