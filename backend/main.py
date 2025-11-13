@@ -1,5 +1,6 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 import datetime
 import logging
 import sys
@@ -14,6 +15,11 @@ from app.services.mock_blockchain_service import MockBlockchainService
 # Comment out to avoid circular imports
 # from app.services.midnight_blockchain_service import MidnightBlockchainService
 from app.services.anchoring_job import init_anchoring_job
+
+# Rate limiting imports
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from app.core.rate_limit import limiter, custom_rate_limit_handler
 
 # Configure logging
 logging.basicConfig(
@@ -70,6 +76,29 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+# Add rate limiter to app state
+app.state.limiter = limiter
+
+# Add custom rate limit exceeded handler
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    """Handle rate limit exceeded exceptions with custom response"""
+    response_data = custom_rate_limit_handler(request, exc)
+
+    # Extract retry_after for header
+    retry_after = response_data.get("retry_after", 60)
+
+    return JSONResponse(
+        status_code=429,
+        content=response_data,
+        headers={
+            "Retry-After": str(retry_after),
+            "X-RateLimit-Limit": str(response_data.get("limit", 100)),
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": str(int(datetime.datetime.now().timestamp()) + retry_after)
+        }
+    )
 
 # Configure CORS
 app.add_middleware(
