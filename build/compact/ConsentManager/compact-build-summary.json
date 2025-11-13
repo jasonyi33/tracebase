@@ -1,0 +1,40 @@
+{
+  "contractName": "ConsentManager",
+  "buildTime": "2025-11-12T20:30:44.018Z",
+  "compiler": "compact",
+  "compilerVersion": "0.24.0",
+  "artifacts": [
+    "zkir/batch_anchor.bzkir",
+    "zkir/batch_anchor.zkir",
+    "zkir/record_consent.bzkir",
+    "zkir/record_consent.zkir",
+    "zkir/revoke_consent.bzkir",
+    "zkir/revoke_consent.zkir",
+    "zkir/update_policy.bzkir",
+    "zkir/update_policy.zkir",
+    "zkir/verify_consent.bzkir",
+    "zkir/verify_consent.zkir",
+    "contract/index.cjs",
+    "contract/index.cjs.map",
+    "contract/index.d.cts",
+    "compiler/contract-info.json"
+  ],
+  "artifactTypes": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "contract-js",
+    "contract-js",
+    "contract-types",
+    "contract-metadata"
+  ],
+  "artifactCount": 14,
+  "deploymentReady": false
+}
