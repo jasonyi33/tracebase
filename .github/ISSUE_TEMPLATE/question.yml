@@ -1,0 +1,95 @@
+name: Question
+description: Ask a question about using Tracebase
+title: "[Question]: "
+labels: ["question", "triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your question! Before submitting, please check:
+        - 📖 [Documentation](https://docs.tracebase.io)
+        - 💬 [GitHub Discussions](https://github.com/tracebase/tracebase/discussions)
+        - 🐛 For bugs, use the Bug Report template instead
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: What would you like to know?
+      placeholder: "How do I..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Question Category
+      description: What topic does your question relate to?
+      options:
+        - Getting Started / Installation
+        - SDK Integration
+        - API Usage
+        - Configuration / Setup
+        - Deployment
+        - Security / Compliance
+        - Best Practices
+        - Troubleshooting
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Provide any relevant context about what you're trying to accomplish
+      placeholder: "I'm trying to integrate Tracebase with my Next.js application and..."
+
+  - type: textarea
+    id: attempted
+    attributes:
+      label: What Have You Tried?
+      description: Describe what you've attempted so far
+      placeholder: |
+        1. I tried...
+        2. I also looked at...
+        3. I expected...
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment (if relevant)
+      description: Provide environment details if they might be relevant to your question
+      value: |
+        - Tracebase Version: [e.g., 0.1.0]
+        - Platform: [e.g., Node.js 20, Browser, Python 3.11]
+        - Framework: [e.g., Next.js 14, React 19, FastAPI]
+      render: markdown
+
+  - type: textarea
+    id: code
+    attributes:
+      label: Relevant Code (if applicable)
+      description: Share any code snippets that might help us understand your question
+      render: typescript
+      placeholder: |
+        import Tracebase from '@tracebase/sdk'
+
+        const consent = new Tracebase({
+          apiKey: 'your-api-key'
+        })
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      description: Please verify the following before submitting
+      options:
+        - label: I have searched existing issues and discussions for similar questions
+          required: true
+        - label: I have checked the documentation
+          required: true
+        - label: This is a question, not a bug report or feature request
+          required: true
