@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import {
   User, Lock, Hash, GitBranch, Database, Shield,
-  CheckCircle, FileText, Globe, Zap, ArrowRight, Clock
+  CheckCircle, FileText, Globe, Clock, Zap
 } from 'lucide-react';
 
 interface FlowStep {
@@ -20,14 +20,6 @@ interface FlowStep {
   duration: string;
 }
 
-// Convert 2D to isometric coordinates
-const toIsometric = (x: number, y: number, z: number = 0) => {
-  return {
-    x: (x - y) * Math.cos(Math.PI / 6),
-    y: (x + y) * Math.sin(Math.PI / 6) - z * 0.5
-  };
-};
-
 const DetailedHowItWorks = () => {
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
@@ -35,17 +27,17 @@ const DetailedHowItWorks = () => {
   const steps: FlowStep[] = [
     {
       id: 1,
-      title: 'User Grants Consent',
-      description: 'User interacts with consent modal via SDK',
+      title: 'user grants consent',
+      description: 'user interacts with consent modal via sdk',
       details: [
-        'SDK renders compliant consent UI',
-        'User selects purposes & data types',
-        'Client-side validation',
-        'Offline queue if network unavailable'
+        'sdk renders compliant consent ui',
+        'user selects purposes & data types',
+        'client-side validation',
+        'offline queue if network unavailable'
       ],
       icon: User,
-      x: 100,
-      y: 100,
+      x: 120,
+      y: 80,
       color: '#6366f1',
       bgColor: 'rgba(99, 102, 241, 0.1)',
       borderColor: 'rgba(99, 102, 241, 0.5)',
@@ -54,17 +46,17 @@ const DetailedHowItWorks = () => {
     },
     {
       id: 2,
-      title: 'SDK Captures Event',
-      description: 'Consent event captured and prepared for transmission',
+      title: 'sdk captures event',
+      description: 'consent event captured and prepared for transmission',
       details: [
-        'Timestamp generation',
-        'Policy ID attachment',
-        'Metadata collection',
-        'Request payload construction'
+        'timestamp generation',
+        'policy id attachment',
+        'metadata collection',
+        'request payload construction'
       ],
       icon: FileText,
-      x: 300,
-      y: 100,
+      x: 380,
+      y: 50,
       color: '#8b5cf6',
       bgColor: 'rgba(139, 92, 246, 0.1)',
       borderColor: 'rgba(139, 92, 246, 0.5)',
@@ -73,17 +65,17 @@ const DetailedHowItWorks = () => {
     },
     {
       id: 3,
-      title: 'API Authentication',
-      description: 'Request authenticated via API key',
+      title: 'api authentication',
+      description: 'request authenticated via api key',
       details: [
-        'API key validation',
-        'Rate limit checking',
-        'Company ID extraction',
-        'Request authorization'
+        'api key validation',
+        'rate limit checking',
+        'company id extraction',
+        'request authorization'
       ],
       icon: Lock,
-      x: 500,
-      y: 100,
+      x: 680,
+      y: 90,
       color: '#a855f7',
       bgColor: 'rgba(168, 85, 247, 0.1)',
       borderColor: 'rgba(168, 85, 247, 0.5)',
@@ -92,17 +84,17 @@ const DetailedHowItWorks = () => {
     },
     {
       id: 4,
-      title: 'User ID Hashing',
-      description: 'Privacy-preserving hash of user identifier',
+      title: 'user id hashing',
+      description: 'privacy-preserving hash of user identifier',
       details: [
-        'SHA-256 hash computation',
-        'Company-scoped salting',
-        'Original ID discarded',
-        'Hash stored for lookups'
+        'sha-256 hash computation',
+        'company-scoped salting',
+        'original id discarded',
+        'hash stored for lookups'
       ],
       icon: Hash,
-      x: 200,
-      y: 280,
+      x: 180,
+      y: 220,
       color: '#3b82f6',
       bgColor: 'rgba(59, 130, 246, 0.1)',
       borderColor: 'rgba(59, 130, 246, 0.5)',
@@ -111,17 +103,17 @@ const DetailedHowItWorks = () => {
     },
     {
       id: 5,
-      title: 'Consent Record Created',
-      description: 'Database record with pending anchor status',
+      title: 'consent record created',
+      description: 'database record with pending anchor status',
       details: [
-        'UUID generation',
-        'Status: pending_anchor',
-        'Policy version snapshot',
-        'Timestamp recording'
+        'uuid generation',
+        'status: pending_anchor',
+        'policy version snapshot',
+        'timestamp recording'
       ],
       icon: Database,
-      x: 400,
-      y: 280,
+      x: 500,
+      y: 190,
       color: '#06b6d4',
       bgColor: 'rgba(6, 182, 212, 0.1)',
       borderColor: 'rgba(6, 182, 212, 0.5)',
@@ -130,17 +122,17 @@ const DetailedHowItWorks = () => {
     },
     {
       id: 6,
-      title: 'Proof Hash Generation',
-      description: 'Cryptographic hash for blockchain anchoring',
+      title: 'proof hash generation',
+      description: 'cryptographic hash for blockchain anchoring',
       details: [
-        'Consent data serialization',
-        'SHA-256 proof hash',
-        'Deterministic output',
-        'Ready for Merkle tree'
+        'consent data serialization',
+        'sha-256 proof hash',
+        'deterministic output',
+        'ready for merkle tree'
       ],
       icon: Shield,
-      x: 600,
-      y: 280,
+      x: 760,
+      y: 240,
       color: '#8b5cf6',
       bgColor: 'rgba(139, 92, 246, 0.1)',
       borderColor: 'rgba(139, 92, 246, 0.5)',
@@ -149,17 +141,17 @@ const DetailedHowItWorks = () => {
     },
     {
       id: 7,
-      title: 'Batch Collection',
+      title: 'batch collection',
       description: '15-minute batching window for efficiency',
       details: [
-        'Multiple consents aggregated',
-        'Typical batch: 500-2000 events',
-        'Cost optimization',
-        'Cron job triggered'
+        'multiple consents aggregated',
+        'typical batch: 500-2000 events',
+        'cost optimization',
+        'cron job triggered'
       ],
       icon: Clock,
-      x: 150,
-      y: 460,
+      x: 220,
+      y: 370,
       color: '#f59e0b',
       bgColor: 'rgba(245, 158, 11, 0.1)',
       borderColor: 'rgba(245, 158, 11, 0.5)',
@@ -168,17 +160,17 @@ const DetailedHowItWorks = () => {
     },
     {
       id: 8,
-      title: 'Merkle Tree Construction',
-      description: 'Efficient cryptographic accumulator built',
+      title: 'merkle tree construction',
+      description: 'efficient cryptographic accumulator built',
       details: [
-        'Proof hashes as leaf nodes',
-        'Binary tree construction',
-        'Root hash computed',
-        'Proof paths generated'
+        'proof hashes as leaf nodes',
+        'binary tree construction',
+        'root hash computed',
+        'proof paths generated'
       ],
       icon: GitBranch,
-      x: 350,
-      y: 460,
+      x: 540,
+      y: 350,
       color: '#10b981',
       bgColor: 'rgba(16, 185, 129, 0.1)',
       borderColor: 'rgba(16, 185, 129, 0.5)',
@@ -187,17 +179,17 @@ const DetailedHowItWorks = () => {
     },
     {
       id: 9,
-      title: 'Blockchain Anchoring',
-      description: 'Merkle root anchored to Midnight',
+      title: 'blockchain anchoring',
+      description: 'merkle root anchored to midnight',
       details: [
-        'Transaction submitted',
-        'Zero-knowledge proof generated',
-        'Blockchain confirmation',
-        'TX ID recorded'
+        'transaction submitted',
+        'zero-knowledge proof generated',
+        'blockchain confirmation',
+        'tx id recorded'
       ],
       icon: Globe,
-      x: 550,
-      y: 460,
+      x: 720,
+      y: 390,
       color: '#8b5cf6',
       bgColor: 'rgba(139, 92, 246, 0.15)',
       borderColor: 'rgba(139, 92, 246, 0.6)',
@@ -206,17 +198,17 @@ const DetailedHowItWorks = () => {
     },
     {
       id: 10,
-      title: 'Consent Verification Ready',
-      description: 'Public proof URL generated',
+      title: 'consent verification ready',
+      description: 'public proof url generated',
       details: [
-        'Status updated to "anchored"',
-        'Merkle proof stored',
-        'Public verification URL',
-        'Shareable with auditors'
+        'status updated to "anchored"',
+        'merkle proof stored',
+        'public verification url',
+        'shareable with auditors'
       ],
       icon: CheckCircle,
-      x: 350,
-      y: 640,
+      x: 420,
+      y: 500,
       color: '#22c55e',
       bgColor: 'rgba(34, 197, 94, 0.1)',
       borderColor: 'rgba(34, 197, 94, 0.5)',
@@ -243,8 +235,8 @@ const DetailedHowItWorks = () => {
     const to = steps.find(s => s.id === toId);
     if (!from || !to) return '';
 
-    const fromPos = toIsometric(from.x, from.y);
-    const toPos = toIsometric(to.x, to.y);
+    const fromPos = { x: from.x, y: from.y };
+    const toPos = { x: to.x, y: to.y };
 
     // Add slight curve for more organic feel
     const midX = (fromPos.x + toPos.x) / 2;
@@ -254,7 +246,7 @@ const DetailedHowItWorks = () => {
   };
 
   return (
-    <section className="relative py-24 overflow-hidden">
+    <section className="relative py-20 overflow-hidden">
       <div className="max-w-[1920px] mx-auto px-6">
         {/* Section Header */}
         <motion.div
@@ -266,22 +258,25 @@ const DetailedHowItWorks = () => {
           <div className="inline-block mb-6">
             <div className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-blue-500/10 border border-blue-500/20">
               <Zap className="w-4 h-4 text-blue-400 animate-pulse" />
-              <span className="text-blue-300 text-sm font-medium tracking-wider uppercase">
-                Complete Technical Flow
+              <span className="text-blue-300 text-sm font-medium tracking-wider">
+                complete technical flow
               </span>
             </div>
           </div>
           <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight tracking-tight" style={{
             fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
-            letterSpacing: '-0.03em'
+            fontWeight: 700,
+            letterSpacing: '-0.04em'
           }}>
-            <span className="text-white">How Consent Flows</span>
+            <span className="text-white">how consent flows</span>
             <br />
             <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent">
-              Through The System
+              through the system
             </span>
           </h2>
-          <p className="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed" style={{
+            fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif'
+          }}>
             From user interaction to blockchain-verified proof in under 20 minutes. Each step is
             optimized for privacy, security, and auditability.
           </p>
@@ -306,9 +301,9 @@ const DetailedHowItWorks = () => {
 
           <div className="relative p-8 rounded-3xl bg-gradient-to-br from-[#0a0a0f]/80 to-[#1a1a2e]/60 backdrop-blur-xl border border-white/10">
             <svg
-              viewBox="0 0 800 750"
+              viewBox="0 0 900 600"
               className="w-full h-auto"
-              style={{ minHeight: '750px' }}
+              preserveAspectRatio="xMidYMid meet"
             >
               <defs>
                 {/* Animated gradient for connections */}
@@ -324,8 +319,35 @@ const DetailedHowItWorks = () => {
                   </stop>
                 </linearGradient>
 
-                {/* Glow filter */}
-                <filter id="flowGlow">
+                {/* Gradient definitions for stages */}
+                <linearGradient id="captureGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="rgba(99, 102, 241, 0.3)" />
+                  <stop offset="50%" stopColor="rgba(139, 92, 246, 0.3)" />
+                  <stop offset="100%" stopColor="rgba(168, 85, 247, 0.3)" />
+                </linearGradient>
+                
+                <linearGradient id="processGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="rgba(59, 130, 246, 0.3)" />
+                  <stop offset="50%" stopColor="rgba(6, 182, 212, 0.3)" />
+                  <stop offset="100%" stopColor="rgba(139, 92, 246, 0.3)" />
+                </linearGradient>
+                
+                <linearGradient id="anchorGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="rgba(245, 158, 11, 0.3)" />
+                  <stop offset="50%" stopColor="rgba(16, 185, 129, 0.3)" />
+                  <stop offset="100%" stopColor="rgba(139, 92, 246, 0.3)" />
+                </linearGradient>
+                
+                <linearGradient id="verifyGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="rgba(16, 185, 129, 0.4)" />
+                  <stop offset="100%" stopColor="rgba(34, 197, 94, 0.4)" />
+                </linearGradient>
+
+                {/* Glow filter - expand filter region so blur isn't clipped to a rectangular bbox
+                    The default filter region can clip the blurred output to the element's box, which
+                    produces a square/rectangular artifact. Setting x/y/width/height to cover more
+                    area (percent values) lets the Gaussian blur render properly as a soft circular glow. */}
+                <filter id="flowGlow" x="-50%" y="-50%" width="200%" height="200%">
                   <feGaussianBlur stdDeviation="4" result="coloredBlur" />
                   <feMerge>
                     <feMergeNode in="coloredBlur" />
@@ -333,8 +355,8 @@ const DetailedHowItWorks = () => {
                   </feMerge>
                 </filter>
 
-                {/* Strong glow for active elements */}
-                <filter id="activeGlow">
+                {/* Strong glow for active elements - expand region similarly */}
+                <filter id="activeGlow" x="-50%" y="-50%" width="200%" height="200%">
                   <feGaussianBlur stdDeviation="6" result="coloredBlur" />
                   <feMerge>
                     <feMergeNode in="coloredBlur" />
@@ -343,12 +365,81 @@ const DetailedHowItWorks = () => {
                 </filter>
               </defs>
 
-              {/* Stage background bands */}
-              <g className="stage-bands" opacity="0.04">
-                <rect x="0" y="40" width="800" height="160" fill="rgba(99, 102, 241, 0.2)" />
-                <rect x="0" y="220" width="800" height="160" fill="rgba(59, 130, 246, 0.2)" />
-                <rect x="0" y="400" width="800" height="160" fill="rgba(139, 92, 246, 0.2)" />
-                <rect x="0" y="580" width="800" height="120" fill="rgba(34, 197, 94, 0.2)" />
+              {/* Organic flowing connections - replacing rigid stage bands */}
+              <g className="flowing-connections" opacity="0.3">
+                {/* Smooth curved paths connecting steps in a flowing manner */}
+                <path
+                  d="M 220 110 Q 300 80 380 80"
+                  fill="none"
+                  stroke="#6366f1"
+                  strokeWidth="2"
+                  strokeDasharray="5,5"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 480 80 Q 580 85 680 120"
+                  fill="none"
+                  stroke="#8b5cf6"
+                  strokeWidth="2"
+                  strokeDasharray="5,5"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 240 130 Q 220 180 220 220"
+                  fill="none"
+                  stroke="#a855f7"
+                  strokeWidth="2"
+                  strokeDasharray="5,5"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 280 250 Q 390 220 500 220"
+                  fill="none"
+                  stroke="#3b82f6"
+                  strokeWidth="2"
+                  strokeDasharray="5,5"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 600 220 Q 680 230 760 270"
+                  fill="none"
+                  stroke="#06b6d4"
+                  strokeWidth="2"
+                  strokeDasharray="5,5"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 240 280 Q 230 330 240 370"
+                  fill="none"
+                  stroke="#8b5cf6"
+                  strokeWidth="2"
+                  strokeDasharray="5,5"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 320 390 Q 430 370 540 380"
+                  fill="none"
+                  stroke="#f59e0b"
+                  strokeWidth="2"
+                  strokeDasharray="5,5"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 640 380 Q 680 385 720 420"
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="2"
+                  strokeDasharray="5,5"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 680 440 Q 550 470 420 530"
+                  fill="none"
+                  stroke="#8b5cf6"
+                  strokeWidth="2"
+                  strokeDasharray="5,5"
+                  opacity="0.6"
+                />
               </g>
 
               {/* Connection paths */}
@@ -417,10 +508,9 @@ const DetailedHowItWorks = () => {
               {/* Step nodes */}
               <g className="step-nodes">
                 {steps.map((step, i) => {
-                  const isoPos = toIsometric(step.x, step.y);
+                  const isoPos = { x: step.x, y: step.y };
                   const isHovered = hoveredStep === step.id;
                   const isActive = activeStep === step.id;
-                  const Icon = step.icon;
                   const size = 80;
 
                   return (
@@ -486,6 +576,7 @@ const DetailedHowItWorks = () => {
                         fill="white"
                         fontSize="11"
                         fontWeight="700"
+                        fontFamily="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif"
                       >
                         {step.id}
                       </text>
@@ -508,6 +599,7 @@ const DetailedHowItWorks = () => {
                         fill="white"
                         fontSize="9"
                         fontWeight="600"
+                        fontFamily="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif"
                       >
                         {step.duration}
                       </text>
@@ -520,6 +612,7 @@ const DetailedHowItWorks = () => {
                         fill="white"
                         fontSize="13"
                         fontWeight="700"
+                        fontFamily="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif"
                         style={{ userSelect: 'none' }}
                       >
                         {step.title}
@@ -531,55 +624,68 @@ const DetailedHowItWorks = () => {
                         fill="rgba(255, 255, 255, 0.6)"
                         fontSize="10"
                         fontWeight="500"
+                        fontFamily="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif"
                         style={{ userSelect: 'none' }}
                       >
                         {step.description}
                       </text>
-
-                      {/* Expanded details panel (shown when active) */}
-                      {isActive && (
-                        <motion.g
-                          initial={{ opacity: 0, y: -20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.3 }}
-                        >
-                          <rect
-                            x={isoPos.x - 90}
-                            y={isoPos.y + size / 2 + 55}
-                            width="180"
-                            height={step.details.length * 18 + 20}
-                            fill="rgba(0, 0, 0, 0.95)"
-                            stroke={step.borderColor}
-                            strokeWidth="1.5"
-                            rx="8"
-                            filter="url(#flowGlow)"
-                          />
-                          {step.details.map((detail, idx) => (
-                            <text
-                              key={idx}
-                              x={isoPos.x}
-                              y={isoPos.y + size / 2 + 75 + (idx * 18)}
-                              textAnchor="middle"
-                              fill="rgba(255, 255, 255, 0.9)"
-                              fontSize="10"
-                              fontWeight="500"
-                            >
-                              • {detail}
-                            </text>
-                          ))}
-                        </motion.g>
-                      )}
                     </motion.g>
                   );
                 })}
               </g>
 
-              {/* Stage labels */}
-              <g className="stage-labels" opacity="0.6">
-                <text x="30" y="75" fill="white" fontSize="11" fontWeight="700">CAPTURE</text>
-                <text x="30" y="255" fill="white" fontSize="11" fontWeight="700">PROCESS</text>
-                <text x="30" y="435" fill="white" fontSize="11" fontWeight="700">ANCHOR</text>
-                <text x="30" y="615" fill="white" fontSize="11" fontWeight="700">VERIFY</text>
+              {/* Popups layer - rendered on top of all nodes */}
+              <g className="popups-layer">
+                {steps.map((step) => {
+                  const isoPos = { x: step.x, y: step.y };
+                  const isActive = activeStep === step.id;
+                  const size = 80;
+
+                  if (!isActive) return null;
+
+                  const panelHeight = step.details.length * 18 + 20;
+                  const panelWidth = 180;
+                  // Check if node is in bottom half (y > 300) - show panel above
+                  const showAbove = isoPos.y > 300;
+                  const panelY = showAbove 
+                    ? isoPos.y - size / 2 - panelHeight - 15 
+                    : isoPos.y + size / 2 + 55;
+
+                  return (
+                    <motion.g
+                      key={`popup-${step.id}`}
+                      initial={{ opacity: 0, y: -20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <rect
+                        x={isoPos.x - 90}
+                        y={panelY}
+                        width={panelWidth}
+                        height={panelHeight}
+                        fill="rgba(0, 0, 0, 0.95)"
+                        stroke={step.borderColor}
+                        strokeWidth="1.5"
+                        rx="8"
+                        filter="url(#flowGlow)"
+                      />
+                      {step.details.map((detail, idx) => (
+                        <text
+                          key={idx}
+                          x={isoPos.x}
+                          y={panelY + 20 + (idx * 18)}
+                          textAnchor="middle"
+                          fill="rgba(255, 255, 255, 0.9)"
+                          fontSize="10"
+                          fontWeight="500"
+                          fontFamily="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif"
+                        >
+                          • {detail}
+                        </text>
+                      ))}
+                    </motion.g>
+                  );
+                })}
               </g>
             </svg>
           </div>
@@ -594,30 +700,30 @@ const DetailedHowItWorks = () => {
         >
           {[
             {
-              title: 'Real-time Capture',
+              title: 'real-time capture',
               value: '<100ms',
-              desc: 'From user interaction to API response',
+              desc: 'from user click to api response',
               icon: Zap,
               color: '#6366f1'
             },
             {
-              title: 'Privacy-First',
-              value: 'SHA-256',
-              desc: 'User IDs hashed before any storage',
+              title: 'privacy-first',
+              value: 'sha-256',
+              desc: 'user ids hashed before storage',
               icon: Lock,
               color: '#a855f7'
             },
             {
-              title: 'Batch Efficiency',
+              title: 'batch efficiency',
               value: '500-2k',
-              desc: 'Consents per Merkle tree batch',
+              desc: 'consents per merkle tree batch',
               icon: GitBranch,
               color: '#10b981'
             },
             {
-              title: 'Total Time',
+              title: 'total time',
               value: '<20min',
-              desc: 'End-to-end blockchain verification',
+              desc: 'end-to-end blockchain verification',
               icon: Clock,
               color: '#f59e0b'
             }
@@ -634,12 +740,18 @@ const DetailedHowItWorks = () => {
               >
                 <Icon className="w-8 h-8 mb-4" style={{ color: stat.color }} />
                 <div className="text-4xl font-bold text-white mb-2" style={{
-                  fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif'
+                  fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+                  fontWeight: 700,
+                  letterSpacing: '-0.02em'
                 }}>
                   {stat.value}
                 </div>
-                <div className="text-sm font-semibold text-white mb-1">{stat.title}</div>
-                <div className="text-xs text-white/60">{stat.desc}</div>
+                <div className="text-sm font-semibold text-white mb-1" style={{
+                  fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif'
+                }}>{stat.title}</div>
+                <div className="text-xs text-white/60" style={{
+                  fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif'
+                }}>{stat.desc}</div>
 
                 {/* Hover gradient */}
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500/10 via-transparent to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
@@ -658,7 +770,7 @@ const DetailedHowItWorks = () => {
         >
           <p className="text-sm text-white/50 flex items-center justify-center gap-2">
             <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-            Click any step to view technical details
+            click any step to view technical details
           </p>
         </motion.div>
       </div>

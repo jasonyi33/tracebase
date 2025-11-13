@@ -113,15 +113,15 @@ const ThreeDFeatureCards = () => {
   const features = [
     {
       icon: <Zap className="w-7 h-7" />,
-      title: 'lightning fast sdk',
-      description: 'drop-in sdk for react, node.js, python, and more. start recording consents in under 5 minutes with sub-200ms api latency.',
+      title: 'lightning fast SDK',
+      description: 'drop-in SDK for react, node.js, python, and more. start recording consents in under 5 minutes with sub-200ms API latency.',
       color: '#6366f1',
       delay: 0
     },
     {
       icon: <Lock className="w-7 h-7" />,
       title: 'privacy by design',
-      description: 'user ids are cryptographically hashed before storage. zero pii exposure. full ccpa and gdpr compliance out of the box.',
+      description: 'user ids are cryptographically hashed before storage. zero pii exposure. full CCPA and GDPR compliance out of the box.',
       color: '#8b5cf6',
       delay: 0.1
     },

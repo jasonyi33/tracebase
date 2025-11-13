@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useEffect, useState, Suspense } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Sparkles, Shield, Zap, ArrowRight, Check } from 'lucide-react';
+import { Play, Sparkles, Zap, ArrowRight, Check } from 'lucide-react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Html } from '@react-three/drei';
 import { useSpring, animated } from '@react-spring/three';
@@ -150,11 +150,6 @@ const ProductHero = () => {
   const { scrollY } = useScroll();
   const opacity = useTransform(scrollY, [0, 400], [1, 0]);
   const y = useTransform(scrollY, [0, 400], [0, 100]);
-  
-  // Different parallax speeds for depth layers
-  const orbParallaxSlow = useTransform(scrollY, [0, 1000], [0, -150]); // 0.5x speed
-  const orbParallaxMid = useTransform(scrollY, [0, 1000], [0, -250]); // 0.7x speed
-  const orbParallaxFast = useTransform(scrollY, [0, 1000], [0, -400]); // 0.9x speed
 
   // Mouse parallax effect
   useEffect(() => {
@@ -170,7 +165,7 @@ const ProductHero = () => {
   }, []);
 
   return (
-    <section ref={containerRef} className="relative min-h-[85vh] flex items-center justify-center overflow-hidden py-16">
+    <section ref={containerRef} className="relative min-h-[85vh] flex items-center justify-center overflow-hidden py-20">
       {/* Gradient Mesh Background */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
@@ -180,19 +175,7 @@ const ProductHero = () => {
             y: mousePosition.y,
           }}
         >
-          {/* Large gradient orbs with different parallax speeds for depth */}
-          <motion.div 
-            className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-violet-600/30 blur-[120px]"
-            style={{ y: orbParallaxSlow }}
-          />
-          <motion.div 
-            className="absolute top-1/2 right-1/4 w-[800px] h-[800px] rounded-full bg-purple-600/20 blur-[140px]"
-            style={{ y: orbParallaxMid }}
-          />
-          <motion.div 
-            className="absolute bottom-1/4 left-1/3 w-[700px] h-[700px] rounded-full bg-blue-600/25 blur-[130px]"
-            style={{ y: orbParallaxFast }}
-          />
+          {/* NO ORBS - Clean gradient background */}
         </motion.div>
 
         {/* Animated grid overlay */}
@@ -205,11 +188,11 @@ const ProductHero = () => {
         className="absolute top-0 left-0 right-0 z-20 px-8 py-6"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-purple-600 flex items-center justify-center">
-              <Shield className="w-5 h-5 text-white" />
+          <Link to="/" className="flex items-center gap-3">
+            <div className="w-9 h-9 flex items-center justify-center">
+              <img src="/logo.png" alt="Tracebase" className="w-8 h-8" />
             </div>
-            <span className="text-xl font-semibold text-white">tracebase</span>
+            <span className="text-xl font-semibold text-white">Tracebase</span>
           </Link>
 
           <div className="flex items-center gap-8">
@@ -261,10 +244,15 @@ const ProductHero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-5xl xl:text-6xl font-bold text-white leading-tight tracking-tight"
+            style={{
+              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+              fontWeight: 700,
+              letterSpacing: '-0.04em'
+            }}
           >
             blockchain-verified consent
-            <span className="block mt-2 bg-gradient-to-r from-violet-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
-              for ai companies
+              <span className="block mt-2 bg-gradient-to-r from-violet-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+              for AI companies
             </span>
           </motion.h1>
 
@@ -274,6 +262,9 @@ const ProductHero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-lg text-gray-400 leading-relaxed max-w-xl"
+            style={{
+              fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif'
+            }}
           >
             privacy-first sdk for collecting, anchoring, and verifying user consents on-chain. 
             <span className="text-white"> integrate in 5 minutes.</span>
@@ -292,7 +283,7 @@ const ProductHero = () => {
             </div>
             <div className="flex items-center gap-2">
               <Check className="w-4 h-4 text-emerald-400" />
-              <span className="text-sm text-gray-500">ccpa & gdpr compliant</span>
+              <span className="text-sm text-gray-500">CCPA & GDPR compliant</span>
             </div>
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-violet-400" />
@@ -333,7 +324,7 @@ const ProductHero = () => {
                 <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
                 <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
               </div>
-              <span className="text-xs text-white/40 ml-2">Quick Start</span>
+              <span className="text-xs text-white/40 ml-2">quick start</span>
             </div>
             <pre className="text-sm leading-relaxed">
               <code>
@@ -393,14 +384,24 @@ const ProductHero = () => {
         <motion.div
           animate={{ y: [0, 10, 0] }}
           transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          className="flex flex-col items-center gap-2"
+          className="flex flex-col items-center gap-2 relative"
         >
-          <span className="text-xs text-white/40">Scroll to explore</span>
-          <div className="w-6 h-10 rounded-full border-2 border-white/20 flex items-start justify-center p-2">
+          {/* Cool glow effect */}
+          <motion.div
+            animate={{
+              scale: [1, 1.3, 1],
+              opacity: [0.3, 0.6, 0.3],
+            }}
+            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute inset-0 bg-violet-500/20 rounded-full blur-xl"
+          ></motion.div>
+
+          <span className="text-xs text-white/40 relative z-10">scroll to explore</span>
+          <div className="w-6 h-10 rounded-full border-2 border-violet-400/40 flex items-start justify-center p-2 relative z-10 shadow-lg shadow-violet-500/20">
             <motion.div
               animate={{ y: [0, 12, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-1.5 h-1.5 rounded-full bg-white/40"
+              className="w-1.5 h-1.5 rounded-full bg-violet-400/80 shadow-lg shadow-violet-500/50"
             ></motion.div>
           </div>
         </motion.div>

@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import * as React from 'react';
 import { motion } from 'framer-motion';
 import { LiveProvider, LiveEditor, LiveError, LivePreview } from 'react-live';
 import { themes } from 'prism-react-renderer';
-import { Code2, Server, FileCode } from 'lucide-react';
+import { Code2, Server, FileCode, Zap, Lock, Link, Lightbulb } from 'lucide-react';
 
 const mockTracebase = {
   recordConsent: async () => {
@@ -20,24 +21,25 @@ const InteractiveCodeEditor = () => {
   const [activeTab, setActiveTab] = useState('react');
 
   const codeExamples: Record<string, string> = {
-    react: 'function ConsentButton() {\n  const [status, setStatus] = React.useState(\'\');\n  \n  const handleConsent = async () => {\n    setStatus(\'Recording consent...\');\n    const consent = await Tracebase.recordConsent();\n    setStatus(`✅ Consent ID: ${consent.consentId}`);\n  };\n\n  return (\n    <div style={{ padding: \'20px\', fontFamily: \'system-ui\' }}>\n      <button onClick={handleConsent} style={{\n        background: \'linear-gradient(135deg, #8b5cf6, #a855f7)\',\n        color: \'white\', padding: \'12px 24px\', border: \'none\',\n        borderRadius: \'8px\', cursor: \'pointer\', fontSize: \'16px\'\n      }}>\n        Grant Consent\n      </button>\n      {status && <div style={{\n        marginTop: \'16px\', padding: \'12px\',\n        background: \'#10b981\', color: \'white\',\n        borderRadius: \'8px\', fontSize: \'14px\'\n      }}>{status}</div>}\n    </div>\n  );\n}\n\nrender(<ConsentButton />);',
+    react: 'function ConsentButton() {\n  const [status, setStatus] = React.useState(\'\');\n  \n  const handleConsent = async () => {\n    setStatus(\'recording consent...\');\n    const consent = await Tracebase.recordConsent();\n    setStatus(\'consent id: \' + consent.consentId);\n  };\n\n  return (\n    <div style={{ padding: \'20px\', fontFamily: \'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif\' }}>\n      <button onClick={handleConsent} style={{\n        background: \'linear-gradient(135deg, #8b5cf6, #a855f7)\',\n        color: \'white\', padding: \'12px 24px\', border: \'none\',\n        borderRadius: \'8px\', cursor: \'pointer\', fontSize: \'16px\'\n      }}>\n        grant consent\n      </button>\n      {status && <div style={{\n        marginTop: \'16px\', padding: \'12px\',\n        background: \'#10b981\', color: \'white\',\n        borderRadius: \'8px\', fontSize: \'14px\'\n      }}>{status}</div>}\n    </div>\n  );\n}\n\nrender(<ConsentButton />);',
     node: 'function APIResponse() {\n  const response = {\n    success: true,\n    consentId: "consent_xyz789",\n    blockchainTx: "0x1a2b3c4d",\n    proof: "0xabcd1234..."\n  };\n\n  return (\n    <pre style={{\n      padding: \'16px\',\n      background: \'#1a1a2e\',\n      color: \'#10b981\',\n      borderRadius: \'8px\',\n      fontSize: \'14px\',\n      fontFamily: \'monospace\'\n    }}>\n      {JSON.stringify(response, null, 2)}\n    </pre>\n  );\n}\n\nrender(<APIResponse />);',
     python: 'function PythonResponse() {\n  const data = {\n    consent_id: "consent_abc123",\n    blockchain_tx: "0x9f8e7d6c",\n    merkle_proof: ["0xaaa...", "0xbbb...", "0xccc..."]\n  };\n\n  return (\n    <div style={{ padding: \'20px\', fontFamily: \'monospace\' }}>\n      <div style={{\n        background: \'#1a1a2e\', padding: \'16px\',\n        borderRadius: \'8px\', color: \'#10b981\', fontSize: \'14px\'\n      }}>\n        {Object.entries(data).map(([key, value]) => (\n          <div key={key} style={{ marginBottom: \'8px\' }}>\n            <span style={{ color: \'#8b5cf6\' }}>"{key}"</span>\n            : {JSON.stringify(value)}\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}\n\nrender(<PythonResponse />);'
   };
 
   const scope = {
     Tracebase: mockTracebase,
-    React: { useState }
+    React,
+    useState
   };
 
   const tabs = [
-    { id: 'react', label: 'React', Icon: Code2 },
-    { id: 'node', label: 'Node.js', Icon: Server },
-    { id: 'python', label: 'Python', Icon: FileCode }
+    { id: 'react', label: 'react', Icon: Code2 },
+    { id: 'node', label: 'node.js', Icon: Server },
+    { id: 'python', label: 'python', Icon: FileCode }
   ];
 
   return (
-    <section className="relative py-16 overflow-hidden">
+    <section className="relative py-20 overflow-hidden">
       <div className="max-w-[1920px] mx-auto px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -55,14 +57,17 @@ const InteractiveCodeEditor = () => {
           </div>
           <h2 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight tracking-tight" style={{
             fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
-            letterSpacing: '-0.03em'
+            fontWeight: 700,
+            letterSpacing: '-0.04em'
           }}>
             start building in<br />
             <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
               under 5 minutes
             </span>
           </h2>
-          <p className="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed" style={{
+            fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif'
+          }}>
             edit the code below and see live results. drop-in sdk for react, node.js, python, and more.
           </p>
         </motion.div>
@@ -75,14 +80,16 @@ const InteractiveCodeEditor = () => {
           className="grid lg:grid-cols-2 gap-8"
         >
           <LiveProvider
+            key={activeTab}
             code={codeExamples[activeTab]}
             scope={scope}
             theme={themes.nightOwl}
+            noInline
           >
             <div className="relative">
               <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 to-purple-600 rounded-2xl blur-xl opacity-20"></div>
               <div className="relative bg-[#1a1a2e]/90 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden">
-                <div className="flex items-center gap-2 px-4 py-3 bg-black/20">
+                <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-black/20">
                   {tabs.map((tab) => (
                     <button
                       key={tab.id}
@@ -111,29 +118,27 @@ const InteractiveCodeEditor = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between px-6 py-3 bg-black/20">
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                      <span className="text-xs text-white/50">Ready - Try editing!</span>
-                    </div>
-                  </div>
-                  <div className="text-xs text-white/40">
-                    Live preview →
-                  </div>
-                </div>
-
-                <LiveError
+                <LiveError 
                   style={{
-                    fontFamily: 'Menlo, Monaco, monospace',
+                    fontFamily: 'Menlo, Monaco, "Courier New", monospace',
                     fontSize: '12px',
                     padding: '12px 24px',
                     margin: 0,
-                    color: '#ff6b6b',
-                    background: 'rgba(255, 107, 107, 0.1)',
-                    borderTop: '1px solid rgba(255, 107, 107, 0.2)'
+                    background: '#ff0000',
+                    color: '#ffffff'
                   }}
                 />
+
+                <div className="flex items-center justify-between px-6 py-3 border-t border-white/10 bg-black/20">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                      <span className="text-xs text-white/50">ready — try editing</span>
+                    </div>
+                  </div>
+                  <div className="text-xs text-white/40">live preview →</div>
+                </div>
+
               </div>
             </div>
 
@@ -143,9 +148,9 @@ const InteractiveCodeEditor = () => {
                 <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 bg-black/20">
                   <div className="flex items-center gap-3">
                     <div className="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></div>
-                    <span className="text-sm font-medium text-white/70">Live Preview</span>
+                    <span className="text-sm font-medium text-white/70">live preview</span>
                   </div>
-                  <div className="text-xs text-white/40">Auto-updating</div>
+                  <div className="text-xs text-white/40">auto-updating</div>
                 </div>
 
                 <div className="p-6 min-h-[540px] bg-white/[0.02]">
@@ -164,19 +169,19 @@ const InteractiveCodeEditor = () => {
           className="grid md:grid-cols-3 gap-6 mt-12"
         >
           <div className="p-6 rounded-xl bg-white/[0.02] border border-white/[0.08] backdrop-blur-xl">
-            <div className="text-3xl mb-4">⚡</div>
-            <h3 className="text-white font-semibold mb-2">Lightning Fast</h3>
-            <p className="text-white/60 text-sm">Sub-200ms response times for all consent operations</p>
+            <Zap className="w-8 h-8 text-violet-400 mb-4" />
+            <h3 className="text-white font-semibold mb-2">lightning fast</h3>
+            <p className="text-white/60 text-sm">sub-200ms response times for all consent operations</p>
           </div>
           <div className="p-6 rounded-xl bg-white/[0.02] border border-white/[0.08] backdrop-blur-xl">
-            <div className="text-3xl mb-4">🔒</div>
-            <h3 className="text-white font-semibold mb-2">Privacy First</h3>
-            <p className="text-white/60 text-sm">User IDs are hashed before storage—zero PII exposure</p>
+            <Lock className="w-8 h-8 text-violet-400 mb-4" />
+            <h3 className="text-white font-semibold mb-2">privacy first</h3>
+            <p className="text-white/60 text-sm">user ids are hashed before storage—zero pii exposure</p>
           </div>
           <div className="p-6 rounded-xl bg-white/[0.02] border border-white/[0.08] backdrop-blur-xl">
-            <div className="text-3xl mb-4">⛓️</div>
-            <h3 className="text-white font-semibold mb-2">Blockchain Verified</h3>
-            <p className="text-white/60 text-sm">Every consent anchored to Midnight for immutability</p>
+            <Link className="w-8 h-8 text-violet-400 mb-4" />
+            <h3 className="text-white font-semibold mb-2">blockchain verified</h3>
+            <p className="text-white/60 text-sm">every consent anchored to midnight for immutability</p>
           </div>
         </motion.div>
 
@@ -190,14 +195,14 @@ const InteractiveCodeEditor = () => {
           <div className="flex items-start gap-4">
             <div className="flex-shrink-0">
               <div className="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center">
-                <span className="text-xl">💡</span>
+                <Lightbulb className="w-5 h-5 text-violet-400" />
               </div>
             </div>
             <div>
-              <h4 className="text-white font-semibold mb-2">Try it yourself!</h4>
+              <h4 className="text-white font-semibold mb-2">try it yourself!</h4>
               <p className="text-white/70 text-sm leading-relaxed">
-                This is a fully interactive code editor. Modify the code on the left and watch the preview update in real-time on the right.
-                Try changing the button text, colors, or add your own logic!
+                this is a fully interactive code editor. modify the code on the left and watch the preview update in real-time on the right.
+                try changing the button text, colors, or add your own logic!
               </p>
             </div>
           </div>

@@ -260,7 +260,7 @@ const AdvancedHero = () => {
               <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 rounded-2xl blur-2xl opacity-30"></div>
               <div className="relative bg-[#1a1a2e]/90 backdrop-blur-2xl rounded-2xl border border-white/10 p-8 text-left overflow-hidden">
                 {/* Terminal header */}
-                <div className="flex items-center gap-2 mb-6 pb-4">
+                <div className="flex items-center gap-2 mb-6 pb-4 border-b border-white/10">
                   <div className="flex gap-2">
                     <div className="w-3 h-3 rounded-full bg-red-500"></div>
                     <div className="w-3 h-3 rounded-full bg-yellow-500"></div>

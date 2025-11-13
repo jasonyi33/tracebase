@@ -5,8 +5,7 @@ const Problem = () => {
 
   return (
     <div ref={elementRef} className="relative py-32 px-6 overflow-hidden">
-      {/* Background accent */}
-      <div className="absolute top-1/2 left-0 w-[400px] h-[400px] bg-violet-500/5 blur-[100px] rounded-full -translate-y-1/2"></div>
+      {/* NO ORBS - Clean background */}
 
       <div className="max-w-7xl mx-auto">
         <div className={`transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>

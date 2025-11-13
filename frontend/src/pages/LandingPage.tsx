@@ -26,6 +26,24 @@ const LoadingSection = () => (
 );
 
 const LandingPage = () => {
+  const params = new URLSearchParams(window.location.search);
+  const safeMode = params.get('safe') === '1';
+
+  if (safeMode) {
+    return (
+      <div className="min-h-screen w-full flex flex-col items-center justify-center text-center p-8">
+        <h1 className="text-3xl md:text-5xl font-bold text-white">Tracebase</h1>
+        <p className="mt-4 text-gray-300 max-w-xl">
+          Safe mode is active. Heavy visuals are disabled to help diagnose a blank page.
+        </p>
+        <div className="mt-8 grid gap-4">
+          <a href="/?safe=0" className="text-violet-300 underline">Return to full experience</a>
+          <a href="/dashboard" className="text-violet-300 underline">Go to dashboard</a>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <ScrollProvider>
       <div className="min-h-screen overflow-x-hidden relative">
@@ -42,54 +60,30 @@ const LandingPage = () => {
           </Suspense>
 
           {/* How It Works Section */}
-          <section className="relative py-16 md:py-20">
-            <div className="container mx-auto px-3 md:px-4 max-w-[1800px]">
-              <Suspense fallback={<LoadingSection />}>
-                <DetailedHowItWorks />
-              </Suspense>
-            </div>
-          </section>
+          <Suspense fallback={<LoadingSection />}>
+            <DetailedHowItWorks />
+          </Suspense>
 
           {/* Comparison Section */}
-          <section className="relative py-16 md:py-20 overflow-hidden">
-            <div className="relative container mx-auto px-3 md:px-4 max-w-[1800px]">
-              <Suspense fallback={<LoadingSection />}>
-                <ComparisonSection />
-              </Suspense>
-            </div>
-          </section>
+          <Suspense fallback={<LoadingSection />}>
+            <ComparisonSection />
+          </Suspense>
 
           {/* Infrastructure Section */}
-          <section className="relative py-16 md:py-20 overflow-hidden">
-            <div className="relative container mx-auto px-3 md:px-4 max-w-[1900px]">
-              <Suspense fallback={<LoadingSection />}>
-                <InfrastructureVisualization />
-              </Suspense>
-            </div>
-          </section>
+          <Suspense fallback={<LoadingSection />}>
+            <InfrastructureVisualization />
+          </Suspense>
 
           {/* Interactive Code Editor Section */}
-          <section className="relative py-16 md:py-20">
-            <div className="container mx-auto px-3 md:px-4 max-w-[1800px]">
-              <Suspense fallback={<LoadingSection />}>
-                <InteractiveCodeEditor />
-              </Suspense>
-            </div>
-          </section>
+          <Suspense fallback={<LoadingSection />}>
+            <InteractiveCodeEditor />
+          </Suspense>
 
           {/* Social Proof Section */}
-          <section className="relative py-16 md:py-20">
-            <div className="container mx-auto px-3 md:px-4 max-w-[1800px]">
-              <SocialProof />
-            </div>
-          </section>
+          <SocialProof />
 
           {/* Final CTA Section */}
-          <section className="relative py-16 md:py-20">
-            <div className="container mx-auto px-3 md:px-4 max-w-[1700px]">
-              <FinalCTA />
-            </div>
-          </section>
+          <FinalCTA />
 
           {/* Footer */}
           <NewFooter />

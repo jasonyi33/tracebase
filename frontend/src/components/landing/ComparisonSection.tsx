@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Check, X, Zap, Shield, TrendingUp } from 'lucide-react';
 
 const ComparisonSection = () => {
+
   const features = [
     {
       category: 'integration',
@@ -24,7 +25,7 @@ const ComparisonSection = () => {
     {
       category: 'performance',
       items: [
-        { name: 'api latency', tracebase: '< 200ms', onetrust: '~800ms', datagrail: '~1.2s' },
+        { name: 'API latency', tracebase: '< 200ms', onetrust: '~800ms', datagrail: '~1.2s' },
         { name: 'blockchain anchoring', tracebase: '< 15 min', onetrust: 'n/a', datagrail: 'n/a' },
         { name: 'uptime sla', tracebase: '99.99%', onetrust: '99.9%', datagrail: '99.5%' },
       ],
@@ -40,7 +41,7 @@ const ComparisonSection = () => {
   ];
 
   return (
-    <section className="relative py-16 overflow-hidden">
+    <section className="relative py-20 overflow-hidden">
       <div className="relative w-full max-w-7xl mx-auto px-8">
         {/* Header */}
         <motion.div
@@ -52,13 +53,19 @@ const ComparisonSection = () => {
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-4">
             <TrendingUp className="w-3.5 h-3.5 text-violet-400" />
-            <span className="text-sm text-gray-400">why tracebase</span>
+            <span className="text-sm text-gray-400">why Tracebase</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            built for ai companies, not enterprises
+          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4" style={{
+            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+            fontWeight: 700,
+            letterSpacing: '-0.04em'
+          }}>
+            built for AI companies, not enterprises
           </h2>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-            traditional consent tools are designed for websites and cookie banners. tracebase is purpose-built for ai training data and data marketplaces.
+          <p className="text-lg text-gray-400 max-w-2xl mx-auto" style={{
+            fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif'
+          }}>
+            traditional consent tools are designed for websites and cookie banners. Tracebase is purpose-built for AI training data and data marketplaces.
           </p>
         </motion.div>
 
@@ -83,7 +90,7 @@ const ComparisonSection = () => {
               </div>
               <div className="flex items-center gap-2 mb-1">
                 <Shield className="w-5 h-5 text-white" />
-                <h3 className="text-base font-bold text-white">tracebase</h3>
+                <h3 className="text-base font-bold text-white">Tracebase</h3>
               </div>
               <p className="text-xs text-white/80">blockchain-verified</p>
             </div>

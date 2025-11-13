@@ -2,34 +2,34 @@ import { Link } from 'react-router-dom';
 
 const footerLinks = {
   product: [
-    { label: 'Features', href: '#features' },
-    { label: 'How it Works', href: '#how-it-works' },
-    { label: 'Pricing', href: '#pricing' },
-    { label: 'Roadmap', href: '/roadmap' },
+    { label: 'features', href: '#features' },
+    { label: 'how it works', href: '#how-it-works' },
+    { label: 'pricing', href: '#pricing' },
+    { label: 'roadmap', href: '/roadmap' },
   ],
   developers: [
-    { label: 'Documentation', href: 'https://docs.tracebase.io', external: true },
-    { label: 'API Reference', href: 'https://docs.tracebase.io/api', external: true },
-    { label: 'SDK', href: 'https://docs.tracebase.io/sdk', external: true },
-    { label: 'Status', href: 'https://status.tracebase.io', external: true },
+    { label: 'documentation', href: 'https://docs.tracebase.io', external: true },
+    { label: 'api reference', href: 'https://docs.tracebase.io/api', external: true },
+    { label: 'sdk', href: 'https://docs.tracebase.io/sdk', external: true },
+    { label: 'status', href: 'https://status.tracebase.io', external: true },
   ],
   company: [
-    { label: 'About', href: '/about' },
-    { label: 'Blog', href: '/blog' },
-    { label: 'Careers', href: '/careers' },
-    { label: 'Contact', href: '/contact' },
+    { label: 'about', href: '/about' },
+    { label: 'blog', href: '/blog' },
+    { label: 'careers', href: '/careers' },
+    { label: 'contact', href: '/contact' },
   ],
   legal: [
-    { label: 'Privacy Policy', href: '/privacy' },
-    { label: 'Terms of Service', href: '/terms' },
-    { label: 'Cookie Policy', href: '/cookies' },
+    { label: 'privacy policy', href: '/privacy' },
+    { label: 'terms of service', href: '/terms' },
+    { label: 'cookie policy', href: '/cookies' },
     { label: 'CCPA', href: '/ccpa' },
   ],
 };
 
 const NewFooter = () => {
   return (
-    <footer className="relative border-t border-white/[0.08] bg-[#0a0a0f] py-16">
+    <footer className="relative bg-[#0a0a0f] py-16">
       <div className="max-w-[1920px] mx-auto px-8">
         {/* Main footer content */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-12">
@@ -39,11 +39,11 @@ const NewFooter = () => {
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
                 <span className="text-white font-bold text-xl">T</span>
               </div>
-              <span className="text-xl font-bold text-white tracking-tight">Tracebase</span>
+                <span className="text-xl font-bold text-white tracking-tight">Tracebase</span>
             </Link>
-            <p className="text-white/60 text-sm leading-relaxed mb-6">
-              Blockchain-verified consent management for AI companies. Build trust with cryptographic proof.
-            </p>
+              <p className="text-white/60 text-sm leading-relaxed mb-6" style={{ fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif' }}>
+                blockchain-verified consent management for AI companies. build trust with cryptographic proof.
+              </p>
             {/* Social links */}
             <div className="flex items-center gap-4">
               <a
@@ -84,7 +84,7 @@ const NewFooter = () => {
 
           {/* Product links */}
           <div>
-            <h3 className="text-white font-semibold mb-4 tracking-tight">Product</h3>
+            <h3 className="text-white font-semibold mb-4 tracking-tight">product</h3>
             <ul className="space-y-3">
               {footerLinks.product.map((link) => (
                 <li key={link.label}>
@@ -101,7 +101,7 @@ const NewFooter = () => {
 
           {/* Developers links */}
           <div>
-            <h3 className="text-white font-semibold mb-4 tracking-tight">Developers</h3>
+            <h3 className="text-white font-semibold mb-4 tracking-tight">developers</h3>
             <ul className="space-y-3">
               {footerLinks.developers.map((link) => (
                 <li key={link.label}>
@@ -124,7 +124,7 @@ const NewFooter = () => {
 
           {/* Company links */}
           <div>
-            <h3 className="text-white font-semibold mb-4 tracking-tight">Company</h3>
+            <h3 className="text-white font-semibold mb-4 tracking-tight">company</h3>
             <ul className="space-y-3">
               {footerLinks.company.map((link) => (
                 <li key={link.label}>
@@ -141,7 +141,7 @@ const NewFooter = () => {
 
           {/* Legal links */}
           <div>
-            <h3 className="text-white font-semibold mb-4 tracking-tight">Legal</h3>
+            <h3 className="text-white font-semibold mb-4 tracking-tight">legal</h3>
             <ul className="space-y-3">
               {footerLinks.legal.map((link) => (
                 <li key={link.label}>
@@ -157,15 +157,15 @@ const NewFooter = () => {
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-8 border-t border-white/[0.08] flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-white/40 text-sm">
-            © {new Date().getFullYear()} Tracebase. All rights reserved.
+        {/* Bottom bar - NO BORDER DIVIDER */}
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-white/40 text-sm" style={{ fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif' }}>
+            © {new Date().getFullYear()} Tracebase. all rights reserved.
           </p>
           <div className="flex items-center gap-6 text-sm text-white/40">
             <span className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
-              All systems operational
+              all systems operational
             </span>
           </div>
         </div>

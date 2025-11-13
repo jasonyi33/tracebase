@@ -114,7 +114,7 @@ const FloatingMetrics = () => {
     },
     {
       icon: <Zap className="w-5 h-5 text-violet-400" />,
-      label: 'api latency',
+      label: 'API latency',
       value: '178ms',
       detail: 'p95 globally'
     },

@@ -389,7 +389,7 @@ const RealTimeMetricsDashboard = () => {
                 </div>
 
                 {/* Stats */}
-                <div className="mt-4 pt-4 grid grid-cols-3 gap-4">
+                <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-3 gap-4">
                   <div>
                     <div className="text-xs text-white/50 mb-1">Min</div>
                     <div className="text-sm font-bold text-white">

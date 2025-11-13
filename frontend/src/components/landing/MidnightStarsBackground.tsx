@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
 interface Star {
@@ -14,8 +14,16 @@ const MidnightStarsBackground = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const starsRef = useRef<Star[]>([]);
   const animationFrameRef = useRef<number | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+    return () => setMounted(false);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -47,10 +55,10 @@ const MidnightStarsBackground = () => {
         stars.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          size: Math.random() * 1.5 + 0.5, // Size between 0.5 and 2
-          opacity: Math.random() * 0.4 + 0.2, // More visible: 0.2 to 0.6
-          twinkleSpeed: Math.random() * 0.003 + 0.001, // Faster twinkling
-          twinkleOffset: Math.random() * Math.PI * 2,
+          size: Math.random() * 1.2 + 0.4, // Slightly smaller: 0.4 to 1.6
+          opacity: Math.random() * 0.25 + 0.15, // Dimmer base: 0.15 to 0.4
+          twinkleSpeed: Math.random() * 0.05 + 0.02, // Faster for visible twinkle
+          twinkleOffset: Math.random() * Math.PI * 2, // Random phase offset
         });
       }
 
@@ -97,21 +105,25 @@ const MidnightStarsBackground = () => {
 
       time += 1;
 
-      // Draw stars with gentle twinkling effect
+      // Draw stars with beautiful twinkling effect
       starsRef.current.forEach((star) => {
+        // Create smooth twinkling using sine wave
         const twinkle = Math.sin(time * star.twinkleSpeed + star.twinkleOffset);
-        const currentOpacity = star.opacity + twinkle * 0.12; // Gentle twinkle
+        // Add secondary slower twinkle for more complex pattern
+        const slowTwinkle = Math.sin(time * star.twinkleSpeed * 0.3 + star.twinkleOffset * 1.5);
+        const currentOpacity = star.opacity + (twinkle * 0.2) + (slowTwinkle * 0.15); // Noticeable twinkle range
 
         ctx.beginPath();
         ctx.arc(star.x / window.devicePixelRatio, star.y / window.devicePixelRatio, star.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, Math.min(1, currentOpacity))})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.05, Math.min(0.8, currentOpacity))})`;
         ctx.fill();
 
-        // Add very subtle glow for slightly larger stars
-        if (star.size > 1) {
+        // Add subtle glow that pulses with twinkle for larger stars
+        if (star.size > 0.9) {
+          const glowIntensity = Math.max(0, Math.min(0.3, currentOpacity * 0.5));
           ctx.beginPath();
           ctx.arc(star.x / window.devicePixelRatio, star.y / window.devicePixelRatio, star.size + 1, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(200, 200, 255, ${currentOpacity * 0.15})`;
+          ctx.fillStyle = `rgba(200, 210, 230, ${glowIntensity})`;
           ctx.fill();
         }
       });
@@ -160,25 +172,23 @@ const MidnightStarsBackground = () => {
       window.removeEventListener('resize', updateCanvasSize);
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
       }
       clearInterval(shootingStarInterval);
+      // Clear stars on unmount
+      starsRef.current = [];
     };
-  }, []);
+  }, [mounted]);
 
   return (
     <>
-      {/* Base gradient - exact copy from Dashboard */}
-      <div className="fixed inset-0 z-0 bg-gradient-to-br from-[#0a0a0f] via-[#0f0f1a] to-[#0a0a0f]"></div>
-
-      {/* Subtle grid pattern - exact copy from Dashboard */}
-      <div 
-        className="fixed inset-0 z-0 opacity-[0.02]" 
+      {/* Subtle gradient background */}
+      <div
+        className="fixed inset-0 z-0"
         style={{
-          backgroundImage: `linear-gradient(rgba(147, 51, 234, 0.1) 1px, transparent 1px),
-                           linear-gradient(90deg, rgba(147, 51, 234, 0.1) 1px, transparent 1px)`,
-          backgroundSize: '50px 50px'
+          background: 'radial-gradient(ellipse at top, rgba(99, 102, 241, 0.08) 0%, rgba(10, 10, 15, 1) 50%, rgba(10, 10, 15, 1) 100%)',
         }}
-      ></div>
+      />
 
       {/* Animated stars canvas */}
       <canvas
@@ -187,17 +197,34 @@ const MidnightStarsBackground = () => {
         style={{ width: '100%', height: '100%' }}
       />
 
-      {/* Subtle animated overlay for depth - NO ORBS */}
+      {/* Subtle moving nebula effect */}
       <motion.div
         className="fixed inset-0 z-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse 120% 100% at 50% 20%, rgba(139, 92, 246, 0.04) 0%, transparent 60%)',
+          background: 'radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.04) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(99, 102, 241, 0.03) 0%, transparent 50%)',
         }}
         animate={{
           opacity: [0.3, 0.5, 0.3],
         }}
         transition={{
-          duration: 20,
+          duration: 10,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
+      />
+
+      {/* Additional subtle glow */}
+      <motion.div
+        className="fixed inset-0 z-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.02) 0%, transparent 70%)',
+        }}
+        animate={{
+          scale: [1, 1.08, 1],
+          opacity: [0.3, 0.5, 0.3],
+        }}
+        transition={{
+          duration: 12,
           repeat: Infinity,
           ease: 'easeInOut',
         }}

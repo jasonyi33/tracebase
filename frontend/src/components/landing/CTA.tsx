@@ -8,12 +8,10 @@ const CTA = () => {
     <div ref={elementRef} className="relative py-32 px-6">
       <div className="max-w-5xl mx-auto">
         <div className={`transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          {/* Main CTA card */}
+          {/* Main CTA card - NO ORBS */}
           <div className="relative overflow-hidden bg-gradient-to-br from-white/[0.08] to-white/[0.02] border border-white/[0.12] rounded-3xl p-12 md:p-16 backdrop-blur-xl">
-            {/* Background effects */}
+            {/* Background gradient - NO ORBS */}
             <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-indigo-500/10 to-blue-500/10"></div>
-            <div className="absolute top-0 right-0 w-96 h-96 bg-violet-500/20 blur-[120px] rounded-full"></div>
-            <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-500/20 blur-[120px] rounded-full"></div>
 
             {/* Content */}
             <div className="relative z-10 text-center">
@@ -61,8 +59,8 @@ const CTA = () => {
                 </a>
               </div>
 
-              {/* Trust indicators */}
-              <div className="flex flex-wrap items-center justify-center gap-8 pt-8 border-t border-white/[0.08]">
+              {/* Trust indicators - NO BORDER DIVIDER */}
+              <div className="flex flex-wrap items-center justify-center gap-8 pt-8">
                 <div className="flex items-center gap-2 text-white/60">
                   <svg className="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />

@@ -131,7 +131,7 @@ const InfrastructureVisualization = () => {
   };
 
   return (
-    <section className="relative py-24 overflow-hidden">
+    <section className="relative py-20 overflow-hidden">
       <div className="max-w-[1920px] mx-auto px-6">
         {/* Section Header */}
         <motion.div
@@ -143,23 +143,26 @@ const InfrastructureVisualization = () => {
           <div className="inline-block mb-6">
             <div className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
               <Activity className="w-4 h-4 text-emerald-400 animate-pulse" />
-              <span className="text-emerald-300 text-sm font-medium tracking-wider uppercase">
-                Live Infrastructure Metrics
+              <span className="text-emerald-300 text-sm font-medium tracking-wider">
+                live infrastructure metrics
               </span>
             </div>
           </div>
           <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight tracking-tight" style={{
             fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
-            letterSpacing: '-0.03em'
+            fontWeight: 700,
+            letterSpacing: '-0.04em'
           }}>
-            <span className="text-white">Global Infrastructure</span>
+            <span className="text-white">global infrastructure</span>
             <br />
             <span className="bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
-              At Scale
+              at scale
             </span>
           </h2>
-          <p className="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed">
-            Real-time view of our distributed infrastructure across 3 regions, processing over
+          <p className="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed" style={{
+            fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif'
+          }}>
+            real-time view of our distributed infrastructure across 3 regions, processing over
             40,000 requests per second with automatic scaling and failover.
           </p>
         </motion.div>
@@ -175,10 +178,10 @@ const InfrastructureVisualization = () => {
             className="lg:col-span-2 space-y-4"
           >
           {[
-            { label: 'Total Requests/sec', value: globalStats.totalRequests.toLocaleString(), icon: Zap, color: '#6366f1' },
-            { label: 'Active Replicas', value: globalStats.totalReplicas, icon: Server, color: '#10b981' },
-            { label: 'Avg CPU Usage', value: `${globalStats.avgCpu}%`, icon: Cpu, color: '#f59e0b' },
-            { label: 'Global Latency', value: `${globalStats.avgLatency}ms`, icon: Activity, color: '#8b5cf6' },
+            { label: 'total requests/sec', value: globalStats.totalRequests.toLocaleString(), icon: Zap, color: '#6366f1' },
+            { label: 'active replicas', value: globalStats.totalReplicas, icon: Server, color: '#10b981' },
+            { label: 'avg cpu usage', value: `${globalStats.avgCpu}%`, icon: Cpu, color: '#f59e0b' },
+            { label: 'global latency', value: `${globalStats.avgLatency}ms`, icon: Activity, color: '#8b5cf6' },
           ].map((stat, i) => {
             const Icon = stat.icon;
             return (
@@ -498,14 +501,14 @@ const InfrastructureVisualization = () => {
                 ))}
               </div>
 
-              {/* Region summary */}
-              <div className="mt-6 pt-4 border-t border-white/10">
+              {/* Region summary - NO BORDER DIVIDER */}
+              <div className="mt-6 pt-4">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-white/60">Total Services</span>
+                  <span className="text-white/60">total services</span>
                   <span className="text-white font-semibold">{region.services.length}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm mt-2">
-                  <span className="text-white/60">Total Replicas</span>
+                  <span className="text-white/60">total replicas</span>
                   <span className="text-white font-semibold">
                     {region.services.reduce((sum, s) => sum + s.replicas, 0)}
                   </span>
@@ -524,18 +527,18 @@ const InfrastructureVisualization = () => {
         >
           {[
             {
-              title: 'Auto-Scaling',
-              desc: 'Horizontal pod autoscaling based on CPU, memory, and request metrics',
-              metrics: ['Min: 2 replicas', 'Max: 15 replicas', 'Target: 70% CPU']
+              title: 'auto-scaling',
+              desc: 'horizontal pod autoscaling based on cpu, memory, and request metrics',
+              metrics: ['min: 2 replicas', 'max: 15 replicas', 'target: 70% cpu']
             },
             {
-              title: 'Multi-Region Failover',
-              desc: 'Automatic traffic routing to healthy regions with DNS-based load balancing',
+              title: 'multi-region failover',
+              desc: 'automatic traffic routing to healthy regions with dns-based load balancing',
               metrics: ['3 active regions', '<30s failover', '99.99% uptime']
             },
             {
-              title: 'Real-Time Monitoring',
-              desc: 'Prometheus metrics, Grafana dashboards, and PagerDuty alerting',
+              title: 'real-time monitoring',
+              desc: 'prometheus metrics, grafana dashboards, and pagerduty alerting',
               metrics: ['200+ metrics', '1s resolution', '24/7 monitoring']
             }
           ].map((capability, i) => (

@@ -3,11 +3,9 @@ import { Link } from 'react-router-dom';
 
 const FinalCTA = () => {
   return (
-    <section className="relative py-16 overflow-hidden">
-      {/* Background effects */}
+    <section className="relative py-20 overflow-hidden">
+      {/* NO ORBS - Clean background */}
       <div className="absolute inset-0">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-violet-500/20 rounded-full blur-[150px]"></div>
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-500/20 rounded-full blur-[150px]"></div>
       </div>
 
       {/* Grid pattern overlay */}
@@ -31,6 +29,10 @@ const FinalCTA = () => {
           transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
           className="relative p-12 md:p-16 rounded-3xl bg-gradient-to-br from-white/[0.04] to-white/[0.02] border border-white/[0.08] backdrop-blur-xl overflow-hidden"
         >
+          {/* Inner gradient glow */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-violet-500/50 to-transparent"></div>
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent"></div>
+
           <div className="relative text-center space-y-8">
             {/* Badge */}
             <motion.div
@@ -63,7 +65,7 @@ const FinalCTA = () => {
               ready to make your
               <br />
               <span className="bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent">
-                ai compliant?
+                AI compliant?
               </span>
             </motion.h2>
 
@@ -74,8 +76,11 @@ const FinalCTA = () => {
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.6, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
               className="text-xl md:text-2xl text-white/70 leading-relaxed max-w-2xl mx-auto"
+              style={{
+                fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif'
+              }}
             >
-              join leading ai companies building trust with blockchain-verified consent. free to start, scales with you.
+              join leading AI companies building trust with blockchain-verified consent. free to start, scales with you.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -128,13 +133,13 @@ const FinalCTA = () => {
                 <svg className="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
-                <span>Free to start</span>
+                <span>free to start</span>
               </div>
               <div className="flex items-center gap-2">
                 <svg className="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
-                <span>No credit card required</span>
+                <span>no credit card required</span>
               </div>
               <div className="flex items-center gap-2">
                 <svg className="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
