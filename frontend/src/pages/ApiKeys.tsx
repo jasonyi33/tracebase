@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Copy, Eye, EyeOff, RefreshCw, Shield, Code, Lock, CheckCircle, AlertTriangle, Book, Terminal, FileCode, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import apiClient from '../api/client';
 
 interface ApiKey {
@@ -462,10 +463,10 @@ curl -X POST https://api.tracebase.io/api/v1/verify/dataset \\
 
             <div className="mt-4 flex items-center gap-2 text-sm text-blue-400">
               <Book className="w-4 h-4" />
-              <a href="#" className="hover:underline flex items-center gap-1">
+              <Link to="/dashboard/sdk-documentation" className="hover:underline flex items-center gap-1">
                 View full SDK documentation
                 <ExternalLink className="w-3 h-3" />
-              </a>
+              </Link>
             </div>
             </div>
           </div>
