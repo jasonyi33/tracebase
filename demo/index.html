@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracebase SDK Demo - Privacy-First Consent Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6B46C1;
+            --primary-dark: #4C1D95;
+            --primary-light: #8B5CF6;
+            --secondary: #EC4899;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0F0F1E;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            background: linear-gradient(135deg, #0F0F1E 0%, #1A1A2E 50%, #16213E 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            opacity: 0.1;
+            animation: rotate 30s linear infinite;
+        }
+
+        .bg-animation::after {
+            content: '';
+            position: absolute;
+            bottom: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--secondary) 0%, transparent 70%);
+            opacity: 0.1;
+            animation: rotate 40s linear infinite reverse;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            opacity: 0;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                opacity: 0;
+                transform: translateY(100vh) translateX(0);
+            }
+            10%, 90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+            }
+        }
+
+        /* Main container */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Hero Header */
+        .hero-header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-title {
+            font-size: 4em;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            letter-spacing: -2px;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.3)); }
+            to { filter: drop-shadow(0 0 30px rgba(236, 72, 153, 0.4)); }
+        }
+
+        .hero-subtitle {
+            font-size: 1.5em;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+            margin-bottom: 30px;
+        }
+
+        .hero-badges {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .badge:hover {
+            transform: translateY(-2px);
+            background: var(--glass-border);
+        }
+
+        .badge-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        /* Demo Grid */
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Glass Card Style */
+        .demo-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .demo-card:nth-child(1) { animation-delay: 0.1s; }
+        .demo-card:nth-child(2) { animation-delay: 0.2s; }
+        .demo-card:nth-child(3) { animation-delay: 0.3s; }
+        .demo-card:nth-child(4) { animation-delay: 0.4s; }
+        .demo-card:nth-child(5) { animation-delay: 0.5s; }
+        .demo-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .demo-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--primary-light);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 8px 16px rgba(107, 70, 193, 0.3);
+        }
+
+        .card-title {
+            flex: 1;
+        }
+
+        .card-title h3 {
+            color: white;
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .card-title p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9em;
+        }
+
+        /* Modern Buttons */
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 8px;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(107, 70, 193, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(107, 70, 193, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #DC2626 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #D97706 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        /* Code Blocks with Syntax Highlighting */
+        .code-block {
+            background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+            color: #E4E4E7;
+            padding: 24px;
+            border-radius: 16px;
+            font-family: 'Fira Code', 'Monaco', 'Menlo', monospace;
+            font-size: 0.95em;
+            overflow-x: auto;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .code-block::before {
+            content: 'CODE';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.7em;
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .code-comment {
+            color: #6EE7B7;
+            font-style: italic;
+        }
+
+        .code-keyword {
+            color: #C084FC;
+            font-weight: 600;
+        }
+
+        .code-string {
+            color: #FDE68A;
+        }
+
+        .code-function {
+            color: #67E8F9;
+        }
+
+        /* Status Indicators */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 10px 0;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-pill.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+            color: #10B981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-pill.pending {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.2));
+            color: #F59E0B;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-pill.error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            color: #EF4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .status-pill.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.2));
+            color: #F59E0B;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Event Log */
+        .event-log {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .event-entry {
+            padding: 12px;
+            border-left: 3px solid var(--primary);
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .event-entry:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .event-entry .event-title {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .event-entry .event-time {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85em;
+        }
+
+        /* Regulation Selector */
+        .regulation-tabs {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .regulation-tab {
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .regulation-tab.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(107, 70, 193, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .regulation-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Metrics Dashboard */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-light);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+        }
+
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .metric-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9em;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Network Status */
+        .network-status {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .network-status.online {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #10B981;
+        }
+
+        .network-status.offline {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #EF4444;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .modal-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1em;
+        }
+
+        .modal-body {
+            margin-bottom: 30px;
+        }
+
+        .purpose-list {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .purpose-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .purpose-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .purpose-info {
+            flex: 1;
+        }
+
+        .purpose-name {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .purpose-description {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9em;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.2);
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background: var(--primary);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-info {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px 0;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9em;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 20px;
+            color: white;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5em;
+            }
+
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 0.9em;
+            }
+
+            .network-status {
+                top: 10px;
+                right: 10px;
+                padding: 8px 16px;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation"></div>
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Network Status Badge -->
+    <div class="network-status online" id="networkStatus">
+        <span class="status-dot"></span>
+        <span id="networkText">ONLINE</span>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Hero Header -->
+        <div class="hero-header">
+            <h1 class="hero-title">Tracebase SDK</h1>
+            <p class="hero-subtitle">Privacy-First Consent Management for AI Companies</p>
+
+            <div class="hero-badges">
+                <div class="badge">
+                    <span class="badge-icon"></span>
+                    <span>3 Lines of Code</span>
+                </div>
+                <div class="badge">
+                    <span class="badge-icon"></span>
+                    <span>GDPR / CCPA / LGPD</span>
+                </div>
+                <div class="badge">
+                    <span class="badge-icon"></span>
+                    <span>Blockchain Verified</span>
+                </div>
+                <div class="badge">
+                    <span class="badge-icon"></span>
+                    <span>Works Offline</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Grid -->
+        <div class="demo-grid">
+            <!-- Quick Start Card -->
+            <div class="demo-card">
+                <div class="card-header">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-title">
+                        <h3>Quick Start</h3>
+                        <p>Get started in seconds</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <span class="code-comment">// Initialize SDK</span><br>
+                    <span class="code-keyword">Tracebase</span>.<span class="code-function">init</span>({<br>
+                    &nbsp;&nbsp;<span class="code-string">apiKey</span>: <span class="code-string">'tb_test_pk_demo'</span><br>
+                    });<br><br>
+                    <span class="code-comment">// Show consent modal</span><br>
+                    <span class="code-keyword">await</span> <span class="code-keyword">Tracebase</span>.<span class="code-function">showModal</span>();
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="showBasicModal()">
+                        Show Modal
+                    </button>
+                    <button class="btn btn-secondary" onclick="showCustomModal()">
+                        Custom Theme
+                    </button>
+                </div>
+
+                <div id="quickStartStatus"></div>
+            </div>
+
+            <!-- Multi-Regulation Card -->
+            <div class="demo-card">
+                <div class="card-header">
+                    <div class="card-icon">🌍</div>
+                    <div class="card-title">
+                        <h3>Multi-Regulation</h3>
+                        <p>Auto-adapts to user location</p>
+                    </div>
+                </div>
+
+                <div class="regulation-tabs">
+                    <div class="regulation-tab active" onclick="selectRegulation('gdpr', this)">
+                        <span>🇪🇺</span> GDPR
+                    </div>
+                    <div class="regulation-tab" onclick="selectRegulation('ccpa', this)">
+                        <span>🇺🇸</span> CCPA
+                    </div>
+                    <div class="regulation-tab" onclick="selectRegulation('lgpd', this)">
+                        <span>🇧🇷</span> LGPD
+                    </div>
+                    <div class="regulation-tab" onclick="selectRegulation('pipeda', this)">
+                        <span>🇨🇦</span> PIPEDA
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="showRegulationModal()">
+                    Show Regional Modal
+                </button>
+
+                <div id="regulationInfo" style="margin-top: 20px; padding: 15px; background: rgba(139, 92, 246, 0.1); border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.2);">
+                    <p style="color: rgba(255, 255, 255, 0.8); margin: 0;">
+                        <strong style="color: white;">GDPR:</strong> Explicit consent, right to erasure, data portability
+                    </p>
+                </div>
+            </div>
+
+            <!-- Offline Support Card -->
+            <div class="demo-card">
+                <div class="card-header">
+                    <div class="card-icon">📡</div>
+                    <div class="card-title">
+                        <h3>Offline Support</h3>
+                        <p>Never lose a consent</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-danger" onclick="goOffline()">
+                        Go Offline
+                    </button>
+                    <button class="btn btn-success" onclick="goOnline()">
+                        Go Online
+                    </button>
+                </div>
+
+                <button class="btn btn-primary" onclick="recordOfflineConsent()">
+                    Record Consent
+                </button>
+
+                <div class="status-pill pending" id="queueStatus" style="margin-top: 20px;">
+                    <span class="status-dot"></span>
+                    <span>Queue: <span id="queueCount">0</span> pending</span>
+                </div>
+
+                <div id="offlineLog" class="event-log">
+                    <div class="event-entry">
+                        <div class="event-title">System Ready</div>
+                        <div class="event-time">Waiting for actions...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blockchain Verification Card -->
+            <div class="demo-card">
+                <div class="card-header">
+                    <div class="card-icon">⛓️</div>
+                    <div class="card-title">
+                        <h3>Blockchain Proof</h3>
+                        <p>Immutable verification</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="recordAndVerify()">
+                        Record & Verify
+                    </button>
+                    <button class="btn btn-secondary" onclick="showVerificationPage()">
+                        Public Page
+                    </button>
+                </div>
+
+                <div id="verificationStatus" style="margin-top: 20px;">
+                    <div class="status-pill success" style="display: none;" id="verifySuccess">
+                        <span class="status-dot"></span>
+                        <span>Verified on Chain</span>
+                    </div>
+                </div>
+
+                <div id="proofDetails" style="display: none; margin-top: 20px; padding: 20px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px;">
+                    <p style="color: white; margin: 0 0 10px 0;">
+                        <strong>Merkle Root:</strong><br>
+                        <code style="color: #10B981; word-break: break-all;">0x7f3a9b2c4e1d8a6f...</code>
+                    </p>
+                    <p style="color: rgba(255, 255, 255, 0.8); margin: 0;">
+                        Block #1,247,893 • <span id="blockTimestamp">Just now</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Developer Tools Card -->
+            <div class="demo-card">
+                <div class="card-header">
+                    <div class="card-icon">🛠️</div>
+                    <div class="card-title">
+                        <h3>Developer Tools</h3>
+                        <p>TypeScript-first SDK</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="showTypeScriptExample()">
+                        TypeScript
+                    </button>
+                    <button class="btn btn-secondary" onclick="showAPILogs()">
+                        API Logs
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportConsents()">
+                        Export
+                    </button>
+                </div>
+
+                <div id="devConsole" class="code-block" style="display: none; margin-top: 20px;">
+                    <div id="apiLogs"></div>
+                </div>
+            </div>
+
+            <!-- Live Metrics Card -->
+            <div class="demo-card">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">
+                        <h3>Live Metrics</h3>
+                        <p>Real-time analytics</p>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value" id="totalConsents">1.2K</div>
+                        <div class="metric-label">Consents</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="blockchainAnchors">83</div>
+                        <div class="metric-label">Anchors</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="avgLatency">127ms</div>
+                        <div class="metric-label">Latency</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="successRate">100%</div>
+                        <div class="metric-label">Success</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="refreshMetrics()" style="width: 100%; margin-top: 20px;">
+                    Refresh Metrics
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="consentModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal(false)">×</button>
+
+            <div class="modal-header">
+                <h2 class="modal-title">Privacy Consent</h2>
+                <p class="modal-subtitle" id="modalSubtitle">We value your privacy and data protection rights</p>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-info">
+                    <strong id="regulationTitle">GDPR Compliance</strong><br>
+                    Under <span id="regulationName">GDPR</span>, you have the right to control how your data is used.
+                </div>
+
+                <h3 style="color: white; margin: 20px 0 15px 0;">Data Collection Purposes</h3>
+                <div class="purpose-list" id="purposeList">
+                    <!-- Purposes will be dynamically inserted here -->
+                </div>
+
+                <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.9em; margin-top: 20px;">
+                    Your consent is securely recorded on the blockchain for immutable verification.
+                    You can revoke your consent at any time.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal(false)">
+                    Decline
+                </button>
+                <button class="btn btn-primary" onclick="closeModal(true)">
+                    Accept Selected
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include the SDK (mock for demo) -->
+    <script>
+        // Modal state management
+        let currentModalOptions = null;
+        let modalPromiseResolve = null;
+        let modalPromiseReject = null;
+        let selectedPurposes = new Set();
+
+        // Mock Tracebase SDK for demo
+        const Tracebase = {
+            initialized: false,
+            config: {},
+            consents: [],
+            queue: [],
+            isOnline: true,
+
+            init(config) {
+                this.initialized = true;
+                this.config = config;
+                console.log('Tracebase initialized:', config);
+                return Promise.resolve();
+            },
+
+            showModal(options = {}) {
+                console.log('Tracebase.showModal called with:', options);
+
+                // Check if DOM is ready first
+                if (document.readyState === 'loading') {
+                    console.warn('DOM not ready yet, waiting...');
+                    document.addEventListener('DOMContentLoaded', () => {
+                        return this.showModal(options);
+                    });
+                    return Promise.reject(new Error('DOM not ready'));
+                }
+
+                return new Promise((resolve, reject) => {
+                    // Store promise callbacks
+                    modalPromiseResolve = resolve;
+                    modalPromiseReject = reject;
+                    currentModalOptions = options;
+
+                    console.log('Promise callbacks set:', {
+                        hasResolve: !!modalPromiseResolve,
+                        hasReject: !!modalPromiseReject
+                    });
+
+                    // Show the actual modal overlay with a small delay to ensure DOM is ready
+                    setTimeout(() => {
+                        showModalOverlay(options);
+                    }, 10);
+                });
+            },
+
+            detectRegulation() {
+                const regulations = ['gdpr', 'ccpa', 'lgpd', 'pipeda'];
+                return currentRegulation || regulations[Math.floor(Math.random() * regulations.length)];
+            },
+
+            verifyConsent(consentId) {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve({
+                            verified: true,
+                            proof: '0x7f3a9b2c4e1d8a6f...',
+                            blockHeight: 1247893,
+                            timestamp: new Date().toISOString()
+                        });
+                    }, 1500);
+                });
+            },
+
+            syncQueue() {
+                if (this.isOnline && this.queue.length > 0) {
+                    const synced = this.queue.splice(0, this.queue.length);
+                    this.consents.push(...synced);
+                    console.log('Synced', synced.length, 'consents from queue');
+                    updateQueueStatus();
+                    updateMetrics();
+                }
+            }
+        };
+
+        // Demo state
+        let currentRegulation = 'gdpr';
+        let totalConsents = 0;
+        let blockchainAnchors = 0;
+        let latencies = [];
+
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Modal functions
+        function showModalOverlay(options = {}) {
+            const modal = document.getElementById('consentModal');
+            const purposeList = document.getElementById('purposeList');
+
+            if (!modal) {
+                console.error('Modal element not found in DOM!');
+                // Try to check if the modal HTML exists at all
+                console.log('Checking for modal elements:', {
+                    modal: document.getElementById('consentModal'),
+                    modalSubtitle: document.getElementById('modalSubtitle'),
+                    purposeList: document.getElementById('purposeList')
+                });
+                return;
+            }
+
+            // Prevent opening multiple modals
+            if (modal.classList.contains('active')) {
+                console.warn('Modal is already active, not opening another');
+                return;
+            }
+
+            console.log('Opening modal with options:', options);
+
+            // Reset selected purposes
+            selectedPurposes.clear();
+
+            // Set regulation-specific content
+            const regulation = options.regulation || currentRegulation || 'gdpr';
+            updateModalForRegulation(regulation);
+
+            // Define available purposes with descriptions
+            const purposeDescriptions = {
+                ml_training: {
+                    name: 'Machine Learning Training',
+                    description: 'Use your data to improve our AI models'
+                },
+                analytics: {
+                    name: 'Analytics & Insights',
+                    description: 'Understand usage patterns and improve our service'
+                },
+                product_improvement: {
+                    name: 'Product Improvement',
+                    description: 'Enhance features based on user feedback'
+                },
+                marketing: {
+                    name: 'Marketing Communications',
+                    description: 'Send relevant updates and offers'
+                },
+                research: {
+                    name: 'Research & Development',
+                    description: 'Develop new features and technologies'
+                }
+            };
+
+            // Get purposes to display
+            const purposes = options.purposes || ['ml_training', 'analytics'];
+
+            // Build purpose list HTML
+            purposeList.innerHTML = purposes.map(purpose => {
+                const info = purposeDescriptions[purpose] || { name: purpose, description: '' };
+                // Pre-select all purposes by default
+                selectedPurposes.add(purpose);
+
+                return `
+                    <div class="purpose-item">
+                        <div class="purpose-info">
+                            <div class="purpose-name">${info.name}</div>
+                            <div class="purpose-description">${info.description}</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="togglePurpose('${purpose}', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                `;
+            }).join('');
+
+            // Show modal with animation
+            modal.classList.add('active');
+        }
+
+        function updateModalForRegulation(regulation) {
+            const titles = {
+                gdpr: 'GDPR Compliance',
+                ccpa: 'CCPA Notice',
+                lgpd: 'LGPD Conformidade',
+                pipeda: 'PIPEDA Compliance'
+            };
+
+            const subtitles = {
+                gdpr: 'We value your privacy and data protection rights',
+                ccpa: 'Your California privacy rights are important to us',
+                lgpd: 'Seus direitos de privacidade são importantes para nós',
+                pipeda: 'Your privacy is protected under Canadian law'
+            };
+
+            const descriptions = {
+                gdpr: 'Under GDPR, you have the right to control how your data is used.',
+                ccpa: 'Under CCPA, you have the right to opt-out of the sale of your personal information.',
+                lgpd: 'De acordo com a LGPD, você tem direito ao controle de seus dados.',
+                pipeda: 'Under PIPEDA, we require your meaningful consent for data collection.'
+            };
+
+            // Update modal subtitle
+            const modalSubtitle = document.getElementById('modalSubtitle');
+            if (modalSubtitle) {
+                modalSubtitle.textContent = subtitles[regulation] || subtitles.gdpr;
+            }
+
+            // Update modal info content - but preserve the IDs
+            const modalInfo = document.querySelector('.modal-info');
+            if (modalInfo) {
+                modalInfo.innerHTML = `
+                    <strong id="regulationTitle">${titles[regulation] || titles.gdpr}</strong><br>
+                    Under <span id="regulationName">${regulation.toUpperCase()}</span>, ${descriptions[regulation] || descriptions.gdpr}
+                `;
+            }
+        }
+
+        function togglePurpose(purpose, checked) {
+            if (checked) {
+                selectedPurposes.add(purpose);
+            } else {
+                selectedPurposes.delete(purpose);
+            }
+        }
+
+        function closeModal(accepted) {
+            const modal = document.getElementById('consentModal');
+
+            // Only proceed if modal is actually open
+            if (!modal.classList.contains('active')) {
+                console.warn('Modal is not active, nothing to close');
+                return;
+            }
+
+            console.log('Closing modal, accepted:', accepted);
+            modal.classList.remove('active');
+
+            // Handle the promise resolution
+            if (accepted) {
+                // Create consent record
+                const consent = {
+                    id: 'consent_' + Date.now(),
+                    purposes: Array.from(selectedPurposes),
+                    regulation: currentModalOptions?.regulation || currentRegulation,
+                    timestamp: new Date().toISOString(),
+                    status: Tracebase.isOnline ? 'recorded' : 'queued',
+                    userId: 'demo_user_' + Math.random().toString(36).substr(2, 9)
+                };
+
+                // Add to appropriate list
+                if (Tracebase.isOnline) {
+                    Tracebase.consents.push(consent);
+                } else {
+                    Tracebase.queue.push(consent);
+                }
+
+                // Update UI
+                updateConsentLog(consent);
+                updateMetrics();
+
+                // Simulate blockchain anchoring
+                if (Tracebase.isOnline) {
+                    setTimeout(() => {
+                        showStatus('quickStartStatus', 'success', '⛓️ Anchored to blockchain');
+                        blockchainAnchors++;
+                        updateMetrics();
+                    }, 2000);
+                }
+
+                // Resolve the promise if it exists
+                if (modalPromiseResolve) {
+                    console.log('Resolving promise with consent:', consent);
+                    modalPromiseResolve(consent);
+                } else {
+                    console.error('modalPromiseResolve is null when trying to accept!');
+                }
+            } else {
+                // Reject the promise if it exists
+                if (modalPromiseReject) {
+                    console.log('Rejecting promise - user declined');
+                    modalPromiseReject({ code: 'USER_DECLINED', message: 'User declined consent' });
+                } else {
+                    console.error('modalPromiseReject is null when trying to decline!');
+                }
+            }
+
+            // Reset state
+            console.log('Resetting modal state');
+            modalPromiseResolve = null;
+            modalPromiseReject = null;
+            currentModalOptions = null;
+        }
+
+        // Demo functions
+        function showBasicModal() {
+            showStatus('quickStartStatus', 'pending', 'Opening modal...');
+
+            Tracebase.showModal({
+                purposes: ['ml_training', 'product_improvement']
+            }).then(consent => {
+                console.log('Consent accepted:', consent);
+                showStatus('quickStartStatus', 'success', 'Consent ID: ' + consent.id.substr(-8));
+                animateMetricChange('totalConsents', 1);
+            }).catch(error => {
+                console.log('Consent declined:', error);
+                if (error && error.code === 'USER_DECLINED') {
+                    showStatus('quickStartStatus', 'warning', 'Consent declined by user');
+                } else {
+                    showStatus('quickStartStatus', 'error', 'Error: ' + (error?.message || 'Unknown error'));
+                }
+            });
+        }
+
+        function showCustomModal() {
+            showStatus('quickStartStatus', 'pending', 'Custom theme loading...');
+
+            Tracebase.showModal({
+                purposes: ['analytics', 'marketing', 'research'],
+                theme: {
+                    primaryColor: '#EC4899',
+                    borderRadius: '16px'
+                }
+            }).then(consent => {
+                console.log('Custom consent accepted:', consent);
+                showStatus('quickStartStatus', 'success', 'Custom: ' + consent.id.substr(-8));
+                animateMetricChange('totalConsents', 1);
+            }).catch(error => {
+                console.log('Custom consent declined:', error);
+                if (error && error.code === 'USER_DECLINED') {
+                    showStatus('quickStartStatus', 'warning', 'Consent declined by user');
+                } else {
+                    showStatus('quickStartStatus', 'error', 'Error: ' + (error?.message || 'Unknown error'));
+                }
+            });
+        }
+
+        function selectRegulation(regulation, element) {
+            currentRegulation = regulation;
+
+            // Update UI with smooth transition
+            document.querySelectorAll('.regulation-tab').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            // Update info with animations
+            const info = {
+                gdpr: '<strong style="color: white;">GDPR:</strong> Explicit consent, right to erasure, data portability',
+                ccpa: '<strong style="color: white;">CCPA:</strong> Do Not Sell option, disclosure requirements',
+                lgpd: '<strong style="color: white;">LGPD:</strong> Portuguese language, ANPD compliance',
+                pipeda: '<strong style="color: white;">PIPEDA:</strong> Meaningful consent, accountability'
+            };
+
+            const infoDiv = document.getElementById('regulationInfo');
+            infoDiv.style.opacity = '0';
+            setTimeout(() => {
+                infoDiv.innerHTML = `<p style="color: rgba(255, 255, 255, 0.8); margin: 0;">${info[regulation]}</p>`;
+                infoDiv.style.opacity = '1';
+            }, 200);
+        }
+
+        function showRegulationModal() {
+            Tracebase.showModal({
+                regulation: currentRegulation,
+                purposes: ['ml_training', 'analytics', 'product_improvement']
+            }).then(consent => {
+                showStatus('regulationInfo', 'success', `${currentRegulation.toUpperCase()} consent recorded`);
+                animateMetricChange('totalConsents', 1);
+            }).catch(error => {
+                showStatus('regulationInfo', 'error', 'Consent declined');
+            });
+        }
+
+        function goOffline() {
+            Tracebase.isOnline = false;
+            document.getElementById('networkStatus').className = 'network-status offline';
+            document.getElementById('networkText').textContent = 'Offline';
+            addOfflineLog('Network disconnected - entering offline mode');
+        }
+
+        function goOnline() {
+            Tracebase.isOnline = true;
+            document.getElementById('networkStatus').className = 'network-status online';
+            document.getElementById('networkText').textContent = 'Online';
+            addOfflineLog('Network connected - syncing queue...');
+
+            // Sync queue
+            setTimeout(() => {
+                Tracebase.syncQueue();
+                addOfflineLog('Queue synced successfully!');
+            }, 1000);
+        }
+
+        function recordOfflineConsent() {
+            const startTime = Date.now();
+
+            Tracebase.showModal({
+                purposes: ['ml_training']
+            }).then(consent => {
+                const latency = Date.now() - startTime;
+                latencies.push(latency);
+
+                if (!Tracebase.isOnline) {
+                    addOfflineLog(`Consent queued (offline): ${consent.id}`);
+                } else {
+                    addOfflineLog(`Consent recorded: ${consent.id}`);
+                }
+
+                updateQueueStatus();
+            });
+        }
+
+        function recordAndVerify() {
+            const verifySuccess = document.getElementById('verifySuccess');
+            const proofDetails = document.getElementById('proofDetails');
+
+            verifySuccess.style.display = 'none';
+            proofDetails.style.display = 'none';
+
+            Tracebase.showModal({
+                purposes: ['ml_training', 'analytics']
+            }).then(consent => {
+                // Show verifying status
+                showStatus('verificationStatus', 'pending', 'Anchoring to blockchain...');
+
+                // Simulate blockchain verification
+                return Tracebase.verifyConsent(consent.id);
+            }).then(verification => {
+                // Show success
+                verifySuccess.style.display = 'inline-flex';
+                proofDetails.style.display = 'block';
+                document.getElementById('blockTimestamp').textContent =
+                    new Date(verification.timestamp).toLocaleString();
+
+                blockchainAnchors++;
+                updateMetrics();
+            });
+        }
+
+        function showVerificationPage() {
+            // In real implementation, this would open the actual verification page
+            window.open('https://tracebase.ai/verify/demo', '_blank');
+        }
+
+        function showTypeScriptExample() {
+            const devConsole = document.getElementById('devConsole');
+            const apiLogs = document.getElementById('apiLogs');
+
+            devConsole.style.display = 'block';
+            apiLogs.innerHTML = `<span class="code-comment">// TypeScript Example</span>
+import { Tracebase, ConsentRecord, Purpose } from '@tracebase/sdk';
+
+interface UserConsent {
+  userId: string;
+  purposes: Purpose[];
+  retentionPeriod: '30_days' | '1_year' | '2_years';
+}
+
+async function recordUserConsent(data: UserConsent): Promise<ConsentRecord> {
+  const consent = await Tracebase.recordConsent({
+    userId: data.userId,
+    purposes: data.purposes,
+    retentionPeriod: data.retentionPeriod
+  });
+
+  console.log('Consent recorded:', consent.id);
+  console.log('Blockchain proof:', consent.proof);
+
+  return consent;
+}`;
+        }
+
+        function showAPILogs() {
+            const devConsole = document.getElementById('devConsole');
+            const apiLogs = document.getElementById('apiLogs');
+
+            devConsole.style.display = 'block';
+            apiLogs.innerHTML = `<span class="code-comment">// API Request Log</span>
+POST /api/v1/consents
+Authorization: Bearer tb_test_pk_demo_key
+{
+  "userId": "user_abc123",
+  "purposes": ["ml_training", "analytics"],
+  "dataTypes": ["chat_messages", "usage_data"],
+  "retentionPeriod": "2_years"
+}
+
+<span class="code-comment">// API Response</span>
+200 OK
+{
+  "consentId": "consent_7f3a9b2c4e1d",
+  "status": "pending_anchor",
+  "createdAt": "${new Date().toISOString()}",
+  "merkleRoot": null,
+  "estimatedAnchorTime": "2024-01-15T12:45:00Z"
+}`;
+        }
+
+        function exportConsents() {
+            const data = {
+                consents: Tracebase.consents,
+                queue: Tracebase.queue,
+                exported: new Date().toISOString()
+            };
+
+            // Create download
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'consents_export.json';
+            a.click();
+        }
+
+        function refreshMetrics() {
+            // Simulate metrics update
+            totalConsents += Math.floor(Math.random() * 5) + 1;
+            blockchainAnchors = Math.floor(totalConsents / 15); // Batch of 15
+
+            updateMetrics();
+        }
+
+        // Helper functions
+        function showStatus(elementId, type, message) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `
+                <div class="status-pill ${type}" style="animation: fadeInUp 0.3s ease-out">
+                    <span class="status-dot"></span>
+                    <span>${message}</span>
+                </div>
+            `;
+        }
+
+        // Animate metric changes
+        function animateMetricChange(metricId, increment) {
+            const element = document.getElementById(metricId);
+            const currentValue = element.textContent;
+
+            // Parse current value
+            let current = 0;
+            if (currentValue.includes('K')) {
+                current = parseFloat(currentValue) * 1000;
+            } else if (currentValue.includes('ms')) {
+                current = parseInt(currentValue);
+            } else if (currentValue.includes('%')) {
+                current = parseInt(currentValue);
+            } else {
+                current = parseInt(currentValue) || 0;
+            }
+
+            // Update value
+            if (metricId === 'totalConsents') {
+                totalConsents++;
+                element.textContent = totalConsents > 999 ?
+                    (totalConsents / 1000).toFixed(1) + 'K' :
+                    totalConsents.toString();
+            }
+
+            // Add pulse animation
+            element.style.transform = 'scale(1.2)';
+            element.style.transition = 'transform 0.3s ease';
+            setTimeout(() => {
+                element.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        function updateConsentLog(consent) {
+            totalConsents++;
+            const logHtml = `
+                <div class="consent-entry">
+                    <strong>Consent ${consent.id.substr(-8)}</strong> -
+                    ${consent.purposes.join(', ')}
+                    (${consent.regulation.toUpperCase()})
+                    <div class="timestamp">${new Date().toLocaleTimeString()}</div>
+                </div>
+            `;
+
+            // Add to appropriate log
+            if (consent.status === 'queued') {
+                const log = document.getElementById('offlineLog');
+                log.insertAdjacentHTML('afterbegin', logHtml);
+            }
+        }
+
+        function addOfflineLog(message) {
+            const log = document.getElementById('offlineLog');
+            const entry = `
+                <div class="event-entry" style="animation: fadeInUp 0.3s ease-out">
+                    <div class="event-title">${message}</div>
+                    <div class="event-time">${new Date().toLocaleTimeString()}</div>
+                </div>
+            `;
+            log.insertAdjacentHTML('afterbegin', entry);
+
+            // Remove old entries if too many
+            const entries = log.querySelectorAll('.event-entry');
+            if (entries.length > 5) {
+                entries[entries.length - 1].remove();
+            }
+        }
+
+        function updateQueueStatus() {
+            document.getElementById('queueCount').textContent = Tracebase.queue.length;
+
+            const queueStatus = document.getElementById('queueStatus');
+            if (Tracebase.queue.length > 0) {
+                queueStatus.className = 'status-indicator pending';
+            } else {
+                queueStatus.className = 'status-indicator success';
+            }
+        }
+
+        function updateMetrics() {
+            document.getElementById('totalConsents').textContent = totalConsents;
+            document.getElementById('blockchainAnchors').textContent = blockchainAnchors;
+
+            // Calculate average latency
+            if (latencies.length > 0) {
+                const avg = latencies.reduce((a, b) => a + b, 0) / latencies.length;
+                document.getElementById('avgLatency').textContent = Math.round(avg) + 'ms';
+            }
+
+            // Success rate (mock)
+            const successRate = totalConsents > 0 ?
+                Math.round((totalConsents - Tracebase.queue.length) / totalConsents * 100) : 100;
+            document.getElementById('successRate').textContent = successRate + '%';
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            // Create particles
+            createParticles();
+
+            // Initialize SDK
+            Tracebase.init({
+                apiKey: 'tb_test_pk_demo_key',
+                environment: 'demo'
+            });
+
+            // Start with some sample metrics
+            totalConsents = 1247;
+            blockchainAnchors = 83;
+            updateMetrics();
+
+            // Check network status
+            window.addEventListener('online', goOnline);
+            window.addEventListener('offline', goOffline);
+
+            // Add smooth transitions to regulation info
+            document.getElementById('regulationInfo').style.transition = 'opacity 0.3s ease';
+
+            // Close modal on Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.getElementById('consentModal').classList.contains('active')) {
+                    closeModal(false);
+                }
+            });
+
+            // Close modal when clicking outside
+            document.getElementById('consentModal').addEventListener('click', (e) => {
+                if (e.target.id === 'consentModal') {
+                    closeModal(false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
