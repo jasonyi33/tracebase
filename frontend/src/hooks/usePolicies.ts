@@ -3,6 +3,8 @@ import apiClient from '../api/client';
 import type { ConsentPolicy } from '../types';
 
 // Mock policies for development
+// Valid purposes: ml_training, analytics, product_improvement, marketing, research
+// Valid data types: chat_messages, user_profile, behavioral_data, usage_statistics, generated_content, voice_recordings
 const mockPolicies: ConsentPolicy[] = [
   {
     id: '7a20f37e-76df-4708-9fbe-a8a89fe99278',
@@ -11,7 +13,7 @@ const mockPolicies: ConsentPolicy[] = [
     description: 'Default policy for handling user consents including ML training, analytics, and product improvement purposes.',
     version: '1.0',
     available_purposes: ['ml_training', 'analytics', 'product_improvement'],
-    available_data_types: ['chat_messages', 'user_profile', 'usage_data'],
+    available_data_types: ['chat_messages', 'user_profile', 'usage_statistics'],
     retention_periods: ['1_year', '2_years'],
     created_at: '2024-01-15T10:30:00Z',
     updated_at: '2024-01-15T10:30:00Z',
@@ -23,8 +25,8 @@ const mockPolicies: ConsentPolicy[] = [
     name: 'Marketing and Analytics Policy',
     description: 'Comprehensive policy covering marketing communications and detailed analytics tracking.',
     version: '2.0',
-    available_purposes: ['marketing', 'analytics', 'data_sharing'],
-    available_data_types: ['user_profile', 'usage_data', 'location_data'],
+    available_purposes: ['marketing', 'analytics', 'product_improvement'],
+    available_data_types: ['user_profile', 'usage_statistics', 'behavioral_data'],
     retention_periods: ['2_years', '5_years'],
     created_at: '2024-01-10T09:15:00Z',
     updated_at: '2024-01-20T14:22:00Z',

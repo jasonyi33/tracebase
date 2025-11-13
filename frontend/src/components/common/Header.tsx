@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import SearchDropdown from './SearchDropdown';
 import NotificationsDropdown from './NotificationsDropdown';
+import { WalletConnect } from '../wallet/WalletConnect';
 
 const Header = () => {
   const { user, logout } = useAuthStore();
@@ -59,6 +60,9 @@ const Header = () => {
           </div>
           
           <div className="flex items-center space-x-4">
+            {/* Wallet Connect */}
+            <WalletConnect />
+            
             {/* Search */}
             <div className="relative">
               <button
