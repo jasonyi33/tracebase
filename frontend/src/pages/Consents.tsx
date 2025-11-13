@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, Search, Filter, CheckCircle, Clock, AlertCircle, XCircle, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
+import { Shield, Search, Filter, CheckCircle, Clock, AlertCircle, XCircle, ChevronLeft, ChevronRight, Eye, Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useConsentsList } from '../hooks/useConsents';
 import { ConsentStatus } from '../types';
+import { CreateConsentModal } from '../components/consent/CreateConsentModal';
 
 const ConsentsPage: React.FC = () => {
   const navigate = useNavigate();
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [filters, setFilters] = useState({
     status: '',
     page: 1,
@@ -304,8 +306,27 @@ const ConsentsPage: React.FC = () => {
                 </svg>
               </div>
             </div>
+
+            {/* Create Consent Button */}
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl font-medium hover:from-purple-700 hover:to-blue-700 transition-all whitespace-nowrap"
+            >
+              <Plus className="w-5 h-5" />
+              Record Consent
+            </button>
           </div>
         </div>
+
+        {/* Create Consent Modal */}
+        <CreateConsentModal
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          onSuccess={() => {
+            // Refresh the consent list
+            setFilters(prev => ({ ...prev, page: 1 }));
+          }}
+        />
 
         {/* Consents Table */}
         {consents.length === 0 ? (

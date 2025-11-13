@@ -23,7 +23,7 @@ const FinalCTA = () => {
         }}
       ></div>
 
-      <div className="relative max-w-[1920px] mx-auto px-6">
+      <div className="relative max-w-[1920px] mx-auto px-8">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -31,10 +31,6 @@ const FinalCTA = () => {
           transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
           className="relative p-12 md:p-16 rounded-3xl bg-gradient-to-br from-white/[0.04] to-white/[0.02] border border-white/[0.08] backdrop-blur-xl overflow-hidden"
         >
-          {/* Inner gradient glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-violet-500/50 to-transparent"></div>
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent"></div>
-
           <div className="relative text-center space-y-8">
             {/* Badge */}
             <motion.div

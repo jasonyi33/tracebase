@@ -8,11 +8,12 @@ import { ScrollProvider } from '../contexts/ScrollContext';
 
 // Lazy load heavy components for better performance
 const ProductHero = lazy(() => import('../components/landing/ProductHero'));
-const LiveDataFlowDiagram = lazy(() => import('../components/landing/LiveDataFlowDiagram'));
-const FloatingMetrics = lazy(() => import('../components/landing/FloatingMetrics'));
-const ThreeDFeatureCards = lazy(() => import('../components/landing/ThreeDFeatureCards'));
 const ComparisonSection = lazy(() => import('../components/landing/ComparisonSection'));
 const InteractiveCodeEditor = lazy(() => import('../components/landing/InteractiveCodeEditor'));
+
+// Advanced technical components for enhanced complexity
+const DetailedHowItWorks = lazy(() => import('../components/landing/DetailedHowItWorks'));
+const InfrastructureVisualization = lazy(() => import('../components/landing/InfrastructureVisualization'));
 
 // Loading fallback component
 const LoadingSection = () => (
@@ -35,44 +36,65 @@ const LandingPage = () => {
         <MidnightStarsBackground />
 
         <div className="relative z-10">
-          {/* New product-focused hero with split layout */}
+          {/* Hero Section */}
           <Suspense fallback={<LoadingSection />}>
             <ProductHero />
           </Suspense>
-          
-          {/* Live animated data flow diagram */}
-          <Suspense fallback={<LoadingSection />}>
-            <LiveDataFlowDiagram />
-          </Suspense>
-        
-        {/* Floating metrics dashboard */}
-          <Suspense fallback={<LoadingSection />}>
-            <FloatingMetrics />
-          </Suspense>        {/* 3D feature cards */}
-        <Suspense fallback={<LoadingSection />}>
-          <ThreeDFeatureCards />
-        </Suspense>
-        
-        {/* Comparison vs competitors */}
-        <Suspense fallback={<LoadingSection />}>
-          <ComparisonSection />
-        </Suspense>
-        
-        {/* Interactive code editor */}
-        <Suspense fallback={<LoadingSection />}>
-          <InteractiveCodeEditor />
-        </Suspense>
-        
-        {/* Social proof/testimonials */}
-        <SocialProof />
-        
-        {/* Final CTA */}
-        <FinalCTA />
-        
-        {/* Footer */}
-        <NewFooter />
+
+          {/* How It Works Section */}
+          <section className="relative py-16 md:py-20">
+            <div className="container mx-auto px-3 md:px-4 max-w-[1800px]">
+              <Suspense fallback={<LoadingSection />}>
+                <DetailedHowItWorks />
+              </Suspense>
+            </div>
+          </section>
+
+          {/* Comparison Section */}
+          <section className="relative py-16 md:py-20 overflow-hidden">
+            <div className="relative container mx-auto px-3 md:px-4 max-w-[1800px]">
+              <Suspense fallback={<LoadingSection />}>
+                <ComparisonSection />
+              </Suspense>
+            </div>
+          </section>
+
+          {/* Infrastructure Section */}
+          <section className="relative py-16 md:py-20 overflow-hidden">
+            <div className="relative container mx-auto px-3 md:px-4 max-w-[1900px]">
+              <Suspense fallback={<LoadingSection />}>
+                <InfrastructureVisualization />
+              </Suspense>
+            </div>
+          </section>
+
+          {/* Interactive Code Editor Section */}
+          <section className="relative py-16 md:py-20">
+            <div className="container mx-auto px-3 md:px-4 max-w-[1800px]">
+              <Suspense fallback={<LoadingSection />}>
+                <InteractiveCodeEditor />
+              </Suspense>
+            </div>
+          </section>
+
+          {/* Social Proof Section */}
+          <section className="relative py-16 md:py-20">
+            <div className="container mx-auto px-3 md:px-4 max-w-[1800px]">
+              <SocialProof />
+            </div>
+          </section>
+
+          {/* Final CTA Section */}
+          <section className="relative py-16 md:py-20">
+            <div className="container mx-auto px-3 md:px-4 max-w-[1700px]">
+              <FinalCTA />
+            </div>
+          </section>
+
+          {/* Footer */}
+          <NewFooter />
+        </div>
       </div>
-    </div>
     </ScrollProvider>
   );
 };

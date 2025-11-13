@@ -3,7 +3,6 @@ applyTo: "**"
 ---
 
 # copilot-instructions.md
-
 This file provides comprehensive guidance to GitHub Copilot when working with Tracebase, a blockchain-verified consent management platform for AI companies.
 
 ## Core Development Philosophy
@@ -11,6 +10,10 @@ This file provides comprehensive guidance to GitHub Copilot when working with Tr
 ### KISS (Keep It Simple, Stupid)
 
 Simplicity should be a key goal in design. Choose straightforward solutions over complex ones whenever possible. Simple solutions are easier to understand, maintain, and debug.
+
+Stop utilizing demo modes, everything should be built for testnet, stop using fillers, if anything is necessary prompt the user to provide it.
+
+In addition, stop creating md files that are not directly related to the project, and stop creating files that are not directly related to the project. Focus on the core functionality and avoid unnecessary abstractions.
 
 ### YAGNI (You Aren't Gonna Need It)
 

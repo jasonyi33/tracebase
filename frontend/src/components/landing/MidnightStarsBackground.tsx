@@ -41,15 +41,15 @@ const MidnightStarsBackground = () => {
     // Generate stars
     const generateStars = () => {
       const stars: Star[] = [];
-      const numStars = 150; // Good balance of stars
+      const numStars = 200; // More stars for better effect
 
       for (let i = 0; i < numStars; i++) {
         stars.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          size: Math.random() * 1 + 0.4, // Size between 0.4 and 1.4
-          opacity: Math.random() * 0.25 + 0.15, // Visible but subtle: 0.15 to 0.4
-          twinkleSpeed: Math.random() * 0.0015 + 0.0008,
+          size: Math.random() * 1.5 + 0.5, // Size between 0.5 and 2
+          opacity: Math.random() * 0.4 + 0.2, // More visible: 0.2 to 0.6
+          twinkleSpeed: Math.random() * 0.003 + 0.001, // Faster twinkling
           twinkleOffset: Math.random() * Math.PI * 2,
         });
       }
@@ -82,12 +82,12 @@ const MidnightStarsBackground = () => {
       });
     };
 
-    // Create shooting stars occasionally
+    // Create shooting stars more frequently - 1-2 visible at a time
     const shootingStarInterval = setInterval(() => {
-      if (Math.random() > 0.85) { // 15% chance - occasional
+      if (Math.random() > 0.7) { // 30% chance
         createShootingStar();
       }
-    }, 4000);
+    }, 3000);
 
     // Animation loop
     let time = 0;
@@ -167,13 +167,18 @@ const MidnightStarsBackground = () => {
 
   return (
     <>
-      {/* Subtle gradient background */}
-      <div
-        className="fixed inset-0 z-0"
+      {/* Base gradient - exact copy from Dashboard */}
+      <div className="fixed inset-0 z-0 bg-gradient-to-br from-[#0a0a0f] via-[#0f0f1a] to-[#0a0a0f]"></div>
+
+      {/* Subtle grid pattern - exact copy from Dashboard */}
+      <div 
+        className="fixed inset-0 z-0 opacity-[0.02]" 
         style={{
-          background: 'radial-gradient(ellipse at top, rgba(99, 102, 241, 0.08) 0%, rgba(10, 10, 15, 1) 55%, rgba(0, 0, 0, 1) 100%)',
+          backgroundImage: `linear-gradient(rgba(147, 51, 234, 0.1) 1px, transparent 1px),
+                           linear-gradient(90deg, rgba(147, 51, 234, 0.1) 1px, transparent 1px)`,
+          backgroundSize: '50px 50px'
         }}
-      />
+      ></div>
 
       {/* Animated stars canvas */}
       <canvas
@@ -182,34 +187,17 @@ const MidnightStarsBackground = () => {
         style={{ width: '100%', height: '100%' }}
       />
 
-      {/* Subtle moving nebula effect */}
+      {/* Subtle animated overlay for depth - NO ORBS */}
       <motion.div
         className="fixed inset-0 z-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.04) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(99, 102, 241, 0.03) 0%, transparent 50%)',
+          background: 'radial-gradient(ellipse 120% 100% at 50% 20%, rgba(139, 92, 246, 0.04) 0%, transparent 60%)',
         }}
         animate={{
           opacity: [0.3, 0.5, 0.3],
         }}
         transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      />
-
-      {/* Additional subtle glow */}
-      <motion.div
-        className="fixed inset-0 z-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.02) 0%, transparent 70%)',
-        }}
-        animate={{
-          scale: [1, 1.08, 1],
-          opacity: [0.3, 0.5, 0.3],
-        }}
-        transition={{
-          duration: 12,
+          duration: 20,
           repeat: Infinity,
           ease: 'easeInOut',
         }}

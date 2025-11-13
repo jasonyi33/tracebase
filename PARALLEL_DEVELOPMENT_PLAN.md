@@ -1,0 +1,771 @@
+# Parallel Development Plan: Backend & Blockchain Teams
+
+## Overview
+
+This document outlines how to split the Midnight ZK integration work between two developers working in parallel:
+
+- **Developer A (Backend)**: Works on FastAPI, database, API endpoints, consent management logic
+- **Developer B (Blockchain)**: Works on Midnight contracts, proof generation, ZK circuits, Node.js service
+
+The goal is to enable parallel development with minimal merge conflicts through clear interfaces and boundaries.
+
+---
+
+## Architecture: Microservices Approach
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Tracebase System                       │
+└─────────────────────────────────────────────────────────────┘
+                            │
+            ┌───────────────┴───────────────┐
+            │                               │
+            ▼                               ▼
+┌───────────────────────┐         ┌───────────────────────┐
+│   Backend Service     │         │  Midnight ZK Service  │
+│   (Python/FastAPI)    │◄───────►│  (Node.js/TypeScript) │
+│                       │  HTTP   │                       │
+│  Developer A          │         │  Developer B          │
+│  - Consent API        │         │  - Proof Generation   │
+│  - Database           │         │  - Contract Calls     │
+│  - Auth               │         │  - ZK Circuits        │
+│  - Supabase           │         │  - Midnight.js SDK    │
+└───────────────────────┘         └───────────────────────┘
+            │                               │
+            │                               ▼
+            │                     ┌───────────────────────┐
+            │                     │  Midnight Testnet     │
+            │                     │  + Proof Server       │
+            │                     │  (Docker)             │
+            │                     └───────────────────────┘
+            ▼
+┌───────────────────────┐
+│  Supabase PostgreSQL  │
+└───────────────────────┘
+```
+
+---
+
+## API Contract (Interface Between Services)
+
+### Endpoint 1: Create Consent Proof
+
+**Request:**
+```http
+POST http://localhost:3001/api/proof/consent/create
+Content-Type: application/json
+
+{
+  "user_id": "user-123",
+  "consent_data": {
+    "policy_id": "550e8400-e29b-41d4-a716-446655440000",
+    "purposes": ["ml_training", "analytics"],
+    "data_types": ["chat_messages"],
+    "retention_period": "2_years",
+    "timestamp": "2025-11-12T10:30:00Z"
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "proof": {
+    "zk_proof": "0x7a8f3e2d...",
+    "commitment": "0x9b4c1a5e...",
+    "transaction_id": "midnight-tx-abc123",
+    "block_number": 1234567,
+    "anchored_at": "2025-11-12T10:30:15Z"
+  }
+}
+```
+
+**Error Response:**
+```json
+{
+  "success": false,
+  "error": {
+    "code": "PROOF_GENERATION_FAILED",
+    "message": "Failed to generate ZK proof: witness data invalid",
+    "details": "..."
+  }
+}
+```
+
+---
+
+### Endpoint 2: Verify Consent Proof
+
+**Request:**
+```http
+POST http://localhost:3001/api/proof/consent/verify
+Content-Type: application/json
+
+{
+  "consent_id": "consent-uuid",
+  "proof": "0x7a8f3e2d...",
+  "commitment": "0x9b4c1a5e..."
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "valid": true,
+  "verified_at": "2025-11-12T10:35:00Z",
+  "on_chain": true
+}
+```
+
+---
+
+### Endpoint 3: Get Transaction Status
+
+**Request:**
+```http
+GET http://localhost:3001/api/proof/transaction/midnight-tx-abc123
+```
+
+**Response:**
+```json
+{
+  "transaction_id": "midnight-tx-abc123",
+  "status": "confirmed",
+  "block_number": 1234567,
+  "confirmations": 12,
+  "timestamp": "2025-11-12T10:30:15Z"
+}
+```
+
+---
+
+### Endpoint 4: Health Check
+
+**Request:**
+```http
+GET http://localhost:3001/health
+```
+
+**Response:**
+```json
+{
+  "status": "healthy",
+  "services": {
+    "proof_server": "connected",
+    "midnight_node": "connected",
+    "contract": "deployed"
+  },
+  "contract_address": "midnight-contract-xyz789"
+}
+```
+
+---
+
+## Directory Structure
+
+```
+/tracebase
+  /backend                          # Developer A's domain
+    /app
+      /api
+        /v1
+          /endpoints
+            consent.py              # ✏️ Developer A modifies
+            policies.py             # ✏️ Developer A modifies
+      /services
+        consent_service.py          # ✏️ Developer A modifies
+        midnight_client.py          # ✏️ Developer A creates (HTTP client)
+    requirements.txt
+    Dockerfile
+    
+  /midnight-service                 # Developer B's domain
+    /src
+      server.ts                     # ✏️ Developer B creates (Express server)
+      proof-generator.ts            # ✏️ Developer B creates
+      contract-client.ts            # ✏️ Developer B creates
+      witnesses.ts                  # ✏️ Developer B creates
+    package.json
+    tsconfig.json
+    Dockerfile
+    
+  /contracts                        # Developer B's domain
+    ConsentManager.compact          # ✏️ Developer B modifies
+    /build
+      ConsentManager.json           # Generated by compactc
+      
+  docker-compose.yml                # 🤝 Both developers coordinate
+  api-contract.yaml                 # 🤝 API spec (commit first!)
+```
+
+---
+
+## Development Workflow
+
+### Phase 1: Setup & Contract Definition (Day 1)
+
+**Both Developers Together:**
+
+1. **Review and commit API contract** (`api-contract.yaml`)
+   ```bash
+   git checkout -b feature/api-contract
+   # Create api-contract.yaml (OpenAPI spec)
+   git add api-contract.yaml
+   git commit -m "docs: add API contract for midnight-service"
+   git push origin feature/api-contract
+   ```
+
+2. **Update docker-compose.yml**
+   ```yaml
+   version: '3.8'
+   services:
+     backend:
+       build: ./backend
+       ports:
+         - "8000:8000"
+       environment:
+         - MIDNIGHT_SERVICE_URL=http://midnight-service:3001
+       depends_on:
+         - midnight-service
+         
+     midnight-service:
+       build: ./midnight-service
+       ports:
+         - "3001:3001"
+       environment:
+         - PROOF_SERVER_URL=http://localhost:6382
+         - NODE_URL=https://rpc.testnet.midnight.network
+       depends_on:
+         - midnight-proof-server
+         
+     midnight-proof-server:
+       image: midnight-proof-server:latest  # Developer B provides
+       ports:
+         - "6382:6382"
+   ```
+
+3. **Create mock implementation for Backend developer**
+   ```python
+   # backend/app/services/midnight_client_mock.py
+   class MidnightClientMock:
+       async def create_consent_proof(self, user_id, consent_data):
+           # Return fake proof matching API contract
+           return {
+               "success": True,
+               "proof": {
+                   "zk_proof": "0xmock_proof_" + "a" * 56,
+                   "commitment": "0xmock_commit_" + "b" * 55,
+                   "transaction_id": f"mock-tx-{uuid.uuid4()}",
+                   "block_number": 999999,
+                   "anchored_at": datetime.utcnow().isoformat()
+               }
+           }
+   ```
+
+---
+
+### Phase 2: Parallel Development (Days 2-7)
+
+#### Developer A (Backend) Branch: `feature/backend-consent-api`
+
+**Tasks:**
+
+1. Create HTTP client for midnight-service
+   ```python
+   # backend/app/services/midnight_client.py
+   import httpx
+   
+   class MidnightClient:
+       def __init__(self, base_url: str):
+           self.base_url = base_url
+           self.client = httpx.AsyncClient()
+       
+       async def create_consent_proof(self, user_id: str, consent_data: dict):
+           response = await self.client.post(
+               f"{self.base_url}/api/proof/consent/create",
+               json={"user_id": user_id, "consent_data": consent_data}
+           )
+           return response.json()
+   ```
+
+2. Update consent_service.py to use MidnightClient
+   ```python
+   # Replace MockBlockchainService with MidnightClient
+   self.midnight_client = MidnightClient(settings.MIDNIGHT_SERVICE_URL)
+   
+   # In create_consent method:
+   proof_result = await self.midnight_client.create_consent_proof(
+       user_id=consent_data["user_id"],
+       consent_data=consent_dict
+   )
+   ```
+
+3. Add configuration
+   ```python
+   # backend/app/core/config.py
+   class Settings(BaseSettings):
+       MIDNIGHT_SERVICE_URL: str = "http://localhost:3001"
+       USE_MOCK_MIDNIGHT: bool = True  # Toggle for testing
+   ```
+
+4. Write integration tests
+   ```python
+   # backend/tests/test_midnight_client.py
+   @pytest.mark.asyncio
+   async def test_create_consent_proof():
+       client = MidnightClient("http://localhost:3001")
+       result = await client.create_consent_proof(
+           "user-123",
+           {"policy_id": "...", "purposes": ["ml_training"]}
+       )
+       assert result["success"] == True
+       assert "zk_proof" in result["proof"]
+   ```
+
+**Testing:** Use mock client with `USE_MOCK_MIDNIGHT=True`
+
+**Commits:**
+```bash
+git add backend/app/services/midnight_client.py
+git commit -m "feat(backend): add midnight-service HTTP client"
+
+git add backend/app/services/consent_service.py
+git commit -m "feat(backend): integrate midnight client for ZK proofs"
+
+git add backend/tests/test_midnight_client.py
+git commit -m "test(backend): add midnight client integration tests"
+```
+
+---
+
+#### Developer B (Blockchain) Branch: `feature/midnight-zk-service`
+
+**Tasks:**
+
+1. Set up Node.js/TypeScript service
+   ```bash
+   cd midnight-service
+   npm init -y
+   npm install express @midnight-ntwrk/midnight-js-node \
+               @midnight-ntwrk/midnight-js-types \
+               typescript ts-node @types/express
+   ```
+
+2. Create Express server implementing API contract
+   ```typescript
+   // midnight-service/src/server.ts
+   import express from 'express';
+   import { ProofGenerator } from './proof-generator';
+   
+   const app = express();
+   app.use(express.json());
+   
+   const proofGen = new ProofGenerator();
+   
+   app.post('/api/proof/consent/create', async (req, res) => {
+       try {
+           const { user_id, consent_data } = req.body;
+           const proof = await proofGen.createConsentProof(user_id, consent_data);
+           res.json({ success: true, proof });
+       } catch (error) {
+           res.status(500).json({ 
+               success: false, 
+               error: { code: 'PROOF_GENERATION_FAILED', message: error.message }
+           });
+       }
+   });
+   
+   app.listen(3001, () => console.log('Midnight service on :3001'));
+   ```
+
+3. Implement proof generation with Midnight.js
+   ```typescript
+   // midnight-service/src/proof-generator.ts
+   import { MidnightProvider } from '@midnight-ntwrk/midnight-js-node';
+   import { Contract } from '@midnight-ntwrk/midnight-js-types';
+   
+   export class ProofGenerator {
+       private provider: MidnightProvider;
+       private contract: Contract;
+       
+       async initialize() {
+           this.provider = await MidnightProvider.connect({
+               nodeUrl: process.env.NODE_URL,
+               proofServerUrl: process.env.PROOF_SERVER_URL,
+               indexerUrl: process.env.INDEXER_URL
+           });
+           
+           // Load contract
+           this.contract = new Contract(/* ... */);
+       }
+       
+       async createConsentProof(userId: string, consentData: any) {
+           const witnesses = this.createWitnesses(userId, consentData);
+           const tx = await this.contract.record_consent(/* ... */, { witnesses });
+           const provenTx = await this.provider.balanceAndProveTransaction(tx);
+           const result = await this.provider.submitTransaction(provenTx);
+           
+           return {
+               zk_proof: result.proof,
+               commitment: result.publicOutputs.commitment,
+               transaction_id: result.transactionId,
+               block_number: result.blockNumber,
+               anchored_at: new Date().toISOString()
+           };
+       }
+   }
+   ```
+
+4. Compile and deploy contract
+   ```bash
+   cd contracts
+   compactc compile ConsentManager.compact --output ./build
+   node deploy-contract.js  # Deploy to testnet
+   ```
+
+5. Write tests
+   ```typescript
+   // midnight-service/src/__tests__/proof-generator.test.ts
+   describe('ProofGenerator', () => {
+       it('should generate valid ZK proof', async () => {
+           const pg = new ProofGenerator();
+           await pg.initialize();
+           
+           const proof = await pg.createConsentProof('user-123', {
+               policy_id: '...',
+               purposes: ['ml_training']
+           });
+           
+           expect(proof.zk_proof).toBeDefined();
+           expect(proof.transaction_id).toMatch(/^midnight-tx/);
+       });
+   });
+   ```
+
+**Testing:** Run with local proof server
+
+**Commits:**
+```bash
+git add midnight-service/
+git commit -m "feat(midnight): implement ZK proof generation service"
+
+git add contracts/ConsentManager.compact
+git commit -m "feat(contracts): update consent manager circuit"
+
+git add midnight-service/src/__tests__/
+git commit -m "test(midnight): add proof generation tests"
+```
+
+---
+
+### Phase 3: Integration & Testing (Day 8)
+
+**Both Developers:**
+
+1. **Merge branches to integration branch**
+   ```bash
+   # Create integration branch
+   git checkout main
+   git pull origin main
+   git checkout -b integration/midnight-backend
+   
+   # Merge Developer A's work
+   git merge feature/backend-consent-api
+   
+   # Merge Developer B's work
+   git merge feature/midnight-zk-service
+   ```
+
+2. **Resolve any merge conflicts** (should be minimal due to clear boundaries)
+
+3. **Run end-to-end tests**
+   ```bash
+   # Start all services
+   docker-compose up -d
+   
+   # Wait for services to be healthy
+   curl http://localhost:3001/health
+   curl http://localhost:8000/health
+   
+   # Run integration tests
+   cd backend
+   pytest tests/integration/test_e2e_consent.py -v
+   ```
+
+4. **Test consent flow end-to-end**
+   ```python
+   # tests/integration/test_e2e_consent.py
+   async def test_create_consent_with_real_zk_proof():
+       # Create consent via backend API
+       response = await client.post("/api/v1/consent", json={
+           "user_id": "test-user",
+           "policy_id": "...",
+           "purposes": ["ml_training"]
+       })
+       
+       assert response.status_code == 201
+       consent = response.json()
+       
+       # Verify proof_hash is real (not mock)
+       assert consent["proof_hash"].startswith("0x")
+       assert len(consent["proof_hash"]) == 66
+       
+       # Verify transaction on blockchain
+       tx_status = await midnight_client.get_transaction_status(
+           consent["blockchain_tx_id"]
+       )
+       assert tx_status["status"] == "confirmed"
+   ```
+
+5. **Update configuration**
+   ```bash
+   # .env.production
+   USE_MOCK_MIDNIGHT=false
+   MIDNIGHT_SERVICE_URL=http://midnight-service:3001
+   ```
+
+---
+
+## Merge Strategy
+
+### No Conflicts Expected In:
+
+✅ **Separate files** - Each developer owns different directories  
+✅ **API contract** - Defined upfront, both implement to spec  
+✅ **Docker Compose** - Services are independent containers  
+✅ **Database schema** - Only Developer A touches this  
+✅ **Contracts** - Only Developer B touches this  
+
+### Potential Conflicts (Easy to Resolve):
+
+⚠️ **docker-compose.yml** - Environment variables  
+**Solution:** Developer A adds backend env vars, Developer B adds midnight-service env vars. Merge is straightforward.
+
+⚠️ **.env.example** - New variables  
+**Solution:** Add both sets of variables, no conflict.
+
+⚠️ **requirements.txt / package.json** - Dependencies  
+**Solution:** Each service has its own dependency file, no conflict.
+
+---
+
+## Communication Points
+
+### Daily Standup (5 minutes):
+
+- **Developer A**: "I implemented the HTTP client, currently testing with mocks. Need the health endpoint working by tomorrow."
+- **Developer B**: "Proof server is running, contract deployed. Working on witness functions. Health endpoint will be ready today."
+
+### Midweek Check-in (30 minutes):
+
+- Test API contract compliance
+- Demo proof generation working
+- Demo backend calling midnight-service
+- Discuss any issues or changes needed
+
+### Integration Day (2 hours):
+
+- Merge branches together
+- Run full end-to-end tests
+- Deploy to staging environment
+- Verify real ZK proofs on testnet
+
+---
+
+## Testing Strategy
+
+### Developer A (Backend) Testing:
+
+```bash
+# Unit tests with mocks
+pytest backend/tests/unit/ -v
+
+# Integration tests with mock midnight-service
+USE_MOCK_MIDNIGHT=true pytest backend/tests/integration/ -v
+
+# API tests
+pytest backend/tests/api/ -v
+```
+
+### Developer B (Blockchain) Testing:
+
+```bash
+# Unit tests for proof generation
+cd midnight-service
+npm test
+
+# Integration tests with testnet
+npm run test:integration
+
+# Contract tests
+cd contracts
+npm run test:contracts
+```
+
+### Combined E2E Testing:
+
+```bash
+# Start all services
+docker-compose up -d
+
+# Run E2E tests
+pytest tests/e2e/ -v
+
+# Check proof on blockchain explorer
+open https://explorer.testnet.midnight.network/tx/$(cat last_tx_id.txt)
+```
+
+---
+
+## Deployment
+
+### Development:
+```bash
+docker-compose up -d
+```
+
+### Staging:
+```bash
+docker-compose -f docker-compose.staging.yml up -d
+```
+
+### Production:
+```bash
+# Deploy backend
+railway up backend
+
+# Deploy midnight-service
+railway up midnight-service
+
+# Ensure proof server is accessible
+```
+
+---
+
+## Rollback Plan
+
+If integration fails:
+
+1. **Keep services separate temporarily**
+   ```bash
+   # Backend uses mock
+   USE_MOCK_MIDNIGHT=true docker-compose up backend
+   
+   # Blockchain service runs independently
+   docker-compose up midnight-service
+   ```
+
+2. **Feature flag for gradual rollout**
+   ```python
+   if settings.USE_MIDNIGHT_ZK:
+       proof = await midnight_client.create_consent_proof(...)
+   else:
+       proof = await mock_blockchain_service.generate_proof_hash(...)
+   ```
+
+3. **Test in production with small percentage**
+   ```python
+   # Route 10% of traffic to real ZK proofs
+   if hash(user_id) % 10 == 0:
+       use_real_zk = True
+   ```
+
+---
+
+## Success Criteria
+
+✅ Backend can create consents without knowing ZK details  
+✅ Midnight service generates valid proofs independently  
+✅ API contract is fully implemented by both sides  
+✅ Integration tests pass with real proof server  
+✅ Merge has zero or minimal conflicts  
+✅ System works end-to-end with real blockchain anchoring  
+
+---
+
+## Timeline
+
+| Day | Developer A (Backend) | Developer B (Blockchain) |
+|-----|----------------------|-------------------------|
+| 1 | API contract, mock client | API contract, project setup |
+| 2 | HTTP client implementation | Express server skeleton |
+| 3 | Update consent_service | Proof generation logic |
+| 4 | Integration tests (with mocks) | Witness functions |
+| 5 | Error handling, retries | Contract deployment |
+| 6 | Documentation, cleanup | Testing with proof server |
+| 7 | Code review prep | Code review prep |
+| 8 | **Integration & E2E testing together** |
+
+---
+
+## Quick Reference
+
+### Developer A Commands:
+```bash
+# Start backend with mock
+cd backend
+USE_MOCK_MIDNIGHT=true uvicorn main:app --reload
+
+# Run tests
+pytest tests/ -v
+
+# Check API contract compliance
+openapi-validator api-contract.yaml
+```
+
+### Developer B Commands:
+```bash
+# Start midnight service
+cd midnight-service
+npm run dev
+
+# Compile contract
+cd contracts
+compactc compile ConsentManager.compact --output ./build
+
+# Deploy contract
+node deploy-contract.js --network testnet
+
+# Start proof server
+docker-compose -f proof-server.yml up -d
+```
+
+### Integration Commands:
+```bash
+# Start everything
+docker-compose up -d
+
+# Check services
+curl http://localhost:8000/health
+curl http://localhost:3001/health
+
+# View logs
+docker-compose logs -f backend
+docker-compose logs -f midnight-service
+
+# Run E2E tests
+pytest tests/e2e/ -v --tb=short
+```
+
+---
+
+## Emergency Contacts
+
+- **Merge conflicts?** Create GitHub issue, tag both developers
+- **API contract changes needed?** Discuss in #tracebase-api Slack channel
+- **Proof server down?** Check Docker logs, restart container
+- **Testnet issues?** Check Midnight status page
+
+---
+
+## Conclusion
+
+This parallel development plan enables:
+- ✅ Zero blocking dependencies between developers
+- ✅ Clean merge with minimal conflicts
+- ✅ Independent testing capabilities
+- ✅ Clear ownership and responsibility
+- ✅ Faster overall development time
+
+**Key to success:** Stick to the API contract and communicate any needed changes early!

@@ -155,6 +155,7 @@ class ConsentResponse(BaseModel):
     consent_id: UUID
     status: str
     created_at: datetime
+    proof_hash: Optional[str] = None  # Include proof_hash for blockchain anchoring
 
 class ConsentDetail(ConsentResponse):
     user_id: str
@@ -165,7 +166,7 @@ class ConsentDetail(ConsentResponse):
     purposes: List[str]
     data_types: List[str]
     retention_period: Optional[str]
-    proof_hash: Optional[str]
+    # proof_hash inherited from ConsentResponse
     blockchain_tx_id: Optional[str]
     merkle_path: Optional[List[str]]
     anchored_at: Optional[datetime]
