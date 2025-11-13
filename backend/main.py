@@ -1,15 +1,18 @@
 from fastapi import FastAPI, Depends, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+
 import datetime
 import logging
 import sys
+import os
 from contextlib import asynccontextmanager
 
 from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth, geolocation
 from app.api.v1.endpoints import settings as settings_router
 from app.api.v1.endpoints import geolocation, policies_enhanced
 from app.core.config import settings
+from app.core.sentry import configure_sentry
 from app.db.database import get_supabase
 from app.services.mock_blockchain_service import MockBlockchainService
 # Comment out to avoid circular imports
@@ -76,6 +79,9 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+# Configure Sentry error tracking
+configure_sentry(app)
 
 # Add rate limiter to app state
 app.state.limiter = limiter

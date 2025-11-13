@@ -5,9 +5,10 @@ This test file contains 8 focused tests for API endpoints as per Task 3.1.
 Tests cover critical paths without exhaustive testing of all scenarios.
 """
 
+
 import pytest
 from fastapi.testclient import TestClient
-from backend.main import app
+from main import app
 import uuid
 
 client = TestClient(app)

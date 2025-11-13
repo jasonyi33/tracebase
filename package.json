@@ -11,5 +11,10 @@
     "lint": "eslint .",
     "test": "npm run test:unit",
     "test:unit": "echo 'No unit tests implemented yet'"
+  },
+  "dependencies": {
+    "@sentry/react": "^10.25.0",
+    "@sentry/tracing": "^7.120.4",
+    "prom-client": "^15.1.3"
   }
 }

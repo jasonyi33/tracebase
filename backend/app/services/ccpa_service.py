@@ -100,7 +100,8 @@ class CCPAService:
 
             # Build complete export
             export_data = {
-                "request_date": datetime.utcnow().isoformat() + "Z",
+                from datetime import UTC
+                "request_date": datetime.now(UTC).isoformat() + "Z",
                 "user_id": user_id,
                 "user_id_hash": self._hash_user_id(user_id, company_id),
                 "company_id": company_id,
@@ -293,7 +294,8 @@ class CCPAService:
             ]
 
         return {
-            "request_date": datetime.utcnow().isoformat() + "Z",
+            from datetime import UTC
+            "request_date": datetime.now(UTC).isoformat() + "Z",
             "user_id": user_id,
             "user_id_hash": self._hash_user_id(user_id, company_id),
             "company_id": company_id,

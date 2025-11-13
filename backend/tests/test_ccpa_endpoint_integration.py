@@ -3,10 +3,11 @@ Integration tests for CCPA endpoints
 Tests the full API endpoint flow including authentication
 """
 
+
 import pytest
 from fastapi.testclient import TestClient
 from unittest.mock import patch, Mock
-from app.main import app
+from main import app
 
 
 @pytest.fixture

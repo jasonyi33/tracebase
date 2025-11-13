@@ -9,10 +9,6 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Tracebase"
     API_V1_STR: str = "/api/v1"
     DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> feature/midnight-merge
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
 
     # CORS settings
@@ -20,43 +16,8 @@ class Settings(BaseSettings):
 
     @field_validator("CORS_ORIGINS")
     @classmethod
-<<<<<<< HEAD
-=======
-
-    # CORS settings
-    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173"
-
-    @validator("CORS_ORIGINS")
-from pydantic_settings import BaseSettings
-from pydantic import ValidationInfo, field_validator
-from typing import List, Optional
-import os
-
-
-class Settings(BaseSettings):
-    # Application settings
-    PROJECT_NAME: str = "Tracebase"
-    API_V1_STR: str = "/api/v1"
-    DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
-    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
-
-    # CORS settings: accept either comma-separated string or list
-    CORS_ORIGINS: List[str] = [
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "http://localhost:5174",
-    ]
-
-    @field_validator("CORS_ORIGINS", mode="before")
-    @classmethod
-    def parse_cors_origins(cls, v):
-        if isinstance(v, str):
-            return [origin.strip() for origin in v.split(",")] if v else []
-        return v
-=======
-    def parse_cors_origins(cls, v, info: ValidationInfo):
-        return [origin.strip() for origin in v.split(",")] if v else []
->>>>>>> feature/midnight-merge
+    def validate_cors_origins(cls, value: str, info: ValidationInfo) -> List[str]:
+        return [origin.strip() for origin in value.split(",") if origin.strip()]
 
     # Security settings
     SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")
@@ -98,6 +59,10 @@ class Settings(BaseSettings):
 
     # Anchoring settings
     BATCH_ANCHORING_INTERVAL_MINUTES: int = 15
+
+    # Sentry error tracking
+    SENTRY_DSN: Optional[str] = os.getenv("SENTRY_DSN", "")
+    VERSION: Optional[str] = os.getenv("VERSION", "0.1.0")
 
     @field_validator("SUPABASE_URL", "SUPABASE_KEY")
     @classmethod

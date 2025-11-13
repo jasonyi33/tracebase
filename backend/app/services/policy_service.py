@@ -131,7 +131,8 @@ class PolicyService:
             retention_periods=policy_data["retention_periods"],
             is_active=True,
             created_at=existing_policy.created_at,
-            updated_at=datetime.utcnow()
+            from datetime import UTC
+            updated_at=datetime.now(UTC)
         )
 
         # Update in database

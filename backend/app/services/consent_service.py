@@ -60,7 +60,8 @@ class ConsentService:
                 status="pending_anchor",
                 proof_hash=f"0x{uuid.uuid4().hex}",
                 blockchain_tx_id=None,
-                created_at=datetime.utcnow(),
+                from datetime import UTC
+                created_at=datetime.now(UTC),
                 anchored_at=None,
                 revoked=False
             )
@@ -89,7 +90,8 @@ class ConsentService:
             retention_period=consent_data.get("retention_period", "indefinite"),
             status="pending_anchor",
             proof_hash=None,  # Will be set below
-            created_at=datetime.utcnow(),
+            from datetime import UTC
+            created_at=datetime.now(UTC),
             expires_at=expires_at
         )
         
@@ -132,7 +134,8 @@ class ConsentService:
         consent_data = result.data[0]
         
         # Update the record
-        now = datetime.utcnow()
+        from datetime import UTC
+        now = datetime.now(UTC)
         update_data = {
             "status": "revoked",
             "revoked": True,
@@ -204,7 +207,8 @@ class ConsentService:
         consent_ids = [record["consent_id"] for record in result.data]
 
         # Update all consents
-        now = datetime.utcnow()
+        from datetime import UTC
+        now = datetime.now(UTC)
         update_data = {
             "status": "revoked",
             "revoked": True,
@@ -255,8 +259,9 @@ class ConsentService:
                 proof_hash=f"0x{uuid.uuid4().hex}",
                 blockchain_tx_id="simulated_tx_" + uuid.uuid4().hex[:16],
                 merkle_path=[f"0x{uuid.uuid4().hex[:8]}", f"0x{uuid.uuid4().hex[:8]}"],
-                created_at=datetime.utcnow(),
-                anchored_at=datetime.utcnow(),
+                from datetime import UTC
+                created_at=datetime.now(UTC),
+                anchored_at=datetime.now(UTC),
                 revoked=False
             )
 
@@ -421,7 +426,8 @@ class ConsentService:
             "expired_count": 0,
             "pending_anchor_count": 0,
             "details_by_user": {},
-            "verified_at": datetime.utcnow().isoformat()
+            from datetime import UTC
+            "verified_at": datetime.now(UTC).isoformat()
         }
         
         for user_id in user_ids:
@@ -454,7 +460,8 @@ class ConsentService:
                 
                 for consent in consents:
                     # Skip expired consents
-                    if consent.expires_at and consent.expires_at < datetime.utcnow():
+                    from datetime import UTC
+                    if consent.expires_at and consent.expires_at < datetime.now(UTC):
                         continue
                     
                     # Add purposes and data types covered by this consent
@@ -513,7 +520,8 @@ class ConsentService:
                 "available_purposes": ["ml_training", "analytics", "product_improvement"],
                 "available_data_types": ["chat_messages", "user_profile", "usage_data"],
                 "retention_periods": ["1_year", "2_years"],
-                "created_at": datetime.utcnow().isoformat(),
+                from datetime import UTC
+                "created_at": datetime.now(UTC).isoformat(),
                 "is_active": True
             }
 
@@ -538,7 +546,8 @@ class ConsentService:
         if not retention_period or retention_period == "indefinite":
             return None
         
-        now = datetime.utcnow()
+        from datetime import UTC
+        now = datetime.now(UTC)
         
         if retention_period == "30_days":
             return now + timedelta(days=30)
@@ -607,7 +616,8 @@ class ConsentService:
                     "status": "anchored",
                     "blockchain_tx_id": anchor_result["tx_id"],
                     "merkle_path": serialized_proof,
-                    "anchored_at": datetime.utcnow().isoformat()
+                    from datetime import UTC
+                    "anchored_at": datetime.now(UTC).isoformat()
                 }
                 
                 self.supabase.table("consent_records") \
