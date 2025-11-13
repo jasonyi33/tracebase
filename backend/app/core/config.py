@@ -3,12 +3,16 @@ from pydantic import ValidationInfo, field_validator
 from typing import List, Optional
 import os
 
+
 class Settings(BaseSettings):
     # Application settings
     PROJECT_NAME: str = "Tracebase"
     API_V1_STR: str = "/api/v1"
     DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> feature/midnight-merge
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
 
     # CORS settings
@@ -16,6 +20,7 @@ class Settings(BaseSettings):
 
     @field_validator("CORS_ORIGINS")
     @classmethod
+<<<<<<< HEAD
 =======
 
     # CORS settings
@@ -48,6 +53,10 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [origin.strip() for origin in v.split(",")] if v else []
         return v
+=======
+    def parse_cors_origins(cls, v, info: ValidationInfo):
+        return [origin.strip() for origin in v.split(",")] if v else []
+>>>>>>> feature/midnight-merge
 
     # Security settings
     SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")
@@ -71,6 +80,8 @@ class Settings(BaseSettings):
     # Midnight RPC Configuration
     MIDNIGHT_RPC_URL: Optional[str] = os.getenv("MIDNIGHT_RPC_URL", "https://rpc.ankr.com/midnight_testnet")
     MIDNIGHT_PRIVATE_KEY: Optional[str] = os.getenv("MIDNIGHT_PRIVATE_KEY", "")
+    # expose chain id to avoid hard-coded values during signing
+    MIDNIGHT_CHAIN_ID: int = int(os.getenv("MIDNIGHT_CHAIN_ID", "0"))
 
     # Gas Configuration
     MIDNIGHT_GAS_PRICE: int = int(os.getenv("MIDNIGHT_GAS_PRICE", "20000000000"))
@@ -130,6 +141,15 @@ class Settings(BaseSettings):
             if not (v.startswith("http://") or v.startswith("https://")):
                 raise ValueError("MIDNIGHT_RPC_URL must be a valid HTTP or HTTPS URL")
 
+        return v
+
+    @field_validator("MIDNIGHT_CHAIN_ID")
+    @classmethod
+    def validate_midnight_chain_id(cls, v, info: ValidationInfo):
+        """Validate chain id when using real blockchain"""
+        use_mock = info.data.get("USE_MOCK_BLOCKCHAIN", True)
+        if not use_mock and (not isinstance(v, int) or v <= 0):
+            raise ValueError("MIDNIGHT_CHAIN_ID must be a positive integer when USE_MOCK_BLOCKCHAIN=false.")
         return v
 
     model_config = {
