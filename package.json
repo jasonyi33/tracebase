@@ -4,7 +4,7 @@
     "@types/axios": "^0.9.36",
     "@types/uuid": "^10.0.0",
     "eslint": "^9.39.1",
-    "husky": "^8.0.0"
+    "husky": "^9.1.7"
   },
   "scripts": {
     "prepare": "husky install",
