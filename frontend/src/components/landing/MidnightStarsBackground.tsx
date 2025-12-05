@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
 interface Star {
@@ -14,8 +14,16 @@ const MidnightStarsBackground = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const starsRef = useRef<Star[]>([]);
   const animationFrameRef = useRef<number | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+    return () => setMounted(false);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -41,16 +49,16 @@ const MidnightStarsBackground = () => {
     // Generate stars
     const generateStars = () => {
       const stars: Star[] = [];
-      const numStars = 150; // Good balance of stars
+      const numStars = 200; // More stars for better effect
 
       for (let i = 0; i < numStars; i++) {
         stars.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          size: Math.random() * 1 + 0.4, // Size between 0.4 and 1.4
-          opacity: Math.random() * 0.25 + 0.15, // Visible but subtle: 0.15 to 0.4
-          twinkleSpeed: Math.random() * 0.0015 + 0.0008,
-          twinkleOffset: Math.random() * Math.PI * 2,
+          size: Math.random() * 1.2 + 0.4, // Slightly smaller: 0.4 to 1.6
+          opacity: Math.random() * 0.25 + 0.15, // Dimmer base: 0.15 to 0.4
+          twinkleSpeed: Math.random() * 0.05 + 0.02, // Faster for visible twinkle
+          twinkleOffset: Math.random() * Math.PI * 2, // Random phase offset
         });
       }
 
@@ -82,12 +90,12 @@ const MidnightStarsBackground = () => {
       });
     };
 
-    // Create shooting stars occasionally
+    // Create shooting stars more frequently - 1-2 visible at a time
     const shootingStarInterval = setInterval(() => {
-      if (Math.random() > 0.85) { // 15% chance - occasional
+      if (Math.random() > 0.7) { // 30% chance
         createShootingStar();
       }
-    }, 4000);
+    }, 3000);
 
     // Animation loop
     let time = 0;
@@ -97,21 +105,25 @@ const MidnightStarsBackground = () => {
 
       time += 1;
 
-      // Draw stars with gentle twinkling effect
+      // Draw stars with beautiful twinkling effect
       starsRef.current.forEach((star) => {
+        // Create smooth twinkling using sine wave
         const twinkle = Math.sin(time * star.twinkleSpeed + star.twinkleOffset);
-        const currentOpacity = star.opacity + twinkle * 0.12; // Gentle twinkle
+        // Add secondary slower twinkle for more complex pattern
+        const slowTwinkle = Math.sin(time * star.twinkleSpeed * 0.3 + star.twinkleOffset * 1.5);
+        const currentOpacity = star.opacity + (twinkle * 0.2) + (slowTwinkle * 0.15); // Noticeable twinkle range
 
         ctx.beginPath();
         ctx.arc(star.x / window.devicePixelRatio, star.y / window.devicePixelRatio, star.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, Math.min(1, currentOpacity))})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.05, Math.min(0.8, currentOpacity))})`;
         ctx.fill();
 
-        // Add very subtle glow for slightly larger stars
-        if (star.size > 1) {
+        // Add subtle glow that pulses with twinkle for larger stars
+        if (star.size > 0.9) {
+          const glowIntensity = Math.max(0, Math.min(0.3, currentOpacity * 0.5));
           ctx.beginPath();
           ctx.arc(star.x / window.devicePixelRatio, star.y / window.devicePixelRatio, star.size + 1, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(200, 200, 255, ${currentOpacity * 0.15})`;
+          ctx.fillStyle = `rgba(200, 210, 230, ${glowIntensity})`;
           ctx.fill();
         }
       });
@@ -160,10 +172,13 @@ const MidnightStarsBackground = () => {
       window.removeEventListener('resize', updateCanvasSize);
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
       }
       clearInterval(shootingStarInterval);
+      // Clear stars on unmount
+      starsRef.current = [];
     };
-  }, []);
+  }, [mounted]);
 
   return (
     <>
@@ -171,7 +186,7 @@ const MidnightStarsBackground = () => {
       <div
         className="fixed inset-0 z-0"
         style={{
-          background: 'radial-gradient(ellipse at top, rgba(99, 102, 241, 0.08) 0%, rgba(10, 10, 15, 1) 55%, rgba(0, 0, 0, 1) 100%)',
+          background: 'radial-gradient(ellipse at top, rgba(99, 102, 241, 0.08) 0%, rgba(10, 10, 15, 1) 50%, rgba(10, 10, 15, 1) 100%)',
         }}
       />
 

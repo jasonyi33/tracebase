@@ -3,22 +3,17 @@ import { Link } from 'react-router-dom';
 const Hero = () => {
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-6">
-      {/* Animated background - matching Login page exactly */}
+      {/* Background using exact dashboard colors - NO ORBS */}
       <div className="absolute inset-0 z-0">
-        {/* Base gradient */}
+        {/* Base gradient - exact copy from Dashboard */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#0a0a0f] via-[#0f0f1a] to-[#0a0a0f]"></div>
 
-        {/* Subtle grid pattern */}
+        {/* Subtle grid pattern - exact copy from Dashboard */}
         <div className="absolute inset-0 opacity-[0.02]" style={{
           backgroundImage: `linear-gradient(rgba(147, 51, 234, 0.1) 1px, transparent 1px),
                            linear-gradient(90deg, rgba(147, 51, 234, 0.1) 1px, transparent 1px)`,
           backgroundSize: '50px 50px'
         }}></div>
-
-        {/* Sophisticated color accents */}
-        <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-violet-500/5 blur-[120px] rounded-full"></div>
-        <div className="absolute bottom-0 left-1/3 w-[500px] h-[500px] bg-blue-500/5 blur-[100px] rounded-full"></div>
-        <div className="absolute top-1/2 right-0 w-[400px] h-[400px] bg-indigo-500/5 blur-[80px] rounded-full"></div>
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto">
@@ -80,8 +75,8 @@ const Hero = () => {
             </a>
           </div>
 
-          {/* Quick stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-16 max-w-3xl mx-auto border-t border-white/[0.08] mt-16 animate-slide-up" style={{ animationDelay: '0.3s' }}>
+          {/* Quick stats - NO BORDER DIVIDER */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-16 max-w-3xl mx-auto mt-16 animate-slide-up" style={{ animationDelay: '0.3s' }}>
             <div>
               <div className="text-4xl font-bold text-white mb-2 tracking-tight" style={{
                 fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',

@@ -4,8 +4,8 @@ import { motion } from 'framer-motion';
 const NewHero = () => {
   return (
     <div className="relative min-h-screen flex items-center justify-center px-6 py-20">
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.08] backdrop-blur-xl bg-[#0a0a0f]/80">
+      {/* Navigation - NO BORDER */}
+      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-[#0a0a0f]/80">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
@@ -134,12 +134,12 @@ const NewHero = () => {
             </a>
           </motion.div>
 
-          {/* Quick stats */}
+          {/* Quick stats - NO BORDER DIVIDER */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-16 max-w-3xl mx-auto border-t border-white/[0.08] mt-16"
+            className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-16 max-w-3xl mx-auto mt-16"
           >
             <div>
               <div className="text-4xl font-bold text-white mb-2 tracking-tight" style={{

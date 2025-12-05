@@ -1,0 +1,84 @@
+# Code Owners for Tracebase
+# These owners will be automatically requested for review when someone opens a pull request
+# Documentation: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Global fallback - requires review from at least one maintainer
+* @tracebase/maintainers
+
+# Documentation
+/docs/ @tracebase/docs-team
+*.md @tracebase/docs-team
+/README.md @tracebase/maintainers @tracebase/docs-team
+
+# Core project files
+/LICENSE @tracebase/maintainers
+/CONTRIBUTING.md @tracebase/maintainers
+/CODE_OF_CONDUCT.md @tracebase/maintainers
+/SECURITY.md @tracebase/maintainers @tracebase/security-team
+/CHANGELOG.md @tracebase/maintainers
+
+# Backend (Python/FastAPI)
+/backend/ @tracebase/backend-team
+/backend/app/api/ @tracebase/backend-team @tracebase/api-team
+/backend/app/services/ @tracebase/backend-team
+/backend/app/models/ @tracebase/backend-team
+/backend/tests/ @tracebase/backend-team @tracebase/qa-team
+/backend/alembic/ @tracebase/backend-team @tracebase/database-team
+/backend/requirements.txt @tracebase/backend-team
+/backend/pyproject.toml @tracebase/backend-team
+
+# Frontend (React/TypeScript)
+/frontend/ @tracebase/frontend-team
+/frontend/src/components/ @tracebase/frontend-team @tracebase/ui-team
+/frontend/src/pages/ @tracebase/frontend-team
+/frontend/src/api/ @tracebase/frontend-team @tracebase/api-team
+/frontend/tests/ @tracebase/frontend-team @tracebase/qa-team
+/frontend/package.json @tracebase/frontend-team
+
+# SDK (TypeScript)
+/sdk/ @tracebase/sdk-team
+/sdk/src/ @tracebase/sdk-team
+/sdk/tests/ @tracebase/sdk-team @tracebase/qa-team
+/sdk/docs/ @tracebase/sdk-team @tracebase/docs-team
+/sdk/package.json @tracebase/sdk-team
+
+# Blockchain integration
+/backend/app/services/*blockchain* @tracebase/backend-team @tracebase/blockchain-team
+/backend/app/services/midnight* @tracebase/backend-team @tracebase/blockchain-team
+/contracts/ @tracebase/blockchain-team
+
+# CI/CD and DevOps
+/.github/ @tracebase/devops-team
+/.github/workflows/ @tracebase/devops-team @tracebase/maintainers
+/docker-compose.yml @tracebase/devops-team
+/Dockerfile @tracebase/devops-team
+/backend/Dockerfile @tracebase/devops-team @tracebase/backend-team
+/frontend/Dockerfile @tracebase/devops-team @tracebase/frontend-team
+/railway.json @tracebase/devops-team
+
+# Security
+/SECURITY.md @tracebase/security-team @tracebase/maintainers
+/.github/dependabot.yml @tracebase/security-team @tracebase/devops-team
+/.github/workflows/codeql.yml @tracebase/security-team @tracebase/devops-team
+/backend/app/core/security* @tracebase/security-team @tracebase/backend-team
+
+# Configuration
+/.editorconfig @tracebase/maintainers
+/.prettierrc @tracebase/frontend-team @tracebase/sdk-team
+/.pre-commit-config.yaml @tracebase/maintainers @tracebase/devops-team
+/pyproject.toml @tracebase/backend-team
+/backend/pyproject.toml @tracebase/backend-team
+
+# API specification
+/api-contract.yaml @tracebase/api-team @tracebase/backend-team @tracebase/docs-team
+
+# Database
+/backend/app/models/ @tracebase/database-team @tracebase/backend-team
+/backend/alembic/ @tracebase/database-team @tracebase/backend-team
+
+# Testing
+**/tests/ @tracebase/qa-team
+**/*.test.* @tracebase/qa-team
+**/*.spec.* @tracebase/qa-team
+/backend/pytest.ini @tracebase/qa-team @tracebase/backend-team
+/frontend/playwright.config.ts @tracebase/qa-team @tracebase/frontend-team

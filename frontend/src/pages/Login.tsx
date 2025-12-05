@@ -93,8 +93,8 @@ const Login = () => {
           {/* Logo and header */}
           <div>
             <div className="inline-flex items-center gap-3 mb-20">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-xl shadow-violet-500/30 backdrop-blur-sm">
-                <span className="text-white font-bold text-2xl">T</span>
+                <div className="w-14 h-14 flex items-center justify-center">
+                <img src="/logo.png" alt="Tracebase" className="w-14 h-14 rounded-2xl" />
               </div>
               <h1 className="text-4xl font-bold text-white tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
                 Tracebase
@@ -107,22 +107,22 @@ const Login = () => {
                 <div className="inline-block">
                   <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 backdrop-blur-sm">
                     <div className="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></div>
-                    <span className="text-violet-300 text-sm font-medium tracking-wider uppercase">
-                      Blockchain-Verified Consent
+                    <span className="text-violet-300 text-sm font-medium tracking-wider">
+                      blockchain-verified consent
                     </span>
                   </div>
                 </div>
 
                 <h2 className="text-5xl xl:text-6xl font-bold text-white leading-[1.1] tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.04em' }}>
-                  The Future of
+                  the future of
                   <br />
                   <span className="animate-gradient bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-[length:200%_auto] bg-clip-text text-transparent">
-                    AI Compliance
+                    AI compliance
                   </span>
                 </h2>
 
                 <p className="text-xl text-white/70 leading-relaxed tracking-tight max-w-xl">
-                  Build trust with your users. Collect, verify, and prove consent with immutable blockchain anchoring on Midnight.
+                  build trust with your users. collect, verify, and prove consent with immutable blockchain anchoring on midnight.
                 </p>
               </div>
 
@@ -133,7 +133,7 @@ const Login = () => {
                     {"<200ms"}
                   </div>
                   <div className="text-sm text-white/60 tracking-tight">
-                    API Response
+                    API response
                   </div>
                 </div>
                 <div>
@@ -141,7 +141,7 @@ const Login = () => {
                     {"<50KB"}
                   </div>
                   <div className="text-sm text-white/60 tracking-tight">
-                    SDK Bundle
+                    SDK bundle
                   </div>
                 </div>
                 <div>
@@ -149,7 +149,7 @@ const Login = () => {
                     100%
                   </div>
                   <div className="text-sm text-white/60 tracking-tight">
-                    CCPA Ready
+                    CCPA ready
                   </div>
                 </div>
               </div>
@@ -164,8 +164,8 @@ const Login = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
                   ),
-                  title: 'Immutable Blockchain Proof',
-                  description: 'Every consent anchored to Midnight with cryptographic verification'
+                  title: 'immutable blockchain proof',
+                  description: 'every consent anchored to midnight with cryptographic verification'
                 },
                 {
                   icon: (
@@ -173,8 +173,8 @@ const Login = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                   ),
-                  title: 'Drop-in JavaScript SDK',
-                  description: 'Integrate consent collection in under 10 minutes'
+                  title: 'drop-in javascript SDK',
+                  description: 'integrate consent collection in under 10 minutes'
                 },
                 {
                   icon: (
@@ -182,8 +182,8 @@ const Login = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
                   ),
-                  title: 'Real-Time Dashboard',
-                  description: 'Monitor consent rates and compliance in one place'
+                  title: 'real-time dashboard',
+                  description: 'monitor consent rates and compliance in one place'
                 }
               ].map((feature, idx) => (
                 <div key={idx} className="flex gap-4 items-start group">
@@ -205,10 +205,10 @@ const Login = () => {
 
           {/* Trust badges */}
           <div className="space-y-4 pt-8 border-t border-white/[0.08]">
-            <div className="flex items-center gap-4 text-white/60 text-sm">
+              <div className="flex items-center gap-4 text-white/60 text-sm">
               <div className="flex items-center gap-2 tracking-tight">
                 <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/50"></div>
-                <span>All systems operational</span>
+                <span>all systems operational</span>
               </div>
             </div>
             <div className="flex items-center gap-8 text-white/50 text-xs">
@@ -240,15 +240,15 @@ const Login = () => {
             {/* Mobile logo (hidden on desktop) */}
             <div className="lg:hidden text-center mb-12">
               <div className="inline-flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
-                  <span className="text-white font-bold text-2xl">T</span>
-                </div>
+                <div className="w-12 h-12 flex items-center justify-center">
+                    <img src="/logo.png" alt="Tracebase" className="w-12 h-12 rounded-xl" />
+                  </div>
                 <h1 className="text-3xl font-bold text-white tracking-tight">
                   Tracebase
                 </h1>
               </div>
               <p className="text-white/70 text-base tracking-tight">
-                Blockchain-verified consent management
+                blockchain-verified consent management
               </p>
             </div>
 
@@ -262,10 +262,10 @@ const Login = () => {
               <div className="relative z-10">
                 <div className="mb-10">
                   <h2 className="text-3xl font-bold text-white mb-3 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.02em' }}>
-                    Welcome back
+                    welcome back
                   </h2>
                   <p className="text-white/70 text-base tracking-tight">
-                    Sign in to access your dashboard
+                    sign in to access your dashboard
                   </p>
                 </div>
 
@@ -279,7 +279,7 @@ const Login = () => {
                     </div>
                     <div className="flex-1">
                       <p className="text-violet-300 text-base font-semibold mb-3 tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', letterSpacing: '-0.01em' }}>
-                        Demo Account Credentials
+                        demo account credentials
                       </p>
                       <div className="space-y-2">
                         <div className="flex items-center gap-3">
@@ -312,8 +312,8 @@ const Login = () => {
                   )}
 
                   <div>
-                    <label htmlFor="email" className="block text-sm font-semibold text-white/80 mb-3 uppercase tracking-wider" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
-                      Email address
+                      <label htmlFor="email" className="block text-sm font-semibold text-white/80 mb-3 tracking-wider" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                      email address
                     </label>
                     <input
                       id="email"
@@ -346,8 +346,8 @@ const Login = () => {
                   </div>
 
                   <div>
-                    <label htmlFor="password" className="block text-sm font-semibold text-white/80 mb-3 uppercase tracking-wider" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
-                      Password
+                      <label htmlFor="password" className="block text-sm font-semibold text-white/80 mb-3 tracking-wider" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>
+                      password
                     </label>
                     <input
                       id="password"
@@ -380,15 +380,15 @@ const Login = () => {
                   </div>
 
                   <div className="flex items-center justify-between text-sm">
-                    <label className="flex items-center text-white/70 cursor-pointer tracking-tight hover:text-white/80 transition-colors">
+                      <label className="flex items-center text-white/70 cursor-pointer tracking-tight hover:text-white/80 transition-colors">
                       <input
                         type="checkbox"
                         className="w-4 h-4 rounded border-white/20 bg-white/[0.02] text-violet-500 focus:ring-violet-500 focus:ring-offset-0"
                       />
-                      <span className="ml-2.5">Remember me</span>
+                      <span className="ml-2.5">remember me</span>
                     </label>
                     <a href="#" className="text-violet-400 hover:text-violet-300 transition-colors tracking-tight font-medium">
-                      Forgot password?
+                      forgot password?
                     </a>
                   </div>
 
@@ -400,17 +400,17 @@ const Login = () => {
                   >
                     <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
                     <div className="relative flex items-center justify-center gap-2">
-                      {isLoading ? (
+                          {isLoading ? (
                         <>
                           <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                           </svg>
-                          <span>Signing in...</span>
+                          <span>signing in...</span>
                         </>
                       ) : (
                         <>
-                          <span>Sign in to Dashboard</span>
+                          <span>sign in to dashboard</span>
                           <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                           </svg>
@@ -422,9 +422,9 @@ const Login = () => {
 
                 <div className="mt-10 pt-8 border-t border-white/[0.08]">
                   <p className="text-center text-white/70 text-sm tracking-tight">
-                    Need access?{' '}
+                    need access?{' '}
                     <a href="mailto:contact@tracebase.io" className="text-violet-400 hover:text-violet-300 font-semibold transition-colors">
-                      Contact sales
+                      contact sales
                     </a>
                   </p>
                 </div>
@@ -432,12 +432,12 @@ const Login = () => {
             </div>
 
             {/* Security note */}
-            <div className="mt-8 text-center">
+              <div className="mt-8 text-center">
               <p className="text-white/50 text-xs flex items-center justify-center gap-2 tracking-tight">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                 </svg>
-                Secure authentication powered by Supabase
+                secure authentication powered by supabase
               </p>
             </div>
           </div>

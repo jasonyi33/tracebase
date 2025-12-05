@@ -2,46 +2,47 @@ import { motion } from 'framer-motion';
 import { Check, X, Zap, Shield, TrendingUp } from 'lucide-react';
 
 const ComparisonSection = () => {
+
   const features = [
     {
-      category: 'Integration',
+      category: 'integration',
       items: [
-        { name: 'Setup Time', tracebase: '< 5 minutes', onetrust: '2-4 weeks', datagrail: '1-2 weeks' },
-        { name: 'Code Required', tracebase: '3 lines', onetrust: 'Heavy SDK', datagrail: 'Heavy SDK' },
-        { name: 'SDK Size', tracebase: '< 10KB', onetrust: '~150KB', datagrail: '~200KB' },
+        { name: 'setup time', tracebase: '< 5 minutes', onetrust: '2-4 weeks', datagrail: '1-2 weeks' },
+        { name: 'code required', tracebase: '3 lines', onetrust: 'heavy sdk', datagrail: 'heavy sdk' },
+        { name: 'sdk size', tracebase: '< 10kb', onetrust: '~150kb', datagrail: '~200kb' },
       ],
     },
     {
-      category: 'Capabilities',
+      category: 'capabilities',
       items: [
-        { name: 'Blockchain Verification', tracebase: true, onetrust: false, datagrail: false },
-        { name: 'Public Proof URLs', tracebase: true, onetrust: false, datagrail: false },
-        { name: 'Granular Purposes', tracebase: true, onetrust: true, datagrail: true },
-        { name: 'Dataset Verification API', tracebase: true, onetrust: false, datagrail: false },
-        { name: 'Offline Queue', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'blockchain verification', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'public proof urls', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'granular purposes', tracebase: true, onetrust: true, datagrail: true },
+        { name: 'dataset verification api', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'offline queue', tracebase: true, onetrust: false, datagrail: false },
       ],
     },
     {
-      category: 'Performance',
+      category: 'performance',
       items: [
-        { name: 'API Latency', tracebase: '< 200ms', onetrust: '~800ms', datagrail: '~1.2s' },
-        { name: 'Blockchain Anchoring', tracebase: '< 15 min', onetrust: 'N/A', datagrail: 'N/A' },
-        { name: 'Uptime SLA', tracebase: '99.99%', onetrust: '99.9%', datagrail: '99.5%' },
+        { name: 'API latency', tracebase: '< 200ms', onetrust: '~800ms', datagrail: '~1.2s' },
+        { name: 'blockchain anchoring', tracebase: '< 15 min', onetrust: 'n/a', datagrail: 'n/a' },
+        { name: 'uptime sla', tracebase: '99.99%', onetrust: '99.9%', datagrail: '99.5%' },
       ],
     },
     {
-      category: 'Pricing',
+      category: 'pricing',
       items: [
-        { name: 'Starting Price', tracebase: '$0/month', onetrust: '$5K/year', datagrail: '$10K/year' },
-        { name: 'Pay As You Grow', tracebase: true, onetrust: false, datagrail: false },
-        { name: 'Free Tier', tracebase: '10K consents/mo', onetrust: false, datagrail: false },
+        { name: 'starting price', tracebase: '$0/month', onetrust: '$5k/year', datagrail: '$10k/year' },
+        { name: 'pay as you grow', tracebase: true, onetrust: false, datagrail: false },
+        { name: 'free tier', tracebase: '10k consents/mo', onetrust: false, datagrail: false },
       ],
     },
   ];
 
   return (
-    <section className="relative py-16 overflow-hidden">
-      <div className="relative w-full max-w-[1400px] mx-auto px-6">
+    <section className="relative py-20 overflow-hidden">
+      <div className="relative w-full max-w-7xl mx-auto px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -52,13 +53,19 @@ const ComparisonSection = () => {
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-4">
             <TrendingUp className="w-3.5 h-3.5 text-violet-400" />
-            <span className="text-sm text-gray-400">why tracebase</span>
+            <span className="text-sm text-gray-400">why Tracebase</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            built for ai companies, not enterprises
+          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4" style={{
+            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+            fontWeight: 700,
+            letterSpacing: '-0.04em'
+          }}>
+            built for AI companies, not enterprises
           </h2>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-            traditional consent tools are designed for websites and cookie banners. tracebase is purpose-built for ai training data and data marketplaces.
+          <p className="text-lg text-gray-400 max-w-2xl mx-auto" style={{
+            fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif'
+          }}>
+            traditional consent tools are designed for websites and cookie banners. Tracebase is purpose-built for AI training data and data marketplaces.
           </p>
         </motion.div>
 
@@ -83,7 +90,7 @@ const ComparisonSection = () => {
               </div>
               <div className="flex items-center gap-2 mb-1">
                 <Shield className="w-5 h-5 text-white" />
-                <h3 className="text-base font-bold text-white">tracebase</h3>
+                <h3 className="text-base font-bold text-white">Tracebase</h3>
               </div>
               <p className="text-xs text-white/80">blockchain-verified</p>
             </div>
@@ -100,7 +107,7 @@ const ComparisonSection = () => {
           {/* Feature Rows by Category */}
           {features.map((category, catIndex) => (
             <div key={catIndex} className="mb-6">
-              <h4 className="text-xs font-semibold text-violet-400 uppercase tracking-wider mb-3 px-4">
+              <h4 className="text-xs font-semibold text-violet-400 tracking-wider mb-3 px-4">
                 {category.category}
               </h4>
               {category.items.map((item, itemIndex) => (
@@ -113,7 +120,7 @@ const ComparisonSection = () => {
                   className="grid grid-cols-4 gap-3 mb-3"
                 >
                   <div className="p-4 rounded-lg bg-[#1a1a2e]/20 backdrop-blur-xl border border-white/5 flex items-center">
-                    <span className="text-sm text-gray-400">{item.name.toLowerCase()}</span>
+                    <span className="text-sm text-gray-400">{item.name}</span>
                   </div>
                   <div className="p-4 rounded-lg bg-violet-500/10 backdrop-blur-xl border border-violet-500/20 flex items-center justify-center">
                     {typeof item.tracebase === 'boolean' ? (

@@ -66,12 +66,10 @@ const Sidebar = () => {
           {/* Logo area with toggle button */}
           <div className="h-16 flex items-center justify-between px-4 border-b border-dark-100/10">
             {isExpanded && (
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center">
-                  <span className="text-white font-bold text-sm" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}>TB</span>
-                </div>
+              <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <img src="/logo.png" alt="Tracebase" className="w-8 h-8 object-contain rounded-md" />
                 <span className="text-white font-bold text-lg tracking-tight" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.02em' }}>Tracebase</span>
-              </div>
+              </Link>
             )}
             <button
               onClick={() => setIsLocked(!isLocked)}

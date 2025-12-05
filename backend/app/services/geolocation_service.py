@@ -26,7 +26,8 @@ class GeolocationCache:
         if ip_hash in self._cache:
             cached = self._cache[ip_hash]
             # Check if cache is still valid
-            if datetime.utcnow() < cached["expires_at"]:
+            from datetime import UTC
+            if datetime.now(UTC) < cached["expires_at"]:
                 return cached["result"]
             else:
                 # Remove expired entry
@@ -37,7 +38,8 @@ class GeolocationCache:
         """Cache result for IP hash."""
         self._cache[ip_hash] = {
             "result": result,
-            "expires_at": datetime.utcnow() + timedelta(hours=self._ttl_hours)
+            from datetime import UTC
+            "expires_at": datetime.now(UTC) + timedelta(hours=self._ttl_hours)
         }
 
     def clear(self):

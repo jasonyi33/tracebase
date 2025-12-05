@@ -14,14 +14,14 @@ const LiveDataFlowDiagram = () => {
   const [packets, setPackets] = useState<DataPacket[]>([]);
   const [activeNode, setActiveNode] = useState(0);
 
-  // Node definitions with percentage-based positioning for responsive layout
+  // Node definitions with responsive spacing (percentages of container)
   const nodes = [
     { id: 0, label: 'user sdk', x: 8, y: 50, icon: Lock, color: '#8b5cf6' },
-    { id: 1, label: 'api gateway', x: 24, y: 50, icon: Zap, color: '#6366f1' },
-    { id: 2, label: 'hash service', x: 48, y: 30, icon: Shield, color: '#3b82f6' },
-    { id: 3, label: 'merkle tree', x: 48, y: 70, icon: GitBranch, color: '#06b6d4' },
-    { id: 4, label: 'blockchain', x: 72, y: 50, icon: Database, color: '#a855f7' },
-    { id: 5, label: 'verified', x: 92, y: 50, icon: Check, color: '#10b981' },
+    { id: 1, label: 'api gateway', x: 25, y: 50, icon: Zap, color: '#6366f1' },
+    { id: 2, label: 'hash service', x: 45, y: 30, icon: Shield, color: '#3b82f6' },
+    { id: 3, label: 'merkle tree', x: 45, y: 70, icon: GitBranch, color: '#06b6d4' },
+    { id: 4, label: 'blockchain', x: 70, y: 50, icon: Database, color: '#a855f7' },
+    { id: 5, label: 'verified', x: 90, y: 50, icon: Check, color: '#10b981' },
   ];
 
   // Connection paths
@@ -96,30 +96,24 @@ const LiveDataFlowDiagram = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Update canvas size to match container
-    const updateCanvasSize = () => {
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * window.devicePixelRatio;
-      canvas.height = rect.height * window.devicePixelRatio;
-      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-    };
-
-    updateCanvasSize();
-    window.addEventListener('resize', updateCanvasSize);
+    // Get canvas dimensions
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
 
     const animate = () => {
-      const rect = canvas.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Draw connection lines with glow
       connections.forEach(({ from, to }) => {
         const fromNode = nodes[from];
         const toNode = nodes[to];
 
-        const fromX = (fromNode.x / 100) * rect.width;
-        const fromY = (fromNode.y / 100) * rect.height;
-        const toX = (toNode.x / 100) * rect.width;
-        const toY = (toNode.y / 100) * rect.height;
+        // Convert percentage to pixels
+        const fromX = (fromNode.x / 100) * canvas.width;
+        const fromY = (fromNode.y / 100) * canvas.height;
+        const toX = (toNode.x / 100) * canvas.width;
+        const toY = (toNode.y / 100) * canvas.height;
 
         ctx.strokeStyle = '#8b5cf6';
         ctx.lineWidth = 2;
@@ -139,10 +133,10 @@ const LiveDataFlowDiagram = () => {
         const fromNode = nodes[packet.fromNode];
         const toNode = nodes[packet.toNode];
 
-        const fromX = (fromNode.x / 100) * rect.width;
-        const fromY = (fromNode.y / 100) * rect.height;
-        const toX = (toNode.x / 100) * rect.width;
-        const toY = (toNode.y / 100) * rect.height;
+        const fromX = (fromNode.x / 100) * canvas.width;
+        const fromY = (fromNode.y / 100) * canvas.height;
+        const toX = (toNode.x / 100) * canvas.width;
+        const toY = (toNode.y / 100) * canvas.height;
 
         const x = fromX + (toX - fromX) * packet.progress;
         const y = fromY + (toY - fromY) * packet.progress;
@@ -160,15 +154,11 @@ const LiveDataFlowDiagram = () => {
     };
 
     animate();
-
-    return () => {
-      window.removeEventListener('resize', updateCanvasSize);
-    };
   }, [packets]);
 
   return (
     <section className="relative py-16 overflow-hidden">
-      <div className="relative w-full max-w-[1400px] mx-auto px-6">
+      <div className="relative w-full max-w-7xl mx-auto px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -190,11 +180,11 @@ const LiveDataFlowDiagram = () => {
         </motion.div>
 
         {/* Diagram Container */}
-        <div className="relative w-full h-[600px] rounded-2xl bg-gradient-to-br from-violet-900/5 via-purple-900/5 to-indigo-900/5 backdrop-blur-xl border border-white/10 overflow-hidden">
+        <div className="relative h-[600px] rounded-2xl bg-gradient-to-br from-violet-900/5 via-purple-900/5 to-indigo-900/5 backdrop-blur-xl border border-white/10 p-12">
           {/* Canvas for animated connections */}
           <canvas
             ref={canvasRef}
-            className="absolute inset-0 w-full h-full"
+            className="absolute inset-0 w-full h-full rounded-2xl"
           />
 
           {/* Nodes */}
@@ -208,10 +198,10 @@ const LiveDataFlowDiagram = () => {
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: index * 0.1 }}
-                className="absolute z-10"
-                style={{ 
-                  left: `calc(${node.x}% - 56px)`, 
-                  top: `calc(${node.y}% - 56px)` 
+                className="absolute"
+                style={{
+                  left: `calc(${node.x}% - 56px)`,
+                  top: `calc(${node.y}% - 56px)`
                 }}
               >
                 <div
@@ -245,18 +235,18 @@ const LiveDataFlowDiagram = () => {
           })}
 
           {/* Stats Overlay */}
-          <div className="absolute bottom-6 left-6 right-6 grid grid-cols-3 gap-4 z-20">
-            <div className="p-4 rounded-xl bg-black/60 backdrop-blur-xl border border-white/10">
-              <div className="text-xs text-gray-400 mb-1">throughput</div>
-              <div className="text-2xl font-bold text-white">3.2k/sec</div>
+          <div className="absolute bottom-5 left-5 right-5 grid grid-cols-3 gap-3">
+            <div className="p-3 rounded-xl bg-black/40 backdrop-blur-xl border border-white/10">
+              <div className="text-xs text-gray-500 mb-1">throughput</div>
+              <div className="text-xl font-bold text-white">3.2k/sec</div>
             </div>
-            <div className="p-4 rounded-xl bg-black/60 backdrop-blur-xl border border-white/10">
-              <div className="text-xs text-gray-400 mb-1">avg latency</div>
-              <div className="text-2xl font-bold text-white">178ms</div>
+            <div className="p-3 rounded-xl bg-black/40 backdrop-blur-xl border border-white/10">
+              <div className="text-xs text-gray-500 mb-1">avg latency</div>
+              <div className="text-xl font-bold text-white">178ms</div>
             </div>
-            <div className="p-4 rounded-xl bg-black/60 backdrop-blur-xl border border-white/10">
-              <div className="text-xs text-gray-400 mb-1">success rate</div>
-              <div className="text-2xl font-bold text-white">99.99%</div>
+            <div className="p-3 rounded-xl bg-black/40 backdrop-blur-xl border border-white/10">
+              <div className="text-xs text-gray-500 mb-1">success rate</div>
+              <div className="text-xl font-bold text-white">99.99%</div>
             </div>
           </div>
         </div>

@@ -13,7 +13,7 @@ Test Coverage:
 
 import pytest
 from fastapi.testclient import TestClient
-from backend.main import app
+from app.main import app
 import uuid
 
 client = TestClient(app)

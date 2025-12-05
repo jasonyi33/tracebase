@@ -1,28 +1,28 @@
 const Footer = () => {
   const footerLinks = {
     product: [
-      { label: 'Features', href: '#features' },
-      { label: 'Pricing', href: '#pricing' },
-      { label: 'Documentation', href: 'https://docs.tracebase.io' },
-      { label: 'API Reference', href: 'https://docs.tracebase.io/api' }
+      { label: 'features', href: '#features' },
+      { label: 'pricing', href: '#pricing' },
+      { label: 'documentation', href: 'https://docs.tracebase.io' },
+      { label: 'api reference', href: 'https://docs.tracebase.io/api' }
     ],
     company: [
-      { label: 'About', href: '#about' },
-      { label: 'Blog', href: '#blog' },
-      { label: 'Careers', href: '#careers' },
-      { label: 'Contact', href: '#contact' }
+      { label: 'about', href: '#about' },
+      { label: 'blog', href: '#blog' },
+      { label: 'careers', href: '#careers' },
+      { label: 'contact', href: '#contact' }
     ],
     legal: [
-      { label: 'Privacy Policy', href: '#privacy' },
-      { label: 'Terms of Service', href: '#terms' },
-      { label: 'Cookie Policy', href: '#cookies' },
-      { label: 'CCPA Compliance', href: '#ccpa' }
+      { label: 'privacy policy', href: '#privacy' },
+      { label: 'terms of service', href: '#terms' },
+      { label: 'cookie policy', href: '#cookies' },
+      { label: 'CCPA compliance', href: '#ccpa' }
     ],
     developers: [
-      { label: 'GitHub', href: 'https://github.com/tracebase' },
-      { label: 'SDK Reference', href: 'https://docs.tracebase.io/sdk' },
-      { label: 'Status', href: '#status' },
-      { label: 'Changelog', href: '#changelog' }
+      { label: 'github', href: 'https://github.com/tracebase' },
+      { label: 'sdk reference', href: 'https://docs.tracebase.io/sdk' },
+      { label: 'status', href: '#status' },
+      { label: 'changelog', href: '#changelog' }
     ]
   };
 
@@ -43,8 +43,8 @@ const Footer = () => {
                 Tracebase
               </span>
             </div>
-            <p className="text-white/60 text-sm leading-relaxed mb-6">
-              Blockchain-verified consent management for AI companies.
+            <p className="text-white/60 text-sm leading-relaxed mb-6" style={{ fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif' }}>
+              blockchain-verified consent management for AI companies.
             </p>
             {/* Social links */}
             <div className="flex items-center gap-3">
@@ -83,7 +83,7 @@ const Footer = () => {
             <h3 className="text-white font-semibold mb-4 tracking-tight" style={{
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif'
             }}>
-              Product
+              product
             </h3>
             <ul className="space-y-3">
               {footerLinks.product.map((link) => (
@@ -103,7 +103,7 @@ const Footer = () => {
             <h3 className="text-white font-semibold mb-4 tracking-tight" style={{
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif'
             }}>
-              Company
+              company
             </h3>
             <ul className="space-y-3">
               {footerLinks.company.map((link) => (
@@ -123,7 +123,7 @@ const Footer = () => {
             <h3 className="text-white font-semibold mb-4 tracking-tight" style={{
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif'
             }}>
-              Legal
+              legal
             </h3>
             <ul className="space-y-3">
               {footerLinks.legal.map((link) => (
@@ -143,7 +143,7 @@ const Footer = () => {
             <h3 className="text-white font-semibold mb-4 tracking-tight" style={{
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif'
             }}>
-              Developers
+              developers
             </h3>
             <ul className="space-y-3">
               {footerLinks.developers.map((link) => (
@@ -162,12 +162,12 @@ const Footer = () => {
 
         {/* Bottom bar */}
         <div className="pt-8 border-t border-white/[0.08] flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-white/40 text-sm">
-            © {new Date().getFullYear()} Tracebase. All rights reserved.
+          <p className="text-white/40 text-sm" style={{ fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif' }}>
+            © {new Date().getFullYear()} Tracebase. all rights reserved.
           </p>
           <div className="flex items-center gap-2">
-            <span className="text-white/40 text-sm">Powered by</span>
-            <span className="text-violet-400 text-sm font-medium">Midnight Blockchain</span>
+            <span className="text-white/40 text-sm">powered by</span>
+            <span className="text-violet-400 text-sm font-medium">midnight blockchain</span>
           </div>
         </div>
       </div>
