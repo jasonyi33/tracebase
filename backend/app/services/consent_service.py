@@ -1,11 +1,12 @@
 from typing import List, Dict, Any, Optional
 import hashlib
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import asyncio
 from app.db.database import get_supabase
 from app.models.consent import ConsentRecord
 from app.services.mock_blockchain_service import MockBlockchainService
+from app.services.midnight_blockchain_service import MidnightBlockchainService
 from app.services.merkle_tree import MerkleTreeService
 from app.core.config import settings
 import logging
@@ -20,8 +21,15 @@ class ConsentService:
 
     def __init__(self):
         self.supabase = get_supabase()
-        # Use mock blockchain service for initial development
-        self.blockchain_service = MockBlockchainService()
+        
+        # Use real or mock blockchain service based on configuration
+        if settings.USE_MOCK_BLOCKCHAIN:
+            logger.info("Using MockBlockchainService for development")
+            self.blockchain_service = MockBlockchainService()
+        else:
+            logger.info("Using MidnightBlockchainService for production")
+            self.blockchain_service = MidnightBlockchainService()
+        
         self.merkle_tree = MerkleTreeService()
         self.pending_consents = []
         self.batch_anchoring_lock = asyncio.Lock()
@@ -60,8 +68,7 @@ class ConsentService:
                 status="pending_anchor",
                 proof_hash=f"0x{uuid.uuid4().hex}",
                 blockchain_tx_id=None,
-                from datetime import UTC
-                created_at=datetime.now(UTC),
+                created_at=datetime.now(timezone.utc),
                 anchored_at=None,
                 revoked=False
             )
@@ -90,8 +97,7 @@ class ConsentService:
             retention_period=consent_data.get("retention_period", "indefinite"),
             status="pending_anchor",
             proof_hash=None,  # Will be set below
-            from datetime import UTC
-            created_at=datetime.now(UTC),
+            created_at=datetime.now(timezone.utc),
             expires_at=expires_at
         )
         
@@ -134,8 +140,7 @@ class ConsentService:
         consent_data = result.data[0]
         
         # Update the record
-        from datetime import UTC
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
         update_data = {
             "status": "revoked",
             "revoked": True,
@@ -207,8 +212,7 @@ class ConsentService:
         consent_ids = [record["consent_id"] for record in result.data]
 
         # Update all consents
-        from datetime import UTC
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
         update_data = {
             "status": "revoked",
             "revoked": True,
@@ -259,9 +263,8 @@ class ConsentService:
                 proof_hash=f"0x{uuid.uuid4().hex}",
                 blockchain_tx_id="simulated_tx_" + uuid.uuid4().hex[:16],
                 merkle_path=[f"0x{uuid.uuid4().hex[:8]}", f"0x{uuid.uuid4().hex[:8]}"],
-                from datetime import UTC
-                created_at=datetime.now(UTC),
-                anchored_at=datetime.now(UTC),
+                    created_at=datetime.now(timezone.utc),
+                anchored_at=datetime.now(timezone.utc),
                 revoked=False
             )
 
@@ -426,8 +429,7 @@ class ConsentService:
             "expired_count": 0,
             "pending_anchor_count": 0,
             "details_by_user": {},
-            from datetime import UTC
-            "verified_at": datetime.now(UTC).isoformat()
+            "verified_at": datetime.now(timezone.utc).isoformat()
         }
         
         for user_id in user_ids:
@@ -460,8 +462,7 @@ class ConsentService:
                 
                 for consent in consents:
                     # Skip expired consents
-                    from datetime import UTC
-                    if consent.expires_at and consent.expires_at < datetime.now(UTC):
+                    if consent.expires_at and consent.expires_at < datetime.now(timezone.utc):
                         continue
                     
                     # Add purposes and data types covered by this consent
@@ -520,8 +521,7 @@ class ConsentService:
                 "available_purposes": ["ml_training", "analytics", "product_improvement"],
                 "available_data_types": ["chat_messages", "user_profile", "usage_data"],
                 "retention_periods": ["1_year", "2_years"],
-                from datetime import UTC
-                "created_at": datetime.now(UTC).isoformat(),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
                 "is_active": True
             }
 
@@ -546,8 +546,7 @@ class ConsentService:
         if not retention_period or retention_period == "indefinite":
             return None
         
-        from datetime import UTC
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
         
         if retention_period == "30_days":
             return now + timedelta(days=30)
@@ -594,7 +593,7 @@ class ConsentService:
         # Generate a Merkle tree
         merkle_root = self.merkle_tree.build_tree(hashes)
         if not merkle_root:
-            print("Error: Failed to build Merkle tree")
+            logger.error("Failed to build Merkle tree")
             return
         
         try:
@@ -616,8 +615,7 @@ class ConsentService:
                     "status": "anchored",
                     "blockchain_tx_id": anchor_result["tx_id"],
                     "merkle_path": serialized_proof,
-                    from datetime import UTC
-                    "anchored_at": datetime.now(UTC).isoformat()
+                            "anchored_at": datetime.now(timezone.utc).isoformat()
                 }
                 
                 self.supabase.table("consent_records") \
@@ -626,7 +624,7 @@ class ConsentService:
                     .execute()
         
         except Exception as e:
-            print(f"Error anchoring batch to blockchain: {e}")
+            logger.error("Error anchoring batch to blockchain: {e}")
             # In production, you would implement retry logic here
     
     async def _simulate_revocation_anchoring(self, consent_id: str, revocation_hash: str) -> None:

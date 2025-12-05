@@ -9,7 +9,7 @@ Handles CCPA-specific operations including:
 
 from typing import List, Dict, Any, Optional
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from app.db.database import get_supabase
 from app.core.config import settings
 import logging
@@ -100,8 +100,8 @@ class CCPAService:
 
             # Build complete export
             export_data = {
-                from datetime import UTC
-                "request_date": datetime.now(UTC).isoformat() + "Z",
+
+                "request_date": datetime.now(timezone.utc).isoformat() + "Z",
                 "user_id": user_id,
                 "user_id_hash": self._hash_user_id(user_id, company_id),
                 "company_id": company_id,
@@ -294,8 +294,8 @@ class CCPAService:
             ]
 
         return {
-            from datetime import UTC
-            "request_date": datetime.now(UTC).isoformat() + "Z",
+
+            "request_date": datetime.now(timezone.utc).isoformat() + "Z",
             "user_id": user_id,
             "user_id_hash": self._hash_user_id(user_id, company_id),
             "company_id": company_id,

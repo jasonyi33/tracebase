@@ -5,6 +5,9 @@ import os
 
 # Use our custom implementation instead of trying to import merkletools
 from app.services.custom_merkle import CustomMerkleTools as MerkleTools
+import logging
+
+logger = logging.getLogger(__name__)
 
 class MerkleTreeService:
     """
@@ -92,7 +95,7 @@ class MerkleTreeService:
             proof = self.merkle_tools.get_proof(leaf_hash)
             return proof if proof else []  # Return empty list if proof is None
         except Exception as e:
-            print(f"Error getting Merkle proof: {e}")
+            logger.error("Error getting Merkle proof: {e}")
             return []  # Return empty list on error
     
     def verify_proof(self, leaf_hash: str, proof: List[Dict[str, Any]], merkle_root: str) -> bool:
@@ -117,7 +120,7 @@ class MerkleTreeService:
         try:
             return self.merkle_tools.validate_proof(proof, leaf_hash, merkle_root)
         except Exception as e:
-            print(f"Error validating Merkle proof: {e}")
+            logger.error("Error validating Merkle proof: {e}")
             return False
     
     def proof_to_json_serializable(self, proof: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

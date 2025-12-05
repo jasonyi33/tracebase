@@ -8,7 +8,7 @@ recommend appropriate privacy regulations (GDPR, CCPA, LGPD, PIPEDA).
 import httpx
 import logging
 from typing import Dict, Any, Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import hashlib
 
 logger = logging.getLogger(__name__)
@@ -26,8 +26,8 @@ class GeolocationCache:
         if ip_hash in self._cache:
             cached = self._cache[ip_hash]
             # Check if cache is still valid
-            from datetime import UTC
-            if datetime.now(UTC) < cached["expires_at"]:
+
+            if datetime.now(timezone.utc) < cached["expires_at"]:
                 return cached["result"]
             else:
                 # Remove expired entry
@@ -38,8 +38,8 @@ class GeolocationCache:
         """Cache result for IP hash."""
         self._cache[ip_hash] = {
             "result": result,
-            from datetime import UTC
-            "expires_at": datetime.now(UTC) + timedelta(hours=self._ttl_hours)
+
+            "expires_at": datetime.now(timezone.utc) + timedelta(hours=self._ttl_hours)
         }
 
     def clear(self):

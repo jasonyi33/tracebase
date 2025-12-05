@@ -10,6 +10,9 @@ import string
 
 # Import ConsentRecord model
 from app.models.consent import ConsentRecord
+import logging
+
+logger = logging.getLogger(__name__)
 
 class MockBlockchainService:
     """
@@ -187,7 +190,7 @@ class MockBlockchainService:
             
             return limited.all()
         except Exception as e:
-            print(f"Error getting pending consents: {e}")
+            logger.error("Error getting pending consents: {e}")
             return []
     
     async def anchor_pending_consents(self, db_session=None, merkle_tree=None) -> Dict[str, Any]:
