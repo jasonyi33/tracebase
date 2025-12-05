@@ -1,5 +1,5 @@
 from typing import List, Dict, Any, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 import re
 import uuid
 import logging
@@ -131,8 +131,8 @@ class PolicyService:
             retention_periods=policy_data["retention_periods"],
             is_active=True,
             created_at=existing_policy.created_at,
-            from datetime import UTC
-            updated_at=datetime.now(UTC)
+
+            updated_at=datetime.now(timezone.utc)
         )
 
         # Update in database
