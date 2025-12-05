@@ -8,11 +8,12 @@ import { ScrollProvider } from '../contexts/ScrollContext';
 
 // Lazy load heavy components for better performance
 const ProductHero = lazy(() => import('../components/landing/ProductHero'));
-const LiveDataFlowDiagram = lazy(() => import('../components/landing/LiveDataFlowDiagram'));
-const FloatingMetrics = lazy(() => import('../components/landing/FloatingMetrics'));
-const ThreeDFeatureCards = lazy(() => import('../components/landing/ThreeDFeatureCards'));
 const ComparisonSection = lazy(() => import('../components/landing/ComparisonSection'));
 const InteractiveCodeEditor = lazy(() => import('../components/landing/InteractiveCodeEditor'));
+
+// Advanced technical components for enhanced complexity
+const DetailedHowItWorks = lazy(() => import('../components/landing/DetailedHowItWorks'));
+const InfrastructureVisualization = lazy(() => import('../components/landing/InfrastructureVisualization'));
 
 // Loading fallback component
 const LoadingSection = () => (
@@ -25,6 +26,24 @@ const LoadingSection = () => (
 );
 
 const LandingPage = () => {
+  const params = new URLSearchParams(window.location.search);
+  const safeMode = params.get('safe') === '1';
+
+  if (safeMode) {
+    return (
+      <div className="min-h-screen w-full flex flex-col items-center justify-center text-center p-8">
+        <h1 className="text-3xl md:text-5xl font-bold text-white">Tracebase</h1>
+        <p className="mt-4 text-gray-300 max-w-xl">
+          Safe mode is active. Heavy visuals are disabled to help diagnose a blank page.
+        </p>
+        <div className="mt-8 grid gap-4">
+          <a href="/?safe=0" className="text-violet-300 underline">Return to full experience</a>
+          <a href="/dashboard" className="text-violet-300 underline">Go to dashboard</a>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <ScrollProvider>
       <div className="min-h-screen overflow-x-hidden relative">
@@ -35,44 +54,41 @@ const LandingPage = () => {
         <MidnightStarsBackground />
 
         <div className="relative z-10">
-          {/* New product-focused hero with split layout */}
+          {/* Hero Section */}
           <Suspense fallback={<LoadingSection />}>
             <ProductHero />
           </Suspense>
-          
-          {/* Live animated data flow diagram */}
+
+          {/* How It Works Section */}
           <Suspense fallback={<LoadingSection />}>
-            <LiveDataFlowDiagram />
+            <DetailedHowItWorks />
           </Suspense>
-        
-        {/* Floating metrics dashboard */}
+
+          {/* Comparison Section */}
           <Suspense fallback={<LoadingSection />}>
-            <FloatingMetrics />
-          </Suspense>        {/* 3D feature cards */}
-        <Suspense fallback={<LoadingSection />}>
-          <ThreeDFeatureCards />
-        </Suspense>
-        
-        {/* Comparison vs competitors */}
-        <Suspense fallback={<LoadingSection />}>
-          <ComparisonSection />
-        </Suspense>
-        
-        {/* Interactive code editor */}
-        <Suspense fallback={<LoadingSection />}>
-          <InteractiveCodeEditor />
-        </Suspense>
-        
-        {/* Social proof/testimonials */}
-        <SocialProof />
-        
-        {/* Final CTA */}
-        <FinalCTA />
-        
-        {/* Footer */}
-        <NewFooter />
+            <ComparisonSection />
+          </Suspense>
+
+          {/* Infrastructure Section */}
+          <Suspense fallback={<LoadingSection />}>
+            <InfrastructureVisualization />
+          </Suspense>
+
+          {/* Interactive Code Editor Section */}
+          <Suspense fallback={<LoadingSection />}>
+            <InteractiveCodeEditor />
+          </Suspense>
+
+          {/* Social Proof Section */}
+          <SocialProof />
+
+          {/* Final CTA Section */}
+          <FinalCTA />
+
+          {/* Footer */}
+          <NewFooter />
+        </div>
       </div>
-    </div>
     </ScrollProvider>
   );
 };

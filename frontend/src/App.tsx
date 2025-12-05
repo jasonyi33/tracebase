@@ -19,6 +19,8 @@ import Analytics from './pages/Analytics';
 import CompanySettings from './pages/CompanySettings';
 import AccountSettings from './pages/AccountSettings';
 import ProofPage from './pages/ProofPage';
+import SDKDemo from './pages/SDKDemo';
+import SDKDocumentation from './pages/SDKDocumentation';
 
 // Import components
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -83,6 +85,8 @@ function App() {
               <Route path="settings" element={<Navigate to="/dashboard/settings/company" replace />} />
               <Route path="settings/company" element={<CompanySettings />} />
               <Route path="settings/account" element={<AccountSettings />} />
+              <Route path="sdk-demo" element={<SDKDemo />} />
+              <Route path="sdk-documentation" element={<SDKDocumentation />} />
             </Route>
           </Route>
           

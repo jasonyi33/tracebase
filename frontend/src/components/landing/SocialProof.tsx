@@ -28,23 +28,23 @@ const testimonials = [
 const stats = [
   {
     value: '10M+',
-    label: 'Consent Records',
-    subtext: 'Anchored to blockchain'
+    label: 'consent records',
+    subtext: 'anchored to blockchain'
   },
   {
     value: '99.99%',
-    label: 'Uptime',
-    subtext: 'Last 12 months'
+    label: 'uptime',
+    subtext: 'last 12 months'
   },
-  {
+    {
     value: '<200ms',
-    label: 'API Latency',
-    subtext: 'P95 response time'
+    label: 'API latency',
+    subtext: 'p95 response time'
   },
   {
     value: '100%',
-    label: 'CCPA Compliant',
-    subtext: 'Verified by auditors'
+    label: 'CCPA compliant',
+    subtext: 'verified by auditors'
   }
 ];
 
@@ -53,12 +53,12 @@ const SocialProof = () => {
   const isInView = useInView(ref, { once: true, amount: 0.2 });
 
   return (
-    <section className="relative py-16 overflow-hidden">
+    <section className="relative py-20 overflow-hidden">
       {/* Background gradient blobs */}
       <div className="absolute top-1/4 left-0 w-96 h-96 bg-violet-500/20 rounded-full blur-[120px]"></div>
       <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-[120px]"></div>
 
-      <div className="relative max-w-[1920px] mx-auto px-6">
+      <div className="relative max-w-[1920px] mx-auto px-8">
         {/* Stats Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -70,12 +70,13 @@ const SocialProof = () => {
           <div className="text-center mb-10">
             <h2 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight tracking-tight" style={{
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
-              letterSpacing: '-0.03em'
+              fontWeight: 700,
+              letterSpacing: '-0.04em'
             }}>
               trusted by
               <br />
-              <span className="bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent">
-                leading ai companies
+                <span className="bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent">
+                leading AI companies
               </span>
             </h2>
           </div>
@@ -160,8 +161,8 @@ const SocialProof = () => {
                   {testimonial.quote}
                 </p>
 
-                {/* Author info */}
-                <div className="flex items-center gap-4 pt-6 border-t border-white/[0.08]">
+                {/* Author info - NO BORDER DIVIDER */}
+                <div className="flex items-center gap-4 pt-6">
                   {/* Avatar */}
                   <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-violet-500/30">
                     {testimonial.avatar}
@@ -196,16 +197,16 @@ const SocialProof = () => {
           transition={{ duration: 0.6, delay: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
           className="text-center"
         >
-          <p className="text-sm text-white/40 mb-12 uppercase tracking-wider font-medium">
-            Join AI companies building with Tracebase
+          <p className="text-sm text-white/40 mb-12 tracking-wider font-medium">
+            join AI companies building with Tracebase
           </p>
           <div className="flex flex-wrap items-center justify-center gap-16 opacity-40">
             {/* Placeholder for actual company logos */}
-            <div className="text-white/60 text-2xl font-bold tracking-tight">Company A</div>
-            <div className="text-white/60 text-2xl font-bold tracking-tight">Company B</div>
-            <div className="text-white/60 text-2xl font-bold tracking-tight">Company C</div>
-            <div className="text-white/60 text-2xl font-bold tracking-tight">Company D</div>
-            <div className="text-white/60 text-2xl font-bold tracking-tight">Company E</div>
+            <div className="text-white/60 text-2xl font-bold tracking-tight">company a</div>
+            <div className="text-white/60 text-2xl font-bold tracking-tight">company b</div>
+            <div className="text-white/60 text-2xl font-bold tracking-tight">company c</div>
+            <div className="text-white/60 text-2xl font-bold tracking-tight">company d</div>
+            <div className="text-white/60 text-2xl font-bold tracking-tight">company e</div>
           </div>
         </motion.div>
       </div>

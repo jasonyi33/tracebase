@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
@@ -56,9 +57,7 @@ const Header = () => {
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
-            {/* Removed Dashboard title */}
           </div>
-          
           <div className="flex items-center space-x-4">
             {/* Wallet Connect */}
             <WalletConnect />

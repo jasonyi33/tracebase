@@ -1,0 +1,17 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Documentation
+    url: https://docs.tracebase.io
+    about: Check our comprehensive documentation for guides and API references
+
+  - name: 💬 GitHub Discussions
+    url: https://github.com/tracebase/tracebase/discussions
+    about: Ask questions, share ideas, and connect with the community
+
+  - name: 🔒 Security Vulnerability
+    url: https://github.com/tracebase/tracebase/security/advisories/new
+    about: Report security vulnerabilities privately (do not create public issues)
+
+  - name: 📧 Contact Team
+    url: mailto:support@tracebase.io
+    about: Contact the Tracebase team directly for private inquiries

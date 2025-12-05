@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Modal Functionality</title>
+</head>
+<body>
+    <h1>SDK Demo Modal Test</h1>
+    <p>Open the browser console and navigate to the SDK Documentation page, then run these tests:</p>
+
+    <pre>
+// Test 1: Check if Tracebase is loaded
+console.log('Tracebase available:', typeof window.Tracebase !== 'undefined');
+
+// Test 2: Check if modal handler is set
+console.log('Modal handler set:', typeof window.showModalOverlay === 'function');
+
+// Test 3: Try to show basic modal
+if (window.Tracebase) {
+    window.Tracebase.showModal({
+        purposes: ['ml_training', 'analytics']
+    }).then(consent => {
+        console.log('✅ Modal accepted with consent:', consent);
+    }).catch(error => {
+        console.log('❌ Modal declined:', error);
+    });
+}
+
+// Test 4: Check modal callbacks
+console.log('Modal promise resolve:', typeof window.modalPromiseResolve);
+console.log('Modal promise reject:', typeof window.modalPromiseReject);
+    </pre>
+
+    <p>Instructions:</p>
+    <ol>
+        <li>Open http://localhost:5174/dashboard/sdk-documentation</li>
+        <li>Open browser developer console (F12)</li>
+        <li>Click the "Show Basic Modal" button</li>
+        <li>Check if modal appears</li>
+        <li>Try accepting and declining to see console logs</li>
+    </ol>
+</body>
+</html>

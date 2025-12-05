@@ -114,7 +114,7 @@ const FloatingMetrics = () => {
     },
     {
       icon: <Zap className="w-5 h-5 text-violet-400" />,
-      label: 'api latency',
+      label: 'API latency',
       value: '178ms',
       detail: 'p95 globally'
     },
@@ -134,7 +134,7 @@ const FloatingMetrics = () => {
 
   return (
     <section className="relative py-16 overflow-hidden">
-      <div className="max-w-[1400px] mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
