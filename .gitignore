@@ -56,3 +56,25 @@ contracts/managed/
 contracts/deployment.json
 contracts/midnight-level-db/
 contracts/node_modules/
+
+# PID files
+*.pid
+
+# LevelDB
+midnight-level-db/
+*-level-db/
+
+# Test databases
+test.db
+*.db
+
+# Python
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+
+# IDE
+.cursor/
+.claude/

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { X, Shield, Loader2, CheckCircle, AlertCircle, ChevronDown } from 'lucide-react';
-import { contractService } from '../../services/contractService';
 import { useWalletStore } from '../../store/walletStore';
 import { usePolicies } from '../../hooks/usePolicies';
+import { useConsents } from '../../hooks/useConsents';
 
 interface CreateConsentModalProps {
   isOpen: boolean;
@@ -49,6 +49,7 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
 }) => {
   const { walletState } = useWalletStore();
   const { policies } = usePolicies();
+  const { createConsent } = useConsents();
   const [step, setStep] = useState<'form' | 'processing' | 'success' | 'error'>('form');
   const [error, setError] = useState<string>('');
   const [txId, setTxId] = useState<string>('');
@@ -118,82 +119,26 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
     setError('');
 
     try {
-      // Step 1: Call backend API to create consent and get proof hash
-      console.log('📝 Creating consent record in backend...');
+      // Use mock consent creation (no backend connection)
+      console.log('📝 Creating mock consent record...');
       
       const requestData = {
         user_id: formData.userId,
         policy_id: formData.policyId,
-        purposes: formData.purposes,
-        data_types: formData.dataTypes,
+        purposes: formData.purposes as any[],
+        data_types: formData.dataTypes as any[],
         retention_period: formData.retentionPeriod,
       };
       console.log('Request data:', requestData);
       
-      const response = await fetch('/api/v1/consent', {  // Fixed: removed 's' to match backend
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          // Using demo token for development (bypasses Supabase auth)
-          'Authorization': 'Bearer demo_dev_token',
-        },
-        body: JSON.stringify(requestData),
-      });
+      // Call the mock function instead of fetch
+      const consent = await createConsent.mutateAsync(requestData as any);
+      console.log('✅ Mock consent created:', consent);
 
-      if (!response.ok) {
-        let errorMessage = 'Failed to create consent';
-        try {
-          const errorData = await response.json();
-          console.error('Backend error response:', errorData);
-          
-          // Handle Pydantic validation errors (422)
-          if (errorData.detail && Array.isArray(errorData.detail)) {
-            const validationErrors = errorData.detail.map((err: any) => 
-              `${err.loc?.join('.') || 'field'}: ${err.msg}`
-            ).join(', ');
-            errorMessage = `Validation error: ${validationErrors}`;
-          } else if (errorData.detail) {
-            errorMessage = errorData.detail;
-          }
-        } catch (jsonError) {
-          // If JSON parsing fails, use response status text
-          errorMessage = `${response.status} ${response.statusText}`;
-        }
-        throw new Error(errorMessage);
-      }
-
-      const consent = await response.json();
-      console.log('✅ Consent created:', consent);
-
-      // Step 2: Record the hash on blockchain via wallet
-      console.log('⛓️  Recording consent on blockchain...');
-      const txResult = await contractService.recordConsent(
-        consent.consent_id,
-        consent.proof_hash
-      );
-
-      if (!txResult.success) {
-        throw new Error(txResult.error || 'Blockchain transaction failed');
-      }
-
-      console.log('✅ Blockchain transaction successful:', txResult);
-      setTxId(txResult.transactionId || 'unknown');
-
-      // Step 3: Update backend with blockchain transaction ID
-      if (txResult.transactionId && txResult.transactionId !== 'unknown') {
-        console.log('💾 Updating backend with transaction ID...');
-        await fetch(`/api/v1/consent/${consent.consent_id}/anchor`, {  // Fixed: removed 's'
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer demo_dev_token',
-          },
-          body: JSON.stringify({
-            blockchain_tx_id: txResult.transactionId,
-            status: 'anchored',
-          }),
-        });
-      }
+      // Generate fake transaction ID for display
+      const fakeTxId = `0x${Math.random().toString(16).substr(2, 64)}`;
+      setTxId(fakeTxId);
+      console.log('✅ Mock blockchain transaction:', fakeTxId);
 
       setStep('success');
       
