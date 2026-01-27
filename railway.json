@@ -26,6 +26,9 @@
             "targetAverage": 80
           }
         }
+      },
+      "domains": {
+        "custom": ["api.tracebase.io"]
       }
     },
     {
@@ -33,21 +36,42 @@
       "dockerfile": "./frontend/Dockerfile",
       "staticUrl": "/",
       "healthcheck": {
-        "path": "/",
+        "path": "/health",
         "interval": 30,
         "timeout": 5,
         "retries": 3
+      },
+      "domains": {
+        "custom": ["app.tracebase.io"]
       }
     }
   ],
   "variables": {
     "NODE_ENV": "production",
+    "ENVIRONMENT": "production",
+    "DEBUG": "False",
+    "CORS_ORIGINS": "https://app.tracebase.io,https://tracebase.io",
     "SUPABASE_URL": "${{ SUPABASE_URL }}",
     "SUPABASE_KEY": "${{ SUPABASE_KEY }}",
+    "SUPABASE_SERVICE_ROLE_KEY": "${{ SUPABASE_SERVICE_ROLE_KEY }}",
+    "SECRET_KEY": "${{ SECRET_KEY }}",
+    "JWT_SECRET": "${{ JWT_SECRET }}",
+    "API_KEY_SECRET": "${{ API_KEY_SECRET }}",
+    "USE_MOCK_BLOCKCHAIN": "false",
+    "MIDNIGHT_NETWORK": "testnet-02",
     "MIDNIGHT_RPC_URL": "${{ MIDNIGHT_RPC_URL }}",
     "MIDNIGHT_PRIVATE_KEY": "${{ MIDNIGHT_PRIVATE_KEY }}",
-    "MIDNIGHT_CONTRACT_ADDRESS": "${{ MIDNIGHT_CONTRACT_ADDRESS }}",
-    "API_KEY_SECRET": "${{ API_KEY_SECRET }}",
-    "SENTRY_DSN": "${{ SENTRY_DSN }}"
+    "MIDNIGHT_CONTRACT_ADDRESS": "020066dafca426d8719107df899c77673c7c7e995ea0e16430abdf352e899b98c6b9",
+    "RATE_LIMIT_PER_MINUTE": "100",
+    "SENTRY_DSN": "${{ SENTRY_DSN }}",
+    "VITE_API_URL": "https://api.tracebase.io/api/v1",
+    "VITE_SUPABASE_URL": "${{ SUPABASE_URL }}",
+    "VITE_SUPABASE_ANON_KEY": "${{ SUPABASE_KEY }}",
+    "VITE_ENVIRONMENT": "production",
+    "VITE_MOCK_MODE": "false",
+    "VITE_MOCK_AUTH": "false",
+    "VITE_CONTRACT_ADDRESS": "020066dafca426d8719107df899c77673c7c7e995ea0e16430abdf352e899b98c6b9",
+    "VITE_MIDNIGHT_NETWORK": "testnet-02",
+    "VITE_VERSION": "1.0.0"
   }
 }
