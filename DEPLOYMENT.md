@@ -31,23 +31,21 @@ This guide covers deploying Tracebase to **tracebase.io** using Railway and Name
 4. Authorize and select `tracebase` repository
 5. Railway will auto-detect the `railway.json` configuration
 
-### 1.2 Create Services
+### 1.2 Create Two Services
 
-Railway should auto-create services from `railway.json`. If not, manually create:
+In the Railway project, create **two separate services** from the same GitHub repo:
 
 **Backend Service:**
-```
-Name: backend
-Root Directory: /backend
-Build Command: (uses Dockerfile)
-```
+1. Click **"New Service"** → **"GitHub Repo"** → select `tracebase`
+2. Go to **Settings** → set **Root Directory** to `/backend`
+3. Railway will auto-detect `backend/Dockerfile`
+4. Set **Port** to `8000`
 
 **Frontend Service:**
-```
-Name: frontend
-Root Directory: /frontend
-Build Command: (uses Dockerfile)
-```
+1. Click **"New Service"** → **"GitHub Repo"** → select `tracebase`
+2. Go to **Settings** → set **Root Directory** to `/frontend`
+3. Railway will auto-detect `frontend/Dockerfile`
+4. Set **Port** to `80`
 
 ### 1.3 Set Environment Variables
 
