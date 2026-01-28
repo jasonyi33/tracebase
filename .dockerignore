@@ -1,0 +1,16 @@
+# Exclude env files — Railway provides env vars at runtime
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+
+# Python artifacts
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+
+# Git
+.git
+
+# Node
+**/node_modules
