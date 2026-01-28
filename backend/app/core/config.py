@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     # Application settings
     PROJECT_NAME: str = "Tracebase"
     API_V1_STR: str = "/api/v1"
-    DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
-    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
+    DEBUG: bool = True
+    ENVIRONMENT: str = "development"
 
     # CORS settings
     CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://localhost:5174"
@@ -20,55 +20,51 @@ class Settings(BaseSettings):
         return [origin.strip() for origin in value.split(",") if origin.strip()]
 
     # Security settings
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")
+    SECRET_KEY: str = "supersecretkey"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
     # Supabase settings
-    SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
-    SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "")
+    SUPABASE_URL: str = ""
+    SUPABASE_KEY: str = ""
 
     # Database settings
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./test.db")
+    DATABASE_URL: str = "sqlite:///./test.db"
 
     # Blockchain settings
-    USE_MOCK_BLOCKCHAIN: bool = os.getenv("USE_MOCK_BLOCKCHAIN", "true").lower() == "true"
-    MIDNIGHT_NETWORK: str = os.getenv("MIDNIGHT_NETWORK", "testnet")
-    MIDNIGHT_CONTRACT_ADDRESS: str = os.getenv(
-        "MIDNIGHT_CONTRACT_ADDRESS", "0xdb7cac57b9c8dae8525216ce019347bfe71784a3"
-    )
-    MIDNIGHT_DEPLOYER_KEY: str = os.getenv("MIDNIGHT_DEPLOYER_KEY", "")
+    USE_MOCK_BLOCKCHAIN: bool = True
+    MIDNIGHT_NETWORK: str = "testnet"
+    MIDNIGHT_CONTRACT_ADDRESS: str = "0xdb7cac57b9c8dae8525216ce019347bfe71784a3"
+    MIDNIGHT_DEPLOYER_KEY: str = ""
 
     # Midnight RPC Configuration
-    MIDNIGHT_RPC_URL: Optional[str] = os.getenv("MIDNIGHT_RPC_URL", "https://rpc.ankr.com/midnight_testnet")
-    MIDNIGHT_PRIVATE_KEY: Optional[str] = os.getenv("MIDNIGHT_PRIVATE_KEY", "")
-    # expose chain id to avoid hard-coded values during signing
-    MIDNIGHT_CHAIN_ID: int = int(os.getenv("MIDNIGHT_CHAIN_ID", "0"))
+    MIDNIGHT_RPC_URL: Optional[str] = "https://rpc.ankr.com/midnight_testnet"
+    MIDNIGHT_PRIVATE_KEY: Optional[str] = ""
+    MIDNIGHT_CHAIN_ID: int = 0
 
     # Gas Configuration
-    MIDNIGHT_GAS_PRICE: int = int(os.getenv("MIDNIGHT_GAS_PRICE", "20000000000"))
-    MIDNIGHT_GAS_LIMIT: int = int(os.getenv("MIDNIGHT_GAS_LIMIT", "100000"))
+    MIDNIGHT_GAS_PRICE: int = 20000000000
+    MIDNIGHT_GAS_LIMIT: int = 100000
 
     # Transaction Confirmation and Timeout Settings
-    MIDNIGHT_TX_TIMEOUT: int = int(os.getenv("MIDNIGHT_TX_TIMEOUT", "120"))
-    MIDNIGHT_MIN_CONFIRMATIONS: int = int(os.getenv("MIDNIGHT_MIN_CONFIRMATIONS", "1"))
-    MIDNIGHT_POLL_INTERVAL: int = int(os.getenv("MIDNIGHT_POLL_INTERVAL", "2"))
+    MIDNIGHT_TX_TIMEOUT: int = 120
+    MIDNIGHT_MIN_CONFIRMATIONS: int = 1
+    MIDNIGHT_POLL_INTERVAL: int = 2
 
     # Retry Configuration
-    MIDNIGHT_MAX_RETRIES: int = int(os.getenv("MIDNIGHT_MAX_RETRIES", "5"))
-    MIDNIGHT_RETRY_BASE_DELAY: float = float(os.getenv("MIDNIGHT_RETRY_BASE_DELAY", "1.0"))
+    MIDNIGHT_MAX_RETRIES: int = 5
+    MIDNIGHT_RETRY_BASE_DELAY: float = 1.0
 
     # Anchoring settings
     BATCH_ANCHORING_INTERVAL_MINUTES: int = 15
 
     # Sentry error tracking
-    SENTRY_DSN: Optional[str] = os.getenv("SENTRY_DSN", "")
-    VERSION: Optional[str] = os.getenv("VERSION", "0.1.0")
+    SENTRY_DSN: Optional[str] = ""
+    VERSION: Optional[str] = "0.1.0"
 
     @field_validator("SUPABASE_URL", "SUPABASE_KEY")
     @classmethod
     def validate_supabase_settings(cls, v, info: ValidationInfo):
-        # Enforce non-empty credentials in production, allow empty in development/demo
-        environment = info.data.get("ENVIRONMENT") or os.getenv("ENVIRONMENT", "development")
+        environment = info.data.get("ENVIRONMENT", "development")
         if environment == "production" and not v:
             raise ValueError("Supabase credentials are required in production: set SUPABASE_URL and SUPABASE_KEY")
         return v
