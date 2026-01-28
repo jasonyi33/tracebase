@@ -319,7 +319,6 @@ const AdvancedArchitecture = () => {
               <g className="nodes">
                 {nodes.map((node, i) => {
                   const colors = getNodeColor(node.type);
-                  const _Icon = node.icon;
                   const isHovered = hoveredNode === node.id;
                   const isActive = node.status === 'active';
                   const size = node.type === 'blockchain' ? 70 : 65;
