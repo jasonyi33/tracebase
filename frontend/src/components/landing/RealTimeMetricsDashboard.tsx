@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
   Activity, TrendingUp, TrendingDown, Zap, Database, Shield,
-  Clock, CheckCircle, AlertCircle, Server, Globe, BarChart3
+  Clock, CheckCircle, AlertCircle, Server, Globe
 } from 'lucide-react';
 
 interface MetricData {

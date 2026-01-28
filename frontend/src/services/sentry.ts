@@ -53,7 +53,7 @@ export function initializeSentry() {
       'ResizeObserver loop limit exceeded',
     ],
 
-    beforeSend(event, hint) {
+    beforeSend(event, _hint) {
       // Filter out events in development
       if (environment === 'development') {
         console.log('Sentry event (dev mode):', event)

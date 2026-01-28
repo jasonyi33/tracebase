@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import {
   Server, Database, Shield, Lock, GitBranch, Zap,
   Cloud, Globe, Cpu, HardDrive, Network, Activity,
-  CheckCircle, AlertCircle, TrendingUp, BarChart3
+  CheckCircle, TrendingUp, BarChart3
 } from 'lucide-react';
 
 interface ArchNode {
@@ -319,7 +319,7 @@ const AdvancedArchitecture = () => {
               <g className="nodes">
                 {nodes.map((node, i) => {
                   const colors = getNodeColor(node.type);
-                  const Icon = node.icon;
+                  const _Icon = node.icon;
                   const isHovered = hoveredNode === node.id;
                   const isActive = node.status === 'active';
                   const size = node.type === 'blockchain' ? 70 : 65;

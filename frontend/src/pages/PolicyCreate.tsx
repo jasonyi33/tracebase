@@ -11,7 +11,7 @@ const PolicyCreate: React.FC = () => {
     ? regulationParam as 'GDPR' | 'CCPA' | 'LGPD' | 'PIPEDA'
     : 'GDPR'; // Default to GDPR if not specified or invalid
 
-  const handleComplete = (policyId: string) => {
+  const handleComplete = (_policyId: string) => {
     // Navigate to policies list on successful creation
     navigate('/dashboard/policies');
   };

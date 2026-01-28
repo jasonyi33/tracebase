@@ -1,8 +1,8 @@
-import { motion, useAnimate } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
-  Server, Database, Cloud, Cpu, HardDrive, Activity,
-  Zap, Globe, BarChart3, TrendingUp, CheckCircle, AlertTriangle
+  Server, Cpu, HardDrive, Activity,
+  Zap, Globe
 } from 'lucide-react';
 
 interface ServiceMetrics {

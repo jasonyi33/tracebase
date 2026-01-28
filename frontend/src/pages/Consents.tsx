@@ -377,7 +377,7 @@ const ConsentsPage: React.FC = () => {
                           </td>
                           <td className="px-6 py-4">
                             <div className="flex flex-wrap gap-1.5">
-                              {consent.purposes.slice(0, 2).map((purpose) => (
+                              {consent.purposes.slice(0, 2).map((purpose: string) => (
                                 <span
                                   key={purpose}
                                   className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border bg-gradient-to-br ${getPurposeColor(purpose)} backdrop-blur-sm tracking-tight`}
@@ -394,7 +394,7 @@ const ConsentsPage: React.FC = () => {
                           </td>
                           <td className="px-6 py-4">
                             <div className="flex flex-wrap gap-1.5">
-                              {consent.data_types.slice(0, 2).map((dataType) => (
+                              {consent.data_types.slice(0, 2).map((dataType: string) => (
                                 <span
                                   key={dataType}
                                   className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border bg-gradient-to-br ${getDataTypeColor(dataType)} backdrop-blur-sm tracking-tight`}

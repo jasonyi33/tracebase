@@ -2,15 +2,11 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Code2,
-  Shield,
   Wifi,
   WifiOff,
-  Check,
   X,
   PlayCircle,
   RefreshCw,
-  Globe,
-  Lock,
   Terminal
 } from 'lucide-react';
 
@@ -358,9 +354,9 @@ const SDKDemo = () => {
     Tracebase.showModal({
       regulation: currentRegulation,
       purposes: ['ml_training', 'analytics', 'product_improvement']
-    }).then((consent: any) => {
+    }).then((_consent: any) => {
       console.log(`${currentRegulation.toUpperCase()} consent recorded`);
-    }).catch((error: any) => {
+    }).catch((_error: any) => {
       console.log('Consent declined');
     });
   };

@@ -24,7 +24,7 @@ interface WalletStore {
   clearError: () => void;
 }
 
-export const useWalletStore = create<WalletStore>((set, get) => ({
+export const useWalletStore = create<WalletStore>((set, _get) => ({
   // Initial state
   isConnected: false,
   isConnecting: false,
@@ -36,7 +36,7 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
     set({ isConnecting: true, error: null });
     
     try {
-      const { wallet, uris } = await walletService.connect();
+      await walletService.connect();
       
       // Get initial wallet state
       const state = await walletService.getWalletState();

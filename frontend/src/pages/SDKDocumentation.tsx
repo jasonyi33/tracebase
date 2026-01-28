@@ -12,8 +12,6 @@ import {
   Shield,
   Globe,
   Wifi,
-  WifiOff,
-  RefreshCw,
   Terminal,
   FileCode,
   Settings,

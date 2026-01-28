@@ -524,7 +524,7 @@ function validateForm(data: PolicyFormData, regulationType: RegulationType): Rec
 function renderRegulationSpecificFields(
   regulationType: RegulationType,
   formData: PolicyFormData,
-  setFormData: React.Dispatch<React.SetStateAction<PolicyFormData>>,
+  _setFormData: React.Dispatch<React.SetStateAction<PolicyFormData>>,
   updateField: (field: keyof PolicyFormData, value: any) => void,
   updateMetadata: (regulation: string, field: string, value: any) => void,
   errors: Record<string, string>
@@ -712,7 +712,7 @@ const GDPRFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
   </div>
 );
 
-const CCPAFields: React.FC<any> = ({ formData, updateField, updateMetadata, errors }) => {
+const CCPAFields: React.FC<any> = ({ formData, updateField: _updateField, updateMetadata, errors }) => {
   const togglePICategory = (category: string) => {
     const current = formData.ccpa_metadata?.personal_info_categories || [];
     const updated = current.includes(category)
@@ -966,7 +966,7 @@ const LGPDFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
   </div>
 );
 
-const PIPEDAFields: React.FC<any> = ({ formData, updateField, updateMetadata, errors }) => (
+const PIPEDAFields: React.FC<any> = ({ formData, updateField: _updateField, updateMetadata, errors }) => (
   <div className="space-y-6">
     <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-xl flex gap-3">
       <Info className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
