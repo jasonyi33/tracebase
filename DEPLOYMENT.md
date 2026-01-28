@@ -57,7 +57,7 @@ Go to each service → **Variables** tab and add:
 DEBUG=False
 ENVIRONMENT=production
 CORS_ORIGINS=https://app.tracebase.io,https://tracebase.io
-SUPABASE_URL=https://bepxovowzxeizpavqnvd.supabase.co
+SUPABASE_URL=https://yubtlfhoiaveyhfrvsfy.supabase.co
 SUPABASE_KEY=<your-supabase-anon-key>
 SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
 SECRET_KEY=d158b585918eed0cab62f239c276b079ba7f5297080349237d5cfd6e31a4f6a2
@@ -75,7 +75,7 @@ RATE_LIMIT_PER_MINUTE=100
 ```bash
 NODE_ENV=production
 VITE_API_URL=https://api.tracebase.io/api/v1
-VITE_SUPABASE_URL=https://bepxovowzxeizpavqnvd.supabase.co
+VITE_SUPABASE_URL=https://yubtlfhoiaveyhfrvsfy.supabase.co
 VITE_SUPABASE_ANON_KEY=<your-supabase-anon-key>
 VITE_ENVIRONMENT=production
 VITE_MOCK_MODE=false

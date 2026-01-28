@@ -49,13 +49,13 @@ def get_credentials():
     
     if not url:
         print("\nenter your supabase project url:")
-        print("(find at: https://supabase.com/dashboard/project/bepxovow -> settings -> api)")
-        print("format: https://bepxovowzxeizpavqnvd.supabase.co")
+        print("(find at: https://supabase.com/dashboard/project/yubtlfho -> settings -> api)")
+        print("format: https://yubtlfhozxeizpavqnvd.supabase.co")
         url = input("supabase url: ").strip()
     
     if not key:
         print("\nenter your supabase service role key (secret):")
-        print("(find at: https://supabase.com/dashboard/project/bepxovow -> settings -> api)")
+        print("(find at: https://supabase.com/dashboard/project/yubtlfho -> settings -> api)")
         print("note: this is the 'service_role' key, not the 'anon' key")
         key = input("service role key: ").strip()
     
@@ -146,7 +146,7 @@ def main():
     print("\nthe supabase python sdk doesn't support direct sql execution.")
     print("you need to execute the schema manually via one of these methods:")
     print("\nmethod 1: supabase dashboard (recommended)")
-    print("  1. go to: https://supabase.com/dashboard/project/bepxovow/sql/new")
+    print("  1. go to: https://supabase.com/dashboard/project/yubtlfho/sql/new")
     print("  2. copy the contents of backend/db/schema.sql")
     print("  3. paste into the sql editor")
     print("  4. click 'run'")

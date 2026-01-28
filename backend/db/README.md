@@ -50,10 +50,10 @@ python backend/scripts/verify_supabase.py
 cp backend/sample.env backend/.env
 
 # edit backend/.env with your credentials
-SUPABASE_URL=https://bepxovowzxeizpavqnvd.supabase.co
+SUPABASE_URL=https://yubtlfhoiaveyhfrvsfy.supabase.co
 SUPABASE_KEY=your_anon_key_here
 SUPABASE_SERVICE_KEY=your_service_role_key_here
-DATABASE_URL=postgresql://postgres.bepxovowzxeizpavqnvd:your_password@aws-0-us-west-1.pooler.supabase.com:5432/postgres
+DATABASE_URL=postgresql://postgres.yubtlfhoiaveyhfrvsfy:your_password@aws-0-us-west-1.pooler.supabase.com:5432/postgres
 ```
 
 ## database schema
