@@ -3,7 +3,10 @@ from pydantic import BaseModel, EmailStr
 from typing import Optional
 import logging
 from datetime import datetime
-from supabase import AuthApiError
+try:
+    from gotrue.errors import AuthApiError
+except ImportError:
+    from supabase import AuthApiError
 
 from app.core.security import create_access_token
 from app.db.database import get_supabase
