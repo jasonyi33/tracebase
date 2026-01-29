@@ -69,18 +69,20 @@ const LandingPage = () => {
             <ComparisonSection />
           </Suspense>
 
-          {/* Infrastructure Section */}
+{/* HIDDEN: Infrastructure Section - uncomment to restore
           <Suspense fallback={<LoadingSection />}>
             <InfrastructureVisualization />
           </Suspense>
+*/}
 
           {/* Interactive Code Editor Section */}
           <Suspense fallback={<LoadingSection />}>
             <InteractiveCodeEditor />
           </Suspense>
 
-          {/* Social Proof Section */}
+{/* HIDDEN: Social Proof Section (includes "Trusted by leading AI companies" and "What developers are saying") - uncomment to restore
           <SocialProof />
+*/}
 
           {/* Final CTA Section */}
           <FinalCTA />

@@ -307,10 +307,12 @@ const ProductHero = () => {
               <span>join waitlist</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </button>
+{/* HIDDEN: Watch demo button - uncomment to restore
             <button className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors">
               <Play className="w-4 h-4" />
               <span>watch demo</span>
             </button>
+*/}
           </motion.div>
 
           {/* Code Preview */}
