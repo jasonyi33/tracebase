@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useEffect, useState, Suspense } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Sparkles, Zap, ArrowRight, Check } from 'lucide-react';
+import { /* Play, */ Sparkles, Zap, ArrowRight, Check } from 'lucide-react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Html } from '@react-three/drei';
 import { useSpring, animated } from '@react-spring/three';

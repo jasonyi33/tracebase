@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import MidnightStarsBackground from '../components/landing/MidnightStarsBackground';
-import SocialProof from '../components/landing/SocialProof';
+// HIDDEN: import SocialProof from '../components/landing/SocialProof';
 import FinalCTA from '../components/landing/FinalCTA';
 import NewFooter from '../components/landing/NewFooter';
 import ScrollProgressIndicator from '../components/common/ScrollProgressIndicator';
@@ -13,7 +13,7 @@ const InteractiveCodeEditor = lazy(() => import('../components/landing/Interacti
 
 // Advanced technical components for enhanced complexity
 const DetailedHowItWorks = lazy(() => import('../components/landing/DetailedHowItWorks'));
-const InfrastructureVisualization = lazy(() => import('../components/landing/InfrastructureVisualization'));
+// HIDDEN: const InfrastructureVisualization = lazy(() => import('../components/landing/InfrastructureVisualization'));
 
 // Loading fallback component
 const LoadingSection = () => (
