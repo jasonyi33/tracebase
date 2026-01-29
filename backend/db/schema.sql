@@ -177,6 +177,27 @@ VALUES (
     true
 ) ON CONFLICT (id) DO NOTHING;
 
+-- Waitlist table for beta signups
+CREATE TABLE IF NOT EXISTS waitlist (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_waitlist_email ON waitlist(email);
+
+-- Allow anon users to insert into waitlist (public signup)
+CREATE POLICY "allow anon insert on waitlist" ON waitlist
+    FOR INSERT TO anon
+    WITH CHECK (true);
+
+CREATE POLICY "allow anon read on waitlist" ON waitlist
+    FOR SELECT TO anon
+    USING (true);
+
+ALTER TABLE waitlist ENABLE ROW LEVEL SECURITY;
+
 -- Success message
 DO $$
 BEGIN
@@ -188,6 +209,7 @@ BEGIN
     RAISE NOTICE '  - consent_policies (with multi-regulation support)';
     RAISE NOTICE '  - consent_events (with blockchain anchoring)';
     RAISE NOTICE '  - api_keys';
+    RAISE NOTICE '  - waitlist';
     RAISE NOTICE '';
     RAISE NOTICE 'Default test data inserted:';
     RAISE NOTICE '  - Test Company ID: 550e8400-e29b-41d4-a716-446655440000';

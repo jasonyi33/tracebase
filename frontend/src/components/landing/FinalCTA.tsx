@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import WaitlistModal from '../common/WaitlistModal';
 
 const FinalCTA = () => {
+  const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
+
   return (
     <section className="relative py-20 overflow-hidden">
       {/* NO ORBS - Clean background */}
@@ -91,19 +94,19 @@ const FinalCTA = () => {
               transition={{ duration: 0.6, delay: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
             >
-              <Link
-                to="/login"
+              <button
+                onClick={() => setIsWaitlistOpen(true)}
                 className="group relative overflow-hidden w-full sm:w-auto px-10 py-5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold tracking-tight text-lg border border-violet-500/30 hover:shadow-2xl hover:shadow-violet-500/50 hover:scale-[1.05] active:scale-[0.98] transition-all duration-300"
                 style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}
               >
                 <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
                 <div className="relative flex items-center justify-center gap-3">
-                  <span>start building free</span>
+                  <span>join waitlist</span>
                   <svg className="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </div>
-              </Link>
+              </button>
 
               <a
                 href="https://docs.tracebase.io"
@@ -155,6 +158,9 @@ const FinalCTA = () => {
           <div className="absolute bottom-0 right-0 w-32 h-32 bg-gradient-to-tl from-indigo-500/20 to-transparent rounded-br-3xl"></div>
         </motion.div>
       </div>
+
+      {/* Waitlist Modal */}
+      <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
     </section>
   );
 };

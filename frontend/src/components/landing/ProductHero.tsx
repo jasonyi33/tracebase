@@ -6,6 +6,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Html } from '@react-three/drei';
 import { useSpring, animated } from '@react-spring/three';
 import type { Mesh } from 'three';
+import WaitlistModal from '../common/WaitlistModal';
 
 // Layer data for 3D visualization
 const layers = [
@@ -146,6 +147,7 @@ const LayeredScene = () => {
 const ProductHero = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
 
   const { scrollY } = useScroll();
   const opacity = useTransform(scrollY, [0, 400], [1, 0]);
@@ -208,12 +210,12 @@ const ProductHero = () => {
             >
               login
             </Link>
-            <Link
-              to="/login"
+            <button
+              onClick={() => setIsWaitlistOpen(true)}
               className="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 transition-colors"
             >
-              get started
-            </Link>
+              join waitlist
+            </button>
           </div>
         </div>
       </motion.nav>
@@ -298,13 +300,13 @@ const ProductHero = () => {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="flex flex-wrap items-center gap-4"
           >
-            <Link
-              to="/login"
+            <button
+              onClick={() => setIsWaitlistOpen(true)}
               className="group inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-violet-600 text-white font-medium hover:bg-violet-700 transition-colors"
             >
-              <span>start building</span>
+              <span>join waitlist</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
+            </button>
             <button className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors">
               <Play className="w-4 h-4" />
               <span>watch demo</span>
@@ -406,6 +408,9 @@ const ProductHero = () => {
           </div>
         </motion.div>
       </motion.div>
+
+      {/* Waitlist Modal */}
+      <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
     </section>
   );
 };

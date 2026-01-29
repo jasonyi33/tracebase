@@ -1,8 +1,10 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { useScrollAnimation } from '../../hooks/useScrollAnimation';
+import WaitlistModal from '../common/WaitlistModal';
 
 const CTA = () => {
   const { elementRef, isVisible } = useScrollAnimation({ threshold: 0.3 });
+  const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
 
   return (
     <div ref={elementRef} className="relative py-32 px-6">
@@ -31,19 +33,19 @@ const CTA = () => {
 
               {/* CTA buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
-                <Link
-                  to="/login"
+                <button
+                  onClick={() => setIsWaitlistOpen(true)}
                   className="group relative overflow-hidden w-full sm:w-auto px-10 py-5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold tracking-tight text-lg border border-violet-500/30 hover:shadow-2xl hover:shadow-violet-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
                   style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}
                 >
                   <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
                   <div className="relative flex items-center justify-center gap-2">
-                    <span>Start Building Free</span>
+                    <span>Join Waitlist</span>
                     <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
                   </div>
-                </Link>
+                </button>
 
                 <a
                   href="https://docs.tracebase.io"
@@ -84,6 +86,9 @@ const CTA = () => {
           </div>
         </div>
       </div>
+
+      {/* Waitlist Modal */}
+      <WaitlistModal isOpen={isWaitlistOpen} onClose={() => setIsWaitlistOpen(false)} />
     </div>
   );
 };
