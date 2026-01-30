@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+/* HIDDEN: Footer links data - uncomment to restore
 const footerLinks = {
   product: [
     { label: 'features', href: '#features' },
@@ -26,6 +27,7 @@ const footerLinks = {
     { label: 'CCPA', href: '/ccpa' },
   ],
 };
+*/
 
 const NewFooter = () => {
   return (
@@ -44,7 +46,9 @@ const NewFooter = () => {
               <p className="text-white/60 text-sm leading-relaxed mb-6" style={{ fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif' }}>
                 blockchain-verified consent management for AI companies. build trust with cryptographic proof.
               </p>
-            {/* Social links */}
+          </div>
+
+{/* HIDDEN: Social links and all footer navigation - uncomment to restore
             <div className="flex items-center gap-4">
               <a
                 href="https://twitter.com/tracebase"
@@ -82,7 +86,6 @@ const NewFooter = () => {
             </div>
           </div>
 
-          {/* Product links */}
           <div>
             <h3 className="text-white font-semibold mb-4 tracking-tight">product</h3>
             <ul className="space-y-3">
@@ -99,7 +102,6 @@ const NewFooter = () => {
             </ul>
           </div>
 
-          {/* Developers links */}
           <div>
             <h3 className="text-white font-semibold mb-4 tracking-tight">developers</h3>
             <ul className="space-y-3">
@@ -122,7 +124,6 @@ const NewFooter = () => {
             </ul>
           </div>
 
-          {/* Company links */}
           <div>
             <h3 className="text-white font-semibold mb-4 tracking-tight">company</h3>
             <ul className="space-y-3">
@@ -139,7 +140,6 @@ const NewFooter = () => {
             </ul>
           </div>
 
-          {/* Legal links */}
           <div>
             <h3 className="text-white font-semibold mb-4 tracking-tight">legal</h3>
             <ul className="space-y-3">
@@ -155,6 +155,7 @@ const NewFooter = () => {
               ))}
             </ul>
           </div>
+*/}
         </div>
 
         {/* Bottom bar - NO BORDER DIVIDER */}
