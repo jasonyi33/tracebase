@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, X, Zap, Shield, TrendingUp } from 'lucide-react';
+import { Check, X, /* Zap, */ Shield, TrendingUp } from 'lucide-react';
 
 const ComparisonSection = () => {
 
@@ -168,6 +168,7 @@ const ComparisonSection = () => {
           viewport={{ once: true }}
           className="mt-12 text-center"
         >
+{/* HIDDEN: Start building free CTA - uncomment to restore
           <a
             href="/signup"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold hover:shadow-xl hover:shadow-violet-500/30 transition-all"
@@ -178,6 +179,7 @@ const ComparisonSection = () => {
           <p className="mt-3 text-sm text-gray-500">
             no credit card required • 10,000 free consents per month
           </p>
+*/}
         </motion.div>
       </div>
     </section>

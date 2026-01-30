@@ -269,7 +269,7 @@ const Login = () => {
                   </p>
                 </div>
 
-                {/* Demo credentials notice */}
+{/* HIDDEN: Demo credentials notice - uncomment to restore
                 <div className="mb-8 p-5 rounded-2xl bg-gradient-to-br from-violet-500/10 to-indigo-500/10 border border-violet-500/20">
                   <div className="flex items-start gap-4">
                     <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center mt-0.5">
@@ -298,6 +298,7 @@ const Login = () => {
                     </div>
                   </div>
                 </div>
+*/}
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {errorMessage && (

@@ -198,10 +198,12 @@ const ProductHero = () => {
           </Link>
 
           <div className="flex items-center gap-8">
+{/* HIDDEN: Features link - uncomment to restore
             <a href="#features" className="text-gray-400 hover:text-white transition-colors text-sm">
               features
             </a>
-            <a href="#docs" className="text-gray-400 hover:text-white transition-colors text-sm">
+*/}
+            <a href="/sdk-documentation" className="text-gray-400 hover:text-white transition-colors text-sm">
               docs
             </a>
             <Link
