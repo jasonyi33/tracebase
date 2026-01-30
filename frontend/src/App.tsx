@@ -90,6 +90,9 @@ function App() {
             </Route>
           </Route>
           
+          {/* Public docs page */}
+          <Route path="/docs" element={<SDKDocumentation />} />
+
           {/* Public verification page */}
           <Route path="/proof/:consentId" element={<ProofPage />} />
           {/* Legacy route for backwards compatibility */}

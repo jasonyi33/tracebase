@@ -203,7 +203,7 @@ const ProductHero = () => {
               features
             </a>
 */}
-            <a href="/sdk-documentation" className="text-gray-400 hover:text-white transition-colors text-sm">
+            <a href="/docs" className="text-gray-400 hover:text-white transition-colors text-sm">
               docs
             </a>
             <Link
