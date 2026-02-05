@@ -167,15 +167,6 @@ main() {
 
     cd ..
 
-    # Root dependencies
-    print_header "Setting Up Root Dependencies"
-
-    if [ -f "package.json" ]; then
-        print_info "Installing root dependencies..."
-        npm install > /dev/null 2>&1
-        print_success "Root dependencies installed"
-    fi
-
     # Install pre-commit hooks
     print_header "Setting Up Pre-commit Hooks"
 

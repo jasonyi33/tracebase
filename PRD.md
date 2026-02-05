@@ -1,9 +1,11 @@
-# Product Requirements Document: Tracebase MVP
+# Product Requirements Document: Tracebase - AI Data Compliance Suite
 
-**Document Version:** 1.0  
-**Date:** October 15, 2025  
-**Target Completion:** 4 weeks from kickoff  
+**Document Version:** 2.0
+**Date:** February 5, 2026
+**Last Updated:** Expanded to include EU AI Act compliance and zero-knowledge features
 **File Location:** `/tasks/0001-prd-tracebase-mvp.md`
+
+> **Strategic Shift:** This PRD has been expanded from a simple consent management MVP to a comprehensive AI data compliance suite. The core MVP (Section 4) remains unchanged, but new advanced features (Section 13) position Tracebase as the definitive "Truth Layer" for the AI data economy, supporting both US (CCPA) and EU (GDPR, EU AI Act) regulations.
 
 ---
 
@@ -43,6 +45,50 @@ Think of it as "Stripe for compliance" - developers integrate in minutes, get cr
 - Webhook integrations with data platforms (Snowflake, Databricks)
 - Audit report generation (PDF exports)
 - Enterprise features (SSO, team management, private blockchain nodes)
+
+### Advanced Goals (EU AI Act Compliance - Phase 2+)
+1. **Data Passport with Selective Disclosure**: Enable AI data traders to prove dataset compliance (copyright clearance, bias checks) without revealing proprietary information using Midnight's zero-knowledge proofs
+2. **GDPR-Native Consent Engine**: Implement dual-state architecture separating PII (Private State) from verification proofs (Public State) to satisfy GDPR Article 17 "Right to be Forgotten" while maintaining immutable audit trails
+3. **Toxic-Data-Free KYC**: Accept reusable ZK-identity proofs from trusted providers, allowing users to prove age/residency/business-license without uploading documents to our platform
+4. **Forensic Audit Trails**: Auto-log all dataset modifications (cleaning, merging, training) with tamper-evident blockchain anchors to satisfy EU AI Act Article 12 logging requirements
+5. **Compliance Oracle**: Real-time monitoring of regulatory updates (EU AI Act high-risk classifications, copyright TDM opt-outs) with automatic dataset compliance status updates
+6. **Copyright Transparency (Article 53)**: Track and prove text-and-data-mining opt-out compliance for training datasets, creating legal-grade evidence for copyright litigation defense
+
+---
+
+## 2A. Strategic Positioning: The "Truth Layer" for AI Data
+
+### Market Opportunity
+The EU AI Act creates a $50B+ compliance market by mandating verifiable data governance for General Purpose AI models. Current solutions (OneTrust, Credo AI) offer administrative logging but lack **cryptographic non-repudiation**—the ability to prove, mathematically, that logs haven't been tampered with. This creates a market gap for "forensic-grade" compliance infrastructure.
+
+### Why Midnight Blockchain
+Midnight's architecture is uniquely suited for compliance verification:
+
+**The "Privacy Trilemma" Solution:**
+- **Traditional Databases**: Fast and cheap but mutable (admins can alter logs)
+- **Public Blockchains**: Immutable but expose private data (GDPR-incompatible)
+- **Midnight's Dual-State**: Immutable proofs (Public State) + private data (local Private State) = verifiable + compliant
+
+**Key Technical Differentiators:**
+1. **Rational Privacy**: Prove properties of data (e.g., "age > 18", "bias score < 0.2") without revealing the data itself using zk-SNARKs
+2. **Selective Disclosure**: Data traders can answer buyer questions ("Is this EU-compliant?") with cryptographic proofs instead of exposing contracts
+3. **GDPR Compatibility**: Private State deletion satisfies "Right to be Forgotten" while Public State proofs remain as anonymized audit evidence
+4. **Developer Velocity**: Compact language (TypeScript-based) allows rapid development of compliance modules without specialized ZK expertise
+5. **Predictable Costs**: DUST/NIGHT dual-token model enables SaaS-style subscriptions without crypto volatility exposure
+
+### Competitive Moats
+
+**vs. Centralized Competitors (OneTrust):**
+- **Non-Repudiation**: Our blockchain proofs serve as independent mathematical evidence that cannot be forged or retroactively altered by platform admins—OneTrust relies on "trust us"
+- **Marketplace Network Effect**: Two-sided platform (data providers + buyers) creates winner-take-all dynamics
+
+**vs. Alternative Blockchains (Oasis, Secret Network):**
+- **ZK > TEE**: Midnight's zero-knowledge proofs provide stronger guarantees than Trusted Execution Environments (vulnerable to side-channel attacks like Spectre/Meltdown)
+- **Compliance-Native**: Midnight's architecture treats privacy as first-class primitive, not an add-on
+
+**vs. No Blockchain:**
+- **Verifiability**: Mathematical proof of compliance vs. "database says so"
+- **Decentralized Trust**: No single point of failure or "God mode" administrator risk
 
 ---
 
@@ -1076,7 +1122,289 @@ SECRET_KEY_PREFIX=tb_live_sk_
 
 ---
 
-## 12. Glossary
+## 12. Advanced Features: EU AI Act & Zero-Knowledge Compliance (Phase 2+)
+
+This section outlines the strategic roadmap beyond MVP, positioning Tracebase as the premier "all-in-one" compliance suite for the global AI data economy. These features leverage Midnight's unique dual-state architecture and zero-knowledge capabilities to solve regulatory pain points that centralized competitors cannot address.
+
+### 12.1 Feature 1: Glass Box Data Passport (Selective Disclosure)
+
+**Problem:** Data marketplaces face a trust crisis. Buyers must trust sellers' claims about dataset compliance (copyright clearance, bias checks, source provenance) without independent verification. Sellers are reluctant to expose proprietary licensing agreements or supply chains to prove compliance.
+
+**Solution:** Build a "Data Passport" smart contract using Midnight's Compact language that enables **selective disclosure**—cryptographically proving dataset properties without revealing underlying documentation.
+
+#### Technical Implementation
+
+**FR-200:** The system MUST create a Data Passport for each dataset traded on the platform, storing the following attributes in Midnight's Private State:
+- Source provenance (origin, collection method, timestamps)
+- License type and restrictions
+- Bias score (from automated fairness algorithms)
+- Copyright clearance status
+- Text-and-data-mining (TDM) opt-out compliance (EU Copyright Directive)
+
+**FR-201:** The system MUST provide ZK-proof functions that answer buyer queries without exposing raw data:
+
+```javascript
+// Buyer query: "Is this dataset cleared for commercial use in the EU?"
+const proof = await dataPassport.proveCompliance({
+  jurisdiction: "EU",
+  useCase: "commercial",
+  datasetId: "dataset-uuid"
+});
+
+// Returns: { verified: true, proofHash: "0x...", blockchainTx: "midnight-tx-..." }
+// WITHOUT revealing the actual licensing agreements or contracts
+```
+
+**FR-202:** Supported selective disclosure queries:
+- "Is copyright cleared for [jurisdiction]?"
+- "Bias score < [threshold]?"
+- "Source from [verified providers only]?"
+- "No TDM opt-outs in this dataset?"
+
+**Differentiation:** Competitors like OneTrust rely on administrative trust ("our database says it's compliant"). Our ZK-proofs provide mathematical non-repudiation—the blockchain-anchored proof cannot be faked or altered by administrators.
+
+### 12.2 Feature 2: GDPR-Native Consent Engine (Dual-State Architecture)
+
+**Problem:** The "immutability paradox" blocks blockchain adoption for consent management. GDPR Article 17 mandates the "Right to be Forgotten" (data erasure), but blockchains are immutable by design. Storing consent records on public chains violates GDPR when users request deletion.
+
+**Solution:** Leverage Midnight's dual-state architecture to separate **what happened** (immutable Public State proof) from **who it happened to** (deletable Private State PII).
+
+#### Technical Implementation
+
+**FR-203:** The system MUST store consent data across two states:
+
+**Private State (Local Storage):**
+- User PII (name, email, biometric hash)
+- Signed consent forms
+- Full consent metadata
+
+**Public State (Midnight Blockchain):**
+- SHA-256 hash of consent event
+- Timestamp
+- Policy version
+- Purposes and data types (anonymized categories)
+
+**FR-204:** GDPR "Kill Switch" implementation:
+
+```python
+@router.post("/gdpr/right-to-be-forgotten")
+async def process_erasure_request(user_id: str):
+    # Step 1: Delete Private State (PII)
+    await delete_local_pii(user_id)
+    await delete_database_records(user_id)
+
+    # Step 2: Public State proof remains on-chain
+    # The proof is now an "orphan" - it validates a past action
+    # but reveals nothing about the user (mathematically dissociated)
+
+    return {
+        "status": "erased",
+        "private_data_deleted": True,
+        "public_proof_anonymized": True,
+        "audit_trail_preserved": True  # Satisfies regulators
+    }
+```
+
+**FR-205:** The system MUST demonstrate GDPR compliance:
+- Private data deletion is verifiable (database records gone)
+- Public State proofs contain no PII (only hashes and categories)
+- Audit trail remains intact for regulatory compliance
+- "Right to be Forgotten" + "Immutable Audit Trail" coexist
+
+**Differentiation:** This makes Tracebase the only "GDPR-proof" blockchain compliance solution. Other chains require complex workarounds (chameleon hashes) that compromise security.
+
+### 12.3 Feature 3: Toxic-Data-Free KYC (Reusable Identity)
+
+**Problem:** Data traders must complete KYC (Know Your Customer) verification to participate in regulated marketplaces, but they're hesitant to upload passports/driver's licenses to new platforms due to hack risk. Platforms accumulate "toxic data"—sensitive documents that become massive liabilities if breached.
+
+**Solution:** Integrate Midnight's Identity Framework to accept **reusable ZK-identity proofs** from trusted providers, allowing users to prove attributes without sharing documents.
+
+#### Technical Implementation
+
+**FR-206:** The system MUST support ZK-identity integration with trusted KYC providers:
+- Users complete KYC once with a trusted provider (e.g., Civic, Persona)
+- Provider generates a ZK-credential tied to user's Midnight DID
+- User presents ZK-proof to Tracebase proving: "I am over 18", "I reside in a non-sanctioned country", "I have a valid business license"
+
+**FR-207:** Anonymous Verification workflow:
+
+```javascript
+// User side (generates proof locally)
+const identityProof = await midnightIdentity.generateProof({
+  attributes: ["age_over_18", "jurisdiction_non_sanctioned", "business_verified"],
+  provider: "civic-kyc-provider"
+});
+
+// Tracebase backend (verifies proof without seeing documents)
+@router.post("/kyc/verify-zk-proof")
+async def verify_kyc(proof: IdentityProof):
+    is_valid = await midnight_verifier.verify(proof)
+
+    if is_valid:
+        # Grant marketplace access
+        # We now know user is compliant, but we never saw their passport
+        return {"status": "verified", "toxic_data_risk": 0}
+```
+
+**FR-208:** Attributes provable without document upload:
+- Age verification (> 18, > 21, etc.)
+- Residency verification (non-sanctioned countries)
+- Business license validation
+- Accredited investor status (for regulated data marketplaces)
+
+**Differentiation:** Minimizes platform's "toxic data" liability. If we don't hold passport scans, we can't lose them in a hack. This security posture is a massive selling point for enterprise clients compared to centralized KYC platforms.
+
+### 12.4 Feature 4: Forensic Audit Trails (EU AI Act Compliance)
+
+**Problem:** EU AI Act Article 12 requires high-risk AI systems to maintain automatic, traceable logs of their functioning. Article 53 requires copyright transparency. Manual logging is error-prone, and centralized logs can be tampered with by administrators to hide non-compliance.
+
+**Solution:** Implement automated logging plugin that anchors dataset lineage events to Midnight blockchain, creating tamper-evident audit trails.
+
+#### Technical Implementation
+
+**FR-209:** The system MUST provide a logging SDK (midnight-compliance.js) that auto-logs dataset modifications:
+
+```javascript
+// Integrated into data pipeline
+import { TracebaseAudit } from '@tracebase/midnight-compliance';
+
+const audit = new TracebaseAudit({ apiKey: 'tb_live_sk_...' });
+
+// Every dataset operation is logged
+await audit.logEvent({
+  eventType: "dataset_cleaned",
+  datasetId: "dataset-uuid",
+  operation: "remove_duplicates",
+  recordsBefore: 1000000,
+  recordsAfter: 987654,
+  timestamp: Date.now()
+});
+
+// SDK automatically generates ZK-proof and anchors to Midnight
+```
+
+**FR-210:** The system MUST anchor log batches to blockchain every 15 minutes:
+- Generate Merkle tree of log hashes
+- Anchor Merkle root to Midnight
+- Store Merkle proof path for each log entry
+
+**FR-211:** Tamper-evident verification:
+
+```python
+# In an audit or copyright lawsuit, prove logs haven't been altered
+@router.post("/audit/verify-log-integrity")
+async def verify_audit_trail(dataset_id: str, date_range: DateRange):
+    logs = fetch_logs(dataset_id, date_range)
+
+    for log in logs:
+        # Verify log's Merkle proof against blockchain anchor
+        is_valid = verify_merkle_proof(
+            leaf=log.hash,
+            proof=log.merkle_proof,
+            root=fetch_blockchain_root(log.blockchain_tx)
+        )
+
+        if not is_valid:
+            # Log was tampered with!
+            return {"tampered": True, "log_id": log.id}
+
+    # All logs verified - legal-grade evidence
+    return {"integrity": "verified", "admissible": True}
+```
+
+**FR-212:** EU AI Act Article 53 copyright logging:
+- Log all training data sources with timestamps
+- Track TDM opt-out compliance for each source
+- Generate compliance reports for auditors
+- Prove data provenance in copyright litigation
+
+**Differentiation:** Creates a "forensic-grade" audit trail. In a regulatory audit or copyright lawsuit, our clients can prove exactly what data entered their model and when, with mathematical certainty that logs weren't doctored.
+
+### 12.5 Feature 5: Compliance Oracle (Real-Time Regulatory Updates)
+
+**Problem:** Regulations evolve constantly (EU AI Act high-risk classifications, copyright TDM databases). Manual tracking of regulatory changes is error-prone and slow, leading to unexpected non-compliance.
+
+**Solution:** Build a Compliance Oracle that ingests regulatory feeds and automatically updates dataset compliance status on-chain.
+
+#### Technical Implementation
+
+**FR-213:** The system MUST integrate with regulatory data sources:
+- EU AI Act official gazette (high-risk system classifications)
+- Copyright TDM opt-out registries
+- Sanctions lists (OFAC, EU)
+- Privacy regulation updates (GDPR, CCPA amendments)
+
+**FR-214:** Automatic compliance status updates:
+
+```python
+# Oracle monitors EU AI Act updates
+async def monitor_ai_act_changes():
+    new_high_risk_categories = await fetch_eu_ai_act_updates()
+
+    for category in new_high_risk_categories:
+        # Find affected datasets
+        datasets = query_datasets_by_use_case(category.use_case)
+
+        for dataset in datasets:
+            # Update on-chain compliance status
+            await update_data_passport(
+                dataset_id=dataset.id,
+                compliance_status="requires_review",
+                reason=f"New high-risk classification: {category.name}",
+                effective_date=category.effective_date
+            )
+
+            # Notify dataset owner
+            await notify_owner(dataset.owner, category)
+```
+
+**FR-215:** Oracle capabilities:
+- Copyright TDM opt-out monitoring (notify if training source opts out post-collection)
+- High-risk AI classification changes (alert if use case becomes regulated)
+- Sanctions list updates (flag datasets from newly sanctioned sources)
+- Cross-border data transfer restriction changes
+
+**Differentiation:** Transforms compliance from a static snapshot into dynamic state. When regulations change, the platform automatically flags affected datasets, allowing clients to take immediate remedial action.
+
+### 12.6 Phased Implementation Roadmap
+
+**Phase 1: Foundation (Months 1-3, MVP Complete)**
+- Core consent collection + blockchain anchoring
+- CCPA compliance endpoints
+- Basic dashboard + API keys
+- Dataset verification API
+- ✅ Production-ready with paying customers
+
+**Phase 2: Data Passport (Months 4-6)**
+- Implement Compact smart contracts for Data Passport
+- Selective disclosure queries (copyright, bias, source)
+- ZK-proof generation for compliance assertions
+- Marketplace API integration (Ocean Protocol, others)
+- Target: 10+ datasets with verified passports
+
+**Phase 3: GDPR & Identity (Months 7-9)**
+- Dual-state consent engine (Private/Public separation)
+- GDPR "Kill Switch" implementation
+- Midnight Identity Framework integration
+- Toxic-data-free KYC verification
+- Target: EU market expansion, GDPR certification
+
+**Phase 4: EU AI Act Compliance (Months 10-12)**
+- Automated audit logging SDK
+- Compliance Oracle deployment
+- Copyright transparency (Article 53)
+- Forensic audit trail generation
+- Target: High-risk AI system clients (healthcare, finance)
+
+**Phase 5: Ecosystem & Scale (Year 2)**
+- Developer ecosystem (Python/Swift SDKs for Data Scientists)
+- Enterprise features (SSO, team management, custom nodes)
+- Regulatory partnerships (legal firms, audit firms)
+- International expansion (LGPD Brazil, PIPL China)
+
+---
+
+## 13. Glossary
 
 - **Consent Event:** A record of a user agreeing to specific data collection purposes
 - **Consent Proof:** Blockchain-anchored cryptographic evidence of a consent event
@@ -1091,6 +1419,24 @@ SECRET_KEY_PREFIX=tb_live_sk_
 - **CCPA:** California Consumer Privacy Act - US privacy regulation
 - **FTC:** Federal Trade Commission - US consumer protection agency
 - **Do Not Sell:** CCPA right to opt-out of personal data sales
+- **EU AI Act:** European Union's Artificial Intelligence Act - comprehensive AI regulation framework
+- **GDPR:** General Data Protection Regulation - EU privacy law mandating data protection
+- **Zero-Knowledge Proof (ZKP):** Cryptographic method to prove a statement is true without revealing underlying data
+- **Selective Disclosure:** Ability to prove specific attributes (e.g., "age > 18") without revealing the full data
+- **Dual-State Architecture:** Midnight's separation of Private State (local data) and Public State (on-chain proofs)
+- **Data Passport:** Cryptographic certificate proving dataset compliance properties (copyright, bias, source)
+- **TDM Opt-Out:** Text-and-Data-Mining reservation under EU Copyright Directive allowing creators to block AI training use
+- **zk-SNARK:** Zero-Knowledge Succinct Non-Interactive Argument of Knowledge - specific type of ZK proof
+- **Compact:** Midnight's TypeScript-based smart contract language for zero-knowledge circuits
+- **Rational Privacy:** Midnight's approach of proving facts about private data without exposing the data
+- **Compliance Oracle:** Automated system monitoring regulatory changes and updating compliance status
+- **Toxic Data:** Sensitive documents (passports, IDs) that create liability risk if stored
+- **Non-Repudiation:** Property of blockchain proofs that prevents denial or alteration of past actions
+- **Forensic Audit Trail:** Tamper-evident log system providing legal-grade evidence of data lineage
+- **Article 53:** EU AI Act provision requiring copyright transparency for training data
+- **Article 12:** EU AI Act provision mandating automatic logging for high-risk AI systems
+- **TEE (Trusted Execution Environment):** Hardware-based confidential computing (used by competing blockchains like Oasis)
+- **DUST/NIGHT:** Midnight's dual-token model (NIGHT for governance, DUST for transaction fees)
 
 ---
 

@@ -80,16 +80,16 @@ async def get_api_key(api_key: str = Depends(API_KEY_HEADER)) -> dict:
     if api_key.startswith("Bearer "):
         api_key = api_key[7:]
 
-    # Demo mode: accept demo tokens for development only when DEBUG is enabled
+    # Demo mode: accept demo tokens only when explicitly enabled via ALLOW_DEMO_AUTH
     if api_key.startswith("demo"):
-        if not settings.DEBUG:
-            logger.error("Demo token authentication attempted in production mode - rejected")
+        if not settings.ALLOW_DEMO_AUTH:
+            logger.error("Demo token authentication attempted but ALLOW_DEMO_AUTH is disabled - rejected")
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Demo authentication is disabled in production",
+                detail="Demo authentication is disabled. Set ALLOW_DEMO_AUTH=true to enable.",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-        logger.warning("Demo API key authentication used in development mode")
+        logger.warning("Demo API key authentication used (ALLOW_DEMO_AUTH=true)")
         return {
             "company_id": "12345678-1234-1234-1234-123456789012",
             "key_type": "secret",
@@ -167,16 +167,16 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(b
     
     token = credentials.credentials
     
-    # Demo mode: accept demo tokens for development only when DEBUG is enabled
+    # Demo mode: accept demo tokens only when explicitly enabled via ALLOW_DEMO_AUTH
     if token.startswith("demo-token"):
-        if not settings.DEBUG:
-            logger.error("Demo token authentication attempted in production mode - rejected")
+        if not settings.ALLOW_DEMO_AUTH:
+            logger.error("Demo token authentication attempted but ALLOW_DEMO_AUTH is disabled - rejected")
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Demo authentication is disabled in production",
+                detail="Demo authentication is disabled. Set ALLOW_DEMO_AUTH=true to enable.",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-        logger.warning("Demo token authentication used in development mode")
+        logger.warning("Demo token authentication used (ALLOW_DEMO_AUTH=true)")
         return {
             "user_id": "demo-user-id",
             "company_id": "demo-company",

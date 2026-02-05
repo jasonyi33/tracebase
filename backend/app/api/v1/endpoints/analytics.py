@@ -1,8 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Depends, Query
-from typing import List, Optional
 import logging
-from datetime import datetime, timedelta
-import math
+from datetime import datetime
 
 from app.core.security import get_api_key, get_current_user, get_current_user_or_api_key
 
@@ -19,10 +17,13 @@ BASE_CONFIG = {
     'monthly_growth_rate': 0.138,  # 13.8% growth rate this month
 }
 
-def get_analytics_data():
+def get_analytics_data(time_range: str = "30d"):
     """
-    Calculate analytics data from base configuration.
-    All statistics are properly calculated from base values.
+    Calculate analytics data from base configuration, scaled to the requested
+    time window.  The BASE_CONFIG totals represent the 1-year (lifetime) view;
+    shorter ranges show proportionally less historical activity.
+
+    Supported time_range values: 7d, 30d, 90d, 1y
     """
     # Extract base config
     total_consents = BASE_CONFIG['total_consents']
@@ -31,29 +32,43 @@ def get_analytics_data():
     pending_percentage = BASE_CONFIG['pending_anchors_percentage']
     growth_rate = BASE_CONFIG['monthly_growth_rate']
 
-    # Calculate derived values
+    # --- time-range scaling factors ---
+    # These control how much of the cumulative total is "visible" in each window.
+    # 1y = full dataset; shorter ranges show recent activity only.
+    RANGE_MONTHS = {"7d": 7/30, "30d": 1, "90d": 3, "1y": 12}
+    range_months = RANGE_MONTHS.get(time_range, 1)
+
+    # Compound monthly rate from the 6-month cumulative growth_rate
+    monthly_avg_rate = (1 + growth_rate) ** (1/6) - 1
+
+    # "New in this window" = total minus what existed range_months ago
+    total_at_window_start = round(total_consents / ((1 + monthly_avg_rate) ** range_months))
+    new_in_window = total_consents - total_at_window_start
+
+    # Calculate derived values (always against the full total for snapshot metrics)
     active_consents = round(total_consents * active_percentage)
     revoked_consents = total_consents - active_consents
     pending_anchors = round(total_consents * pending_percentage)
     anchored_consents = total_consents - pending_anchors
 
-    # Calculate monthly growth
-    last_month_total = round(total_consents / (1 + growth_rate))
+    # Monthly / weekly growth (relative to the current window)
+    last_month_total = round(total_consents / (1 + monthly_avg_rate))
     this_month_new = total_consents - last_month_total
-    growth_percentage = growth_rate * 100
+    growth_percentage = monthly_avg_rate * 100
 
-    # Calculate weekly growth
-    weekly_growth_rate = growth_rate / 4
+    weekly_growth_rate = monthly_avg_rate / 4
     last_week_total = round(total_consents / (1 + weekly_growth_rate))
     this_week_new = total_consents - last_week_total
 
-    # Generate historical data (last 6 months)
-    months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']
+    # --- historical_data: number of months to show depends on time_range ---
+    ALL_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    RANGE_HISTORY_MONTHS = {"7d": 1, "30d": 1, "90d": 3, "1y": 12}
+    history_count = RANGE_HISTORY_MONTHS.get(time_range, 6)
+    # Pick the last history_count months (ending at Dec for consistency)
+    months = ALL_MONTHS[-history_count:]
+
     historical_data = []
     current = total_consents
-    # Interpret growth_rate as 6-month cumulative, calculate compound monthly rate
-    monthly_avg_rate = (1 + growth_rate) ** (1/6) - 1
-
     for i in range(len(months) - 1, -1, -1):
         historical_data.insert(0, {
             'month': months[i],
@@ -139,6 +154,7 @@ def get_analytics_data():
             'pending_anchors': pending_anchors,
             'anchored_consents': anchored_consents,
             'anchoring_success_rate': (anchored_consents / total_consents) * 100,
+            'new_in_window': new_in_window,
             'this_month_new': this_month_new,
             'growth_percentage': growth_percentage,
             'this_week_new': this_week_new,
@@ -164,7 +180,7 @@ async def get_analytics(
     Supports both JWT token (dashboard) and API key (SDK) authentication.
     """
     try:
-        analytics_data = get_analytics_data()
+        analytics_data = get_analytics_data(time_range)
         return {
             'success': True,
             'data': analytics_data,

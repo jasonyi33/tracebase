@@ -1,7 +1,7 @@
 # Product Mission
 
 ## Pitch
-Tracebase is a blockchain-verified consent management platform that helps AI companies and data marketplaces prove ethical data collection by providing portable, immutable consent proofs anchored on Midnight blockchain - enabling developers to integrate compliance in under 10 minutes while creating verifiable trust in AI training datasets.
+Tracebase is the **"Truth Layer" for the AI data economy**—a zero-knowledge compliance suite that helps AI companies and data marketplaces prove ethical data collection through cryptographic verification. Built on Midnight blockchain's dual-state architecture, we provide portable, immutable consent proofs and selective disclosure capabilities that satisfy both US (CCPA) and EU (GDPR, EU AI Act) regulations. Developers integrate in under 10 minutes to collect verified consent, while data traders use zero-knowledge proofs to demonstrate dataset compliance (copyright clearance, bias checks, source provenance) without exposing proprietary information—creating verifiable trust in AI training datasets with mathematical non-repudiation that centralized competitors cannot match.
 
 ## Users
 
@@ -70,29 +70,94 @@ Tracebase is a blockchain-verified consent management platform that helps AI com
 
 ## The Problem
 
-### AI Companies Lack Verifiable Consent Provenance
-AI companies collect vast amounts of user data for training models, but lack a standardized, cryptographically verifiable way to prove that data was ethically and legally obtained. When these companies attempt to monetize datasets through marketplaces, buyers have no reliable method to verify consent coverage, creating legal liability and trust issues on both sides. Current consent management solutions (OneTrust, DataGrail, Osano) focus exclusively on website cookie consent and GDPR compliance for marketing teams - they are not designed for AI data pipelines, training datasets, or data marketplace verification flows.
+### The AI Data Economy Faces a Trust Crisis
+The burgeoning AI data economy stands at a precipice. As demand for high-quality datasets for LLM training and RAG systems accelerates, the underlying infrastructure for trust and compliance is fracturing. The market faces a tripartite crisis:
 
-**The result**: AI startups cannot prove their data is ethically sourced, data marketplaces cannot verify consent before purchases, and end users have no transparency or control over how their data is used in AI training.
+**1. Opacity of Data Lineage (Copyright Litigation Risk)**
+- AI companies lack verifiable proof that training data has proper licensing and copyright clearance
+- EU AI Act Article 53 mandates detailed summaries of training content and respect for Text-and-Data-Mining (TDM) opt-outs
+- Current "black box" models create massive liability exposure—copyright holders can sue for billions in damages
+- Manual tracking of millions of data sources is impossible; verification requires cryptographic proof
 
-**Our Solution**: Tracebase provides blockchain-verified consent proofs that create an immutable, portable record of each consent event. Developers integrate our SDK in under 10 minutes to collect granular consent (purposes and data types), and each consent is anchored to Midnight blockchain with Merkle tree batching for cost efficiency. Data marketplaces can verify entire datasets via API in under 5 seconds, checking consent coverage and detecting revocations before purchase. This creates a two-sided network effect: more startups using Tracebase means more verified datasets, making the verification service more valuable for marketplaces.
+**2. Regulatory Fragmentation (GDPR vs. CCPA vs. EU AI Act)**
+- GDPR (EU) requires "Right to be Forgotten" but blockchain is immutable—creating fundamental incompatibility
+- EU AI Act Articles 10, 12, 19 mandate automatic logging, bias mitigation, and tamper-evident audit trails for high-risk AI
+- CCPA (California) requires granular consent and "Do Not Sell" opt-outs
+- Current solutions focus on single jurisdictions; global AI companies need unified compliance
+
+**3. Erosion of Trust (Data Marketplace Verification)**
+- Data buyers must trust sellers' claims about consent coverage, bias checks, and source provenance with no independent verification
+- Sellers are reluctant to expose proprietary licensing agreements or supply chains to prove compliance
+- Centralized compliance platforms rely on "trust us" databases that can be tampered with by administrators
+- No cryptographic non-repudiation—logs can be backdated or altered to hide non-compliance
+
+**The Centralized Competitor Weakness:**
+Current market leaders (OneTrust, Credo AI, DataGrail) offer administrative logging but fundamentally lack:
+- **Cryptographic Verifiability**: Their databases are mutable; admins can alter logs
+- **Zero-Knowledge Capabilities**: Cannot prove dataset properties (e.g., "bias score < 0.2") without exposing the dataset
+- **GDPR-Compatible Blockchain**: Cannot provide immutable audit trails while satisfying "Right to be Forgotten"
+- **Marketplace Network Effects**: No two-sided platform connecting data providers and buyers
+
+**Our Solution: The "Truth Layer" for AI Data**
+
+Tracebase leverages Midnight blockchain's unique dual-state architecture to solve the "Privacy Trilemma":
+- **Traditional Databases**: Fast but mutable (no non-repudiation)
+- **Public Blockchains**: Immutable but expose private data (GDPR-incompatible)
+- **Midnight's Dual-State**: Immutable proofs (Public State) + private data (Private State) = verifiable + compliant
+
+**Phase 1 (MVP - Months 1-3):** Blockchain-verified consent management
+- Developers integrate SDK in <10 minutes to collect granular consent (purposes + data types)
+- Each consent anchored to Midnight with Merkle tree batching for cost efficiency
+- Data marketplaces verify datasets via API in <5 seconds
+- Two-sided network effect: more startups using Tracebase = more verified datasets
+
+**Phase 2+ (Advanced Features):** Zero-knowledge compliance suite
+- **Data Passport**: Prove dataset compliance (copyright, bias, source) via ZK-proofs without exposing contracts
+- **GDPR-Native Consent**: Dual-state architecture satisfies "Right to be Forgotten" + immutable audit trail
+- **Toxic-Data-Free KYC**: Accept reusable ZK-identity proofs without storing passports/IDs
+- **Forensic Audit Trails**: Tamper-evident logging for EU AI Act Article 12 compliance
+- **Compliance Oracle**: Real-time monitoring of regulatory changes with automatic status updates
 
 ## Differentiators
 
-### Blockchain-Anchored Immutable Proof
-Unlike traditional consent management platforms that store consent in mutable databases, we anchor consent hashes to Midnight blockchain using batch Merkle tree processing. This provides cryptographic proof that consent events cannot be backdated, tampered with, or deleted - satisfying regulatory auditors and creating buyer trust in data marketplaces. Each consent event receives a public proof URL with blockchain transaction verification.
+### 1. Cryptographic Non-Repudiation (vs. OneTrust's "Trust Us" Model)
+Unlike traditional platforms that store consent in mutable databases, we anchor consent hashes to Midnight blockchain using batch Merkle tree processing. This provides **mathematical proof** that consent events cannot be backdated, tampered with, or deleted by platform administrators. In high-stakes AI litigation (copyright lawsuits, regulatory audits), our blockchain-anchored proofs serve as independent, forensic-grade evidence—OneTrust relies on "our database says so" which can be challenged in court.
 
-### Sub-10-Minute Integration Time
-Our JavaScript SDK and pre-built CCPA-compliant consent modal enable developers to go from zero to collecting verified consent in under 10 minutes. We provide simple API methods (recordConsent, revokeConsent) with offline queue support and automatic retry logic, making integration frictionless compared to complex compliance platforms that require weeks of implementation.
+### 2. Zero-Knowledge Selective Disclosure (vs. All-or-Nothing Verification)
+We enable data traders to **prove dataset properties without exposing proprietary information** using Midnight's zk-SNARKs:
+- Prove "copyright cleared for commercial use" without revealing licensing agreements
+- Prove "bias score < 0.2" without exposing the dataset itself
+- Prove "source from verified providers" without disclosing supply chain
 
-### Two-Sided Marketplace Network Effect
-We solve both sides of the AI data marketplace: startups collect consent with our SDK, marketplaces verify consent with our API. As more startups adopt Tracebase, more datasets become verifiable, increasing the value proposition for marketplaces. As more marketplaces require Tracebase verification, more startups are incentivized to integrate. This creates a powerful network effect that existing consent tools cannot replicate.
+Competitors require full data disclosure for verification—we provide cryptographic assertions that protect trade secrets while building buyer trust.
 
-### Granular Consent for AI Use Cases
-We enable purpose-specific and data-type-specific consent (e.g., "consent to ML training but not marketing" or "consent to chat messages but not voice recordings"). This granularity is critical for CCPA compliance and AI ethics, allowing users to make informed decisions and companies to prove they respect user preferences. Traditional cookie consent tools only support binary "accept all / reject all" which is insufficient for AI training datasets.
+### 3. GDPR-Compatible Blockchain (vs. Immutability Paradox)
+Midnight's dual-state architecture solves the fundamental conflict between blockchain immutability and GDPR's "Right to be Forgotten":
+- **Private State**: User PII stored locally, deletable on demand
+- **Public State**: Cryptographic proofs on-chain, mathematically dissociated from personal data
 
-### Dataset Verification API for Marketplaces
-We provide a dedicated verification API that accepts user ID lists and required purposes/data types, returning coverage percentage, missing consents, revocations, and compliance scores. This enables data marketplaces to integrate automated consent verification into their listing pipelines, reducing manual legal review and providing instant feedback to dataset sellers. No other consent platform provides this marketplace-focused verification layer.
+When a user requests erasure, we delete Private State while Public State proofs remain as anonymized audit evidence. This makes Tracebase the only "GDPR-proof" blockchain compliance solution—other chains require complex workarounds that compromise security.
+
+### 4. Toxic-Data-Free KYC (vs. Honeypot Risk)
+We accept **reusable ZK-identity proofs** from trusted KYC providers, allowing users to prove age/residency/business-license without uploading documents to our platform. This minimizes our "toxic data" liability—if we don't hold passport scans, we can't lose them in a hack. Centralized competitors accumulate millions of sensitive documents that become breach targets.
+
+### 5. Two-Sided Marketplace Network Effect (vs. Single-Sided Tools)
+We solve both sides of the AI data marketplace: startups collect consent with our SDK, marketplaces verify consent with our API. As more startups adopt Tracebase, more datasets become verifiable, increasing value for marketplaces. As more marketplaces require Tracebase verification, more startups integrate. This creates winner-take-all dynamics that existing single-sided consent tools cannot replicate.
+
+### 6. EU AI Act Compliance-Native (vs. US-Only Focus)
+We're architected from the ground up for EU AI Act Articles 10, 12, 19, 53:
+- **Article 53 (Copyright Transparency)**: Track TDM opt-out compliance for all training sources
+- **Article 12 (Automatic Logging)**: Tamper-evident audit trails with blockchain anchoring
+- **Article 10 (Data Governance)**: ZK-proofs for bias mitigation without exposing datasets
+- **Article 19 (Conformity Assessment)**: Generate compliance reports for EU AI Office audits
+
+Competitors focus on CCPA/cookie consent—we address the $50B+ EU regulatory market.
+
+### 7. Developer Velocity (Compact Language vs. Circom/Rust ZK)
+Midnight's Compact language is TypeScript-based, allowing us to tap the vast pool of web developers (largest demographic globally) rather than hunting for scarce ZK engineers. We can build custom compliance modules rapidly (e.g., "Article 53 copyright verifier") and offer a seamless integration: `import midnight_compliance; mc.prove_bias_check(dataset)`. Traditional ZK development has a 6-12 month learning curve.
+
+### 8. Predictable SaaS Economics (DUST/NIGHT vs. Volatile Gas Fees)
+Midnight's dual-token model (NIGHT generates non-transferable DUST for gas) enables SaaS-style subscriptions without crypto volatility exposure. We hold NIGHT to generate DUST, subsidizing user transactions. Clients pay flat fiat fees ($500/month for unlimited proofs) without wallets or gas fee spikes. Ethereum-based competitors expose clients to unpredictable operational costs.
 
 ## Key Features
 

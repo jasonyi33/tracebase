@@ -49,6 +49,9 @@ compactc_*
 # Temporary test scripts
 test_*.sh
 
+# Build artifacts
+build/
+
 # Contracts build artifacts
 contracts/dist/
 contracts/build/
