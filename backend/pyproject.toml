@@ -37,7 +37,7 @@ dependencies = [
     "merkletools==1.0.3",
     "psycopg2-binary==2.9.9",
     "slowapi==0.1.9",
-    "redis==5.0.1",
+    "redis==7.1.0",
 ]
 
 [project.optional-dependencies]
