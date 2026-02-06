@@ -2,6 +2,8 @@
 
 **Welcome Dev2!** This guide gets you started building the API, dashboard, and SDK while dev1 works on Midnight blockchain integration in parallel.
 
+> **Architecture Note:** All blockchain infrastructure (proof server, Midnight node, batch anchoring) is **hosted by Tracebase** as a managed SaaS service. Companies integrate via SDK and dashboard only — no Docker containers, no proof server management. The `docker-compose.midnight.yml` is Tracebase internal infrastructure. You should never need to interact with it.
+
 ## Your Territory
 
 You own everything **except** blockchain internals:
@@ -20,7 +22,8 @@ You own everything **except** blockchain internals:
 - `contracts/` - Midnight smart contracts
 - `backend/app/services/midnight_blockchain_service.py` - Real blockchain integration
 - `backend/app/services/merkle_tree.py` - Cryptographic Merkle tree
-- `docker-compose.midnight.yml` - Midnight node infrastructure
+- `docker-compose.midnight.yml` - Tracebase-hosted proof server infrastructure (internal only, not customer-facing)
+- `backend/app/jobs/batch_anchoring_job.py` - Batch anchoring worker
 - `backend/tests/integration/blockchain/` - Blockchain integration tests
 
 ## Setup (5 Minutes)
@@ -115,6 +118,8 @@ Follow the roadmap in `docs/parallel-dev-architecture.md` → "Dev2 Task List"
    - Build dataset verification endpoint
    - POST /api/v1/verify/dataset - Verify consent coverage for dataset
    - GET /api/v1/verify/{consent_id} - Public verification (no auth)
+   - When `USE_MOCK_BLOCKCHAIN=false`, verification calls the hosted proof server for real on-chain Merkle proof verification
+   - When `USE_MOCK_BLOCKCHAIN=true`, verification checks the database (mock mode)
 
 4. **CCPA Compliance** (`backend/app/api/v1/endpoints/ccpa.py`)
    - POST /api/v1/ccpa/delete-request - Right to Delete
@@ -245,7 +250,7 @@ verified = await blockchain.verify_proof(proof_hash, merkle_proof, merkle_root)
 # Returns: True/False
 ```
 
-**The magic:** When dev1 completes the real Midnight integration, we just flip `USE_MOCK_BLOCKCHAIN=false` and your code automatically uses the real blockchain. **Zero code changes needed!**
+**The magic:** When dev1 completes the real Midnight integration, we just flip `USE_MOCK_BLOCKCHAIN=false` and your code automatically uses the real blockchain via the **Tracebase-hosted proof server**. **Zero code changes needed!** Companies never run Docker containers or manage proof servers — Tracebase hosts all blockchain infrastructure.
 
 ## Testing Your Work
 
@@ -330,7 +335,7 @@ jobs:
     - Mock blockchain enabled
 ```
 
-**When dev1 completes:** A new job `blockchain-integration` will run tests against real Midnight testnet in parallel.
+**When dev1 completes:** A new job `blockchain-integration` will run tests against real Midnight testnet via the hosted proof server in parallel. Companies will get real on-chain verification without any infrastructure changes on their side.
 
 ## Communication Protocol
 
@@ -466,8 +471,9 @@ Once you've completed all dev2 tasks (~3-4 weeks):
 2. **Performance Check:** API response times <200ms (p95)
 3. **Documentation:** Update `README.md` with setup instructions
 4. **Handoff to Dev1:** Coordinate merge of `dev1/midnight-integration`
-5. **Feature Flag Flip:** Change `USE_MOCK_BLOCKCHAIN=false`
-6. **Production Deploy:** Ship to Railway production!
+5. **Feature Flag Flip:** Change `USE_MOCK_BLOCKCHAIN=false` (connects to Tracebase-hosted proof server)
+6. **Verify On-Chain:** Confirm "Verify on Blockchain" in dashboard performs real on-chain Merkle proof verification
+7. **Production Deploy:** Ship to Railway production!
 
 ## Questions?
 

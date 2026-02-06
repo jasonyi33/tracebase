@@ -20,7 +20,7 @@ Tracebase's roadmap follows a deliberate strategy: establish product-market fit 
 
 3. [ ] **Pre-Built Consent Modal UI** — Design and implement CCPA-compliant consent modal with granular purpose checkboxes, "Do Not Sell" toggle, equal-weight Accept/Decline buttons, company branding support (logo/colors), light/dark theme, responsive mobile design, and keyboard accessibility. Test across browsers and screen readers. `M`
 
-4. [ ] **Verification API** — Implement dataset verification endpoint accepting user ID lists and returning coverage percentage, missing consents, revocations, compliance score, and blockchain proof aggregation. Add single consent verification endpoint (public, no auth). Optimize for 100k+ user ID queries with pagination and batch processing. `M`
+4. [ ] **Verification API** — Implement dataset verification endpoint accepting user ID lists and returning coverage percentage, missing consents, revocations, compliance score, and blockchain proof aggregation. Add single consent verification endpoint (public, no auth) with **real on-chain Merkle proof verification** via the hosted proof server — not just a database lookup. Optimize for 100k+ user ID queries with pagination and batch processing. `M`
 
 5. [ ] **CCPA Compliance Endpoints** — Build API endpoints for Right to Delete (batch revoke all user consents with reason tracking) and Right to Know (export all user consent data as JSON). Update SDK to support "Do Not Sell" flag storage in consent metadata. Add audit trail logging for all CCPA requests. `S`
 
@@ -32,18 +32,20 @@ Tracebase's roadmap follows a deliberate strategy: establish product-market fit 
 
 9. [ ] **Dashboard Consents & Analytics** — Implement Consents page with paginated table, search by user ID, filter by status, and click-through to details view showing full consent JSON, blockchain proof, and revoke button. Build Analytics page with metrics cards (total consents, active, revocation rate) and Recharts visualizations (pie chart for purposes, bar chart for data types). `M`
 
-10. [ ] **Public Proof Pages** — Create public verification pages at /proof/{consent_id} showing verification badge (valid/invalid/revoked), user ID hash, timestamp, purposes/data types, blockchain transaction link, Merkle proof (collapsible), QR code for URL sharing, and "Download Certificate" button generating PDF using jspdf. Add Open Graph tags for social sharing. `M`
+10. [ ] **Public Proof Pages** — Create public verification pages at /proof/{consent_id} showing verification badge (valid/invalid/revoked), user ID hash, timestamp, purposes/data types, blockchain transaction link, Merkle proof (collapsible), QR code for URL sharing, and "Download Certificate" button generating PDF using jspdf. "Verify on Blockchain" button performs real on-chain verification via hosted proof server. Add Open Graph tags for social sharing. `M`
 
-11. [ ] **Midnight Blockchain Integration** — Replace mock blockchain with real Midnight infrastructure: set up full node stack (non-block-producing node, local proof server, publish-subscriber indexer, client software), write Compact smart contract for anchorHash() and anchorBatch(), deploy to Midnight testnet, integrate Midnight Python SDK for transaction signing, migrate existing mock consents to real blockchain, and verify all components healthy before production. `XL`
+11. [ ] **Midnight Blockchain Integration (Hosted Proof Server)** — Replace mock blockchain with real Midnight infrastructure using a **Tracebase-hosted proof server** model: set up full node stack (non-block-producing node, hosted proof server, publish-subscriber indexer, client software) managed by Tracebase — companies do NOT run any blockchain infrastructure. Write Compact smart contract for anchorHash() and anchorBatch(), deploy to Midnight testnet. Integrate Midnight Python SDK for transaction signing. Build real on-chain verification endpoint that verifies Merkle proofs against anchored root hashes (replacing the current database-only lookup). Wire SDK and dashboard "Verify on Blockchain" to use hosted proof server for real on-chain verification. Migrate existing mock consents to real blockchain. `XL`
 
 12. [ ] **Production Deployment & CI/CD** — Configure Railway production environment with Supabase, set up environment variables and SSL, run database migrations, deploy SDK to Cloudflare CDN, create GitHub Actions CI/CD pipeline (test on push, deploy to Railway on merge to main), integrate Sentry error tracking, configure UptimeRobot monitoring, and complete end-to-end production testing. `L`
 
 **Deliverables:**
 - ✅ Functional SDK (<10min integration)
 - ✅ Working dashboard with analytics
-- ✅ Real Midnight blockchain anchoring
+- ✅ Real Midnight blockchain anchoring via hosted proof server
+- ✅ Real on-chain verification (not database lookup)
 - ✅ 3-5 paying customers
 - ✅ <200ms API response times
+- ✅ Companies integrate via SDK only — no Docker, no infra
 
 ---
 
@@ -57,7 +59,7 @@ Tracebase's roadmap follows a deliberate strategy: establish product-market fit 
 
 13. [ ] **Compact Smart Contract Development** — Write Data Passport contract in Midnight's Compact language defining dataset schema (source, license_type, bias_score, copyright_status, tdm_compliance). Implement state management for Private State (full licensing agreements, bias reports) and Public State (cryptographic commitments). Deploy to Midnight testnet with comprehensive unit tests. `XL`
 
-14. [ ] **Selective Disclosure API** — Build ZK-proof generation endpoints accepting buyer queries ("Is copyright cleared for [jurisdiction]?", "Bias score < [threshold]?") and returning cryptographic proofs without exposing Private State data. Implement proof verification endpoint for buyers to independently validate. Optimize for <5s proof generation on commodity hardware. `L`
+14. [ ] **Selective Disclosure API** — Build ZK-proof generation endpoints accepting buyer queries ("Is copyright cleared for [jurisdiction]?", "Bias score < [threshold]?") and returning cryptographic proofs without exposing Private State data. All proof generation runs on the Tracebase-hosted proof server — buyers call the API, Tracebase generates proofs server-side. Implement proof verification endpoint for buyers to independently validate. Optimize for <5s proof generation on commodity hardware. `L`
 
 15. [ ] **Data Passport Dashboard** — Create Data Passport management UI allowing dataset owners to upload compliance documentation (licensing agreements, bias reports, source provenance), generate cryptographic commitments, and publish to Midnight Public State. Show real-time passport status, answer buyer queries, and track verification statistics. `M`
 
@@ -210,7 +212,7 @@ Year 2:     Phase 5 (Ecosystem + Global Expansion)
 
 ## Risk Management
 
-**Midnight Integration Complexity:** Mitigated by mock blockchain in Phase 1, allowing product validation before full Midnight dependency. Can extend mock if Midnight integration blocked.
+**Midnight Integration Complexity:** Mitigated by mock blockchain in Phase 1, allowing product validation before full Midnight dependency. Hosted proof server model means companies are never exposed to blockchain complexity — only Tracebase engineers manage node infrastructure. Can extend mock if Midnight integration blocked.
 
 **Market Timing (EU AI Act):** EU AI Act enforcement begins Q4 2026. Our Phase 4 (months 10-12) aligns perfectly with market demand surge. Early movers will capture market.
 

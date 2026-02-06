@@ -22,6 +22,8 @@ Tracebase provides **portable, blockchain-verified consent proofs** that enable:
 2. **Data marketplaces** to verify consent coverage of any dataset before purchase
 3. **Regulatory compliance** (CCPA, FTC) through auditable consent trails
 
+All blockchain infrastructure (proof server, Midnight node, batch anchoring) is hosted and managed by Tracebase as a SaaS service. Companies integrate via SDK and dashboard only — no Docker containers, no node infrastructure, no crypto wallet management.
+
 Think of it as "Stripe for compliance" - developers integrate in minutes, get cryptographic proof of consent, and can demonstrate this proof to partners, auditors, and customers.
 
 ### Core Value Proposition
@@ -415,8 +417,9 @@ Authorization: Bearer tb_live_sk_...
 }
 ```
 
-**FR-29:** `GET /api/v1/verify/:consent_id` - Verify single consent
+**FR-29:** `GET /api/v1/verify/:consent_id` - Verify single consent (with real on-chain proof)
 - **Auth:** Public (no auth required)
+- **Behavior:** For anchored consents, the backend calls the hosted proof server to verify the Merkle proof against the on-chain root hash. This is real blockchain verification, not a database lookup.
 - **Response:** 200 OK
 ```json
 {
@@ -430,36 +433,72 @@ Authorization: Bearer tb_live_sk_...
   "blockchain_proof": {
     "tx_id": "midnight-tx-12345",
     "block_number": 123456,
-    "merkle_proof": ["hash1", "hash2", ...]
+    "merkle_root": "sha256...",
+    "merkle_proof": ["hash1", "hash2", ...],
+    "on_chain": true
   },
   "revoked": false
 }
 ```
 
-### 4.3 Blockchain Integration (Midnight)
+### 4.3 Blockchain Integration (Midnight) — Hosted Proof Server Architecture
 
-**FR-30:** The system MUST anchor consent hashes to Midnight blockchain via backend (not client-side).
+> **Architecture Decision:** The proof server and blockchain infrastructure are hosted by Tracebase as a managed service. Companies do NOT run their own proof servers, Midnight nodes, or Docker containers. They integrate exclusively via the SDK and dashboard. This is a SaaS model — Tracebase owns and operates all blockchain infrastructure.
+
+#### 4.3.1 Hosted Proof Server
+
+**FR-30:** The system MUST provide a Tracebase-hosted proof server (`proof.tracebase.io`) that handles all ZK-proof generation, blockchain anchoring, and on-chain verification. Companies MUST NOT be required to run Docker containers, Midnight nodes, or any blockchain infrastructure.
+
+**FR-30a:** The hosted proof server MUST expose the following internal services:
+- **Batch Anchoring Worker** — Collects pending consents every 15 minutes, builds Merkle trees, anchors root hashes to Midnight blockchain
+- **On-Chain Verification** — Verifies Merkle proofs against anchored root hashes on-chain (not just database lookup)
+- **Proof Generation** — Generates ZK-proofs for selective disclosure queries (Phase 2+)
+
+**FR-30b:** The SDK MUST connect to the hosted proof server for real-time verification:
+```
+SDK → api.tracebase.io/v1/verify/{consent_id}
+                ↓
+    Tracebase Backend → proof.tracebase.io (internal)
+                ↓
+    Midnight Blockchain (on-chain Merkle root verification)
+                ↓
+    Returns: {verified: true, blockchain_tx_id, merkle_proof, on_chain: true}
+```
+
+**FR-30c:** The dashboard "Verify on Blockchain" button MUST call the same hosted proof endpoint, providing real on-chain verification — not just a database lookup.
+
+#### 4.3.2 Batch Anchoring
 
 **FR-31:** Consent anchoring MUST use **batch processing** (every 15 minutes) to minimize blockchain costs:
 - Collect all pending consents in batch window
 - Create Merkle tree of consent hashes
-- Anchor Merkle root to Midnight
+- Anchor Merkle root to Midnight via the hosted proof server
 - Store Merkle proof path for each consent
 
-**FR-32:** During Week 1-2 (before Midnight integration), the system MUST use **mock blockchain responses**:
+**FR-32:** During development (before Midnight integration), the system MUST use **mock blockchain responses** via factory pattern:
 - Generate fake transaction IDs
 - Return fake blockchain proofs
 - Flag as "simulated" in database
+- Toggle via `USE_MOCK_BLOCKCHAIN` environment variable
 
-**FR-33:** In Week 4, the system MUST migrate all existing mock proofs to real Midnight blockchain:
+**FR-33:** The system MUST migrate all existing mock proofs to real Midnight blockchain:
 - Run migration script to re-anchor all consents
 - Update blockchain_tx_id fields
 - Mark migration status
 
-**FR-34:** The system MUST store in database:
+#### 4.3.3 On-Chain Verification (Real Blockchain Proof)
+
+**FR-34:** The `GET /api/v1/verify/{consent_id}` endpoint MUST perform **real on-chain verification** when the consent is anchored:
+1. Look up the consent record and its Merkle proof path from the database
+2. Call the hosted proof server to verify the Merkle proof against the on-chain root hash
+3. Return the verification result with `on_chain: true` flag
+4. If the consent is `pending_anchor`, return `{valid: true, status: "pending_anchor", on_chain: false}`
+
+**FR-34a:** The system MUST store in database:
 - `proof_hash` - SHA-256 of consent JSON
 - `blockchain_tx_id` - Midnight transaction ID
 - `merkle_proof` - JSON array of hashes for Merkle proof path
+- `merkle_root` - Root hash anchored to blockchain
 - `block_number` - Midnight block number
 - `anchored_at` - timestamp of blockchain confirmation
 
@@ -565,6 +604,8 @@ https://tracebase.io/proof/{consent_id}
 - Merkle proof (collapsible technical details section)
 - QR code of proof URL (for easy sharing)
 - "Download Proof Certificate" button (PDF)
+
+**FR-51a:** The "Verify on Blockchain" button MUST perform real on-chain verification by calling the hosted proof server (via `GET /api/v1/verify/{consent_id}`), not just a database lookup. The result MUST clearly indicate whether verification was performed on-chain (`on_chain: true`) or is pending anchor.
 
 **FR-52:** Proof page MUST show revocation status if consent was revoked:
 - ❌ "Revoked" badge

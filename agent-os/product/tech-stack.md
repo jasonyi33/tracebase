@@ -42,13 +42,13 @@
 
 #### Zero-Knowledge Proof Infrastructure
 - **Proof System:** Recursive zk-SNARKs (Zero-Knowledge Succinct Non-Interactive Arguments of Knowledge)
-- **Local Proof Server:** Docker container for client-side ZK-proof generation
+- **Hosted Proof Server:** Tracebase-managed service at `proof.tracebase.io` — companies do NOT run their own proof servers
 - **Proof Generation:** <5 seconds for selective disclosure queries on commodity hardware
-- **Proof Verification:** On-chain verification via Midnight validators
+- **Proof Verification:** On-chain verification via Midnight validators, accessed through hosted proof server API
+- **Architecture:** SaaS model — all ZK-proof generation, batch anchoring, and on-chain verification runs on Tracebase infrastructure. Companies integrate via SDK and dashboard only.
 - **Use Cases:**
+  - On-chain consent verification (Merkle proof against anchored root hash)
   - Selective disclosure (prove dataset properties without revealing data)
-  - Age verification (prove age > 18 without revealing birthdate)
-  - Bias mitigation (prove fairness metrics without exposing training data)
   - Copyright compliance (prove TDM opt-out adherence without revealing sources)
 
 #### Data Architecture - Dual-State Model
@@ -79,24 +79,42 @@
 - **Operational Model:** Platform treasury maintains 100k+ NIGHT to generate sufficient DUST for ~1M transactions/month (estimated $5k/month operational cost vs. Ethereum gas fees of $50k+/month)
 
 #### SDK & Integration
-- **Python SDK:** Midnight Python SDK for backend contract interactions
-- **TypeScript SDK:** @midnight-ntwrk/midnight-js-* packages for browser-based proof generation
+- **Python SDK:** Midnight Python SDK for backend contract interactions (used internally by Tracebase hosted services)
+- **TypeScript SDK:** `@tracebase/sdk` for company-side consent collection, verification, and modal UI
 - **Contract ABI:** Auto-generated from Compact contracts for type-safe interactions
 - **Merkle Trees:** Custom implementation using hashlib (SHA-256) for batch proof aggregation
-- **Proof Verification:** Standalone verifier allowing third parties to independently validate proofs
+- **Proof Verification:** Hosted proof server performs on-chain Merkle proof verification — SDK and dashboard call `GET /api/v1/verify/{consent_id}` which routes through the hosted proof server to the blockchain
+- **Verification Flow:**
+  ```
+  SDK/Dashboard → api.tracebase.io → Hosted Proof Server → Midnight Blockchain
+                                           ↓
+                            Verifies Merkle proof against on-chain root hash
+                                           ↓
+                            Returns {verified: true, on_chain: true}
+  ```
 
 #### Infrastructure Components
 
-**Full Node Stack (Production):**
-1. **Non-block-producing node:** Syncs with Midnight network, validates transactions
-2. **Local proof server:** Docker container for ZK-proof generation (client-side or server-side)
-3. **Publish-subscriber indexer:** Indexes blockchain data for fast queries
-4. **Client software:** Application-to-blockchain communication layer
+**Tracebase Hosted Infrastructure (Production):**
+> Companies do NOT run any of these components. All blockchain infrastructure is managed by Tracebase as a SaaS service.
+
+1. **Non-block-producing node:** Syncs with Midnight network, validates transactions (hosted by Tracebase)
+2. **Hosted proof server (`proof.tracebase.io`):** ZK-proof generation, batch anchoring, on-chain Merkle proof verification
+3. **Publish-subscriber indexer:** Indexes blockchain data for fast queries (hosted by Tracebase)
+4. **Batch anchoring worker:** APScheduler job running every 15 minutes, collects pending consents, builds Merkle trees, anchors to Midnight
+5. **Client software:** Application-to-blockchain communication layer (internal to Tracebase backend)
+
+**Company Integration (What Companies See):**
+- SDK (`@tracebase/sdk`) → calls `api.tracebase.io` to record/revoke consents
+- Dashboard → manages policies, API keys, analytics, verification
+- Public proof pages → `/proof/{consent_id}` with real on-chain verification
+- No Docker containers, no Midnight nodes, no wallet management
 
 **Development Stack:**
-- Local Midnight testnet for isolated testing
-- Mock proof server for development without blockchain dependency
-- Simulated DUST generation for zero-cost testing
+- `USE_MOCK_BLOCKCHAIN=true` for local development with MockBlockchainService
+- `USE_MOCK_BLOCKCHAIN=false` for integration testing against real Midnight testnet
+- Factory pattern in `blockchain_factory.py` switches between mock and real services
+- `docker-compose.midnight.yml` is for Tracebase internal infrastructure only (not customer-facing)
 
 #### Performance Characteristics
 - **Transaction Finality:** ~5 minutes (Ouroboros Hydra consensus)
@@ -118,12 +136,14 @@
   - Deployed contract address: `020066dafca426d8719107df899c77673c7c7e995ea0e16430abdf352e899b98c6b9`
   - Network: Testnet_02
   - Wallet balance: 60M tDUST (testnet tokens, zero cost)
+  - Hosted proof server: Tracebase-managed (companies never touch this)
 
 - **Mainnet Migration (Planned Q3 2026):**
   - Acquire NIGHT tokens from Midnight treasury
   - Deploy production contracts to mainnet
   - Migrate historical testnet proofs (batch re-anchoring)
   - Switch RPC endpoints from testnet to mainnet URLs
+  - Scale hosted proof server for production throughput
 
 #### Competitive Differentiation vs. Other Blockchains
 
@@ -223,10 +243,10 @@
 - **Testing:** Python tests with pytest, deploying to local Midnight testnet
 
 ### Infrastructure Requirements
-- **Non-block-producing node:** For syncing with Midnight network
-- **Local proof server:** For zero-knowledge proof generation
-- **Publish-subscriber indexer:** For blockchain data indexing
-- **Client software:** For application-to-blockchain communication
+- **Non-block-producing node:** For syncing with Midnight network (Tracebase-hosted)
+- **Hosted proof server:** For zero-knowledge proof generation and on-chain verification (Tracebase-hosted at `proof.tracebase.io`)
+- **Publish-subscriber indexer:** For blockchain data indexing (Tracebase-hosted)
+- **Client software:** For application-to-blockchain communication (Tracebase-hosted)
 
 ## Deployment & Infrastructure
 
@@ -235,6 +255,8 @@
 - **Frontend Hosting:** Railway or Cloudflare Pages
 - **SDK CDN:** Cloudflare R2/Pages for global edge distribution
 - **Database Hosting:** Supabase (managed PostgreSQL)
+- **Hosted Proof Server:** Railway or dedicated infrastructure for `proof.tracebase.io` (ZK-proof generation, batch anchoring, on-chain verification)
+- **Midnight Node:** Tracebase-managed non-block-producing node (not customer-facing)
 
 ### CI/CD
 - **CI/CD Platform:** GitHub Actions
@@ -245,10 +267,12 @@
   - Deploy to Railway preview on feature branches (staging)
 
 ### Containerization
-- **Container Runtime:** Docker with docker-compose for local development
+- **Container Runtime:** Docker with docker-compose for local development and Tracebase internal infrastructure
 - **Backend Container:** Python 3.11 with all dependencies
 - **Frontend Container:** Node 20 with Vite build
+- **Proof Server Container:** `ghcr.io/midnightntwrk/proof-server:latest` (Tracebase-managed, NOT customer-facing)
 - **Local Database:** PostgreSQL 15 container for development
+- **Note:** `docker-compose.midnight.yml` is for Tracebase internal infrastructure only. Companies integrate via SDK and API — they never run Docker containers.
 
 ### Environment Management
 - **Configuration:** Environment variables via .env files

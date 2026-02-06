@@ -154,14 +154,12 @@ export const useRevokeConsent = () => {
 
   return useMutation({
     mutationFn: ({ consentId, data }: { consentId: string, data?: RevokeConsentRequest }) => {
-      return mockRevokeConsent(consentId, data); // Use mock instead of API
+      return apiClient.revokeConsent(consentId, data || {});
     },
-    onSuccess: (data: any) => {
+    onSuccess: (data) => {
       // Update both list and single consent caches
       queryClient.invalidateQueries({ queryKey: ['consents'] });
-      if (data) {
-        queryClient.invalidateQueries({ queryKey: ['consent', data.consent_id] });
-      }
+      queryClient.invalidateQueries({ queryKey: ['consent', data.consent_id] });
     },
   });
 };
@@ -173,7 +171,7 @@ export const useConsents = () => {
   // Create new consent
   const createConsent = useMutation({
     mutationFn: (data: CreateConsentRequest) => {
-      return mockCreateConsent(data); // Use mock instead of API
+      return apiClient.createConsent(data);
     },
     onSuccess: () => {
       // Invalidate consents cache to refetch the latest data
@@ -184,14 +182,12 @@ export const useConsents = () => {
   // Revoke consent
   const revokeConsent = useMutation({
     mutationFn: ({ consentId, data }: { consentId: string, data?: RevokeConsentRequest }) => {
-      return mockRevokeConsent(consentId, data); // Use mock instead of API
+      return apiClient.revokeConsent(consentId, data || {});
     },
-    onSuccess: (data: any) => {
+    onSuccess: (data) => {
       // Update both list and single consent caches
       queryClient.invalidateQueries({ queryKey: ['consents'] });
-      if (data) {
-        queryClient.invalidateQueries({ queryKey: ['consent', data.consent_id] });
-      }
+      queryClient.invalidateQueries({ queryKey: ['consent', data.consent_id] });
     },
   });
 

@@ -141,16 +141,9 @@ def get_blockchain_service() -> Union[MockBlockchainService, "MidnightBlockchain
     if settings.USE_MOCK_BLOCKCHAIN:
         return MockBlockchainService()
     else:
-        # Dev1: Uncomment this when MidnightBlockchainService is ready
-        # return MidnightBlockchainService()
-
-        # Temporary: If USE_MOCK_BLOCKCHAIN=false but Midnight service isn't ready,
-        # raise a clear error message
-        raise RuntimeError(
-            "Real blockchain integration not yet available. "
-            "Set USE_MOCK_BLOCKCHAIN=true in .env to use mock implementation. "
-            "Dev1: Import and return MidnightBlockchainService here when ready."
-        )
+        # Dev1: MidnightBlockchainService is ready — import and return it
+        from app.services.midnight_blockchain_service import MidnightBlockchainService
+        return MidnightBlockchainService()
 
 
 # Singleton instance for caching (optional performance optimization)
@@ -169,3 +162,22 @@ def get_blockchain_service_singleton() -> Union[MockBlockchainService, "Midnight
         _blockchain_service_instance = get_blockchain_service()
 
     return _blockchain_service_instance
+
+
+def validate_blockchain_service_config() -> None:
+    """
+    Validate blockchain service configuration on startup.
+    Logs the active service type and relevant configuration.
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+
+    service = get_blockchain_service()
+
+    if settings.USE_MOCK_BLOCKCHAIN:
+        logger.info("✅ Mock blockchain service active (development mode)")
+    else:
+        logger.info("✅ Midnight blockchain service active (production mode)")
+        logger.info(f"   Network: {settings.MIDNIGHT_NETWORK}")
+        logger.info(f"   RPC: {settings.MIDNIGHT_RPC_URL}")
+        logger.info(f"   Contract: {settings.MIDNIGHT_CONTRACT_ADDRESS[:16]}...")

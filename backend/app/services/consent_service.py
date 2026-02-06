@@ -5,8 +5,7 @@ from datetime import datetime, timedelta, timezone
 import asyncio
 from app.db.database import get_supabase
 from app.models.consent import ConsentRecord
-from app.services.mock_blockchain_service import MockBlockchainService
-from app.services.midnight_blockchain_service import MidnightBlockchainService
+from app.services.blockchain_factory import get_blockchain_service
 from app.services.merkle_tree import MerkleTreeService
 from app.core.config import settings
 import logging
@@ -21,20 +20,13 @@ class ConsentService:
 
     def __init__(self):
         self.supabase = get_supabase()
-        
-        # Use real or mock blockchain service based on configuration
-        if settings.USE_MOCK_BLOCKCHAIN:
-            logger.info("Using MockBlockchainService for development")
-            self.blockchain_service = MockBlockchainService()
-        else:
-            logger.info("Using MidnightBlockchainService for production")
-            self.blockchain_service = MidnightBlockchainService()
-        
+        # Use factory pattern — automatically selects Mock or Midnight based on config
+        self.blockchain_service = get_blockchain_service()
         self.merkle_tree = MerkleTreeService()
         self.pending_consents = []
         self.batch_anchoring_lock = asyncio.Lock()
         # Demo mode: use in-memory storage
-        self.demo_mode = settings.DEBUG
+        self.demo_mode = settings.ALLOW_DEMO_AUTH
         if self.demo_mode:
             logger.info("Consent service running in demo mode with in-memory storage")
     
@@ -421,57 +413,6 @@ class ConsentService:
         Returns:
             Dict: Verification results for the dataset
         """
-        # Demo mode: return mock dataset verification without hitting Supabase
-        if self.demo_mode:
-            logger.info(f"Demo mode: returning mock dataset verification for {len(user_ids)} users")
-            details = {}
-            verified = 0
-            missing = 0
-            for user_id in user_ids:
-                # Simulate ~80% coverage in demo
-                has_consent = hash(user_id) % 5 != 0
-                if has_consent:
-                    verified += 1
-                    details[user_id] = {
-                        "has_valid_consent": True,
-                        "status": "verified",
-                        "purposes_covered": required_purposes,
-                        "data_types_covered": required_data_types,
-                        "missing_purposes": [],
-                        "missing_data_types": [],
-                        "consents": [{
-                            "consent_id": f"demo-consent-{hash(user_id) & 0xffffffff:08x}",
-                            "status": "anchored",
-                            "purposes": required_purposes,
-                            "data_types": required_data_types,
-                            "created_at": datetime.now(timezone.utc).isoformat(),
-                            "anchored_at": datetime.now(timezone.utc).isoformat(),
-                            "expires_at": None,
-                            "blockchain_tx_id": f"simulated_tx_{hash(user_id) & 0xffffffff:08x}"
-                        }]
-                    }
-                else:
-                    missing += 1
-                    details[user_id] = {
-                        "has_valid_consent": False,
-                        "status": "missing",
-                        "purposes_covered": [],
-                        "data_types_covered": [],
-                        "missing_purposes": required_purposes,
-                        "missing_data_types": required_data_types,
-                        "consents": []
-                    }
-            return {
-                "total_records": len(user_ids),
-                "verified_count": verified,
-                "missing_consent_count": missing,
-                "revoked_count": 0,
-                "expired_count": 0,
-                "pending_anchor_count": 0,
-                "details_by_user": details,
-                "verified_at": datetime.now(timezone.utc).isoformat()
-            }
-
         results = {
             "total_records": len(user_ids),
             "verified_count": 0,
@@ -482,10 +423,10 @@ class ConsentService:
             "details_by_user": {},
             "verified_at": datetime.now(timezone.utc).isoformat()
         }
-
+        
         for user_id in user_ids:
             user_id_hash = self._hash_user_id(user_id, company_id)
-
+            
             # Find valid consents for this user
             result = self.supabase.table("consent_records") \
                 .select("*") \

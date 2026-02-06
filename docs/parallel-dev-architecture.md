@@ -77,9 +77,9 @@ This document defines the architecture and workflow enabling **dev1** and **dev2
 │                              ▲                               │
 │                              │                               │
 │  ┌────────────────────────────────────────────────────────┐ │
-│  │        Midnight Infrastructure (dev1 only)             │ │
+│  │        Midnight Infrastructure (Tracebase-hosted)       │ │
 │  │    - Full node (non-block-producing)                  │ │
-│  │    - Local proof server (Docker)                      │ │
+│  │    - Hosted proof server (proof.tracebase.io)         │ │
 │  │    - Compact smart contracts                          │ │
 │  │    - Merkle tree service                              │ │
 │  └────────────────────────────────────────────────────────┘ │
@@ -399,8 +399,8 @@ git push origin dev2/sdk-implementation
 git checkout -b dev1/midnight-integration
 
 # Work on:
-1. Midnight full node setup (Docker compose)
-2. Local proof server deployment
+1. Midnight full node setup (Docker compose — Tracebase internal infra)
+2. Hosted proof server deployment (proof.tracebase.io)
 3. Compact smart contract development (ConsentManager.compact)
 4. Contract deployment to testnet
 5. Python SDK integration (midnight-sdk)
@@ -772,8 +772,8 @@ volumes:
 ### dev1 Tasks (Blockchain Focus)
 
 **Week 1-2: Infrastructure & Contracts**
-1. ✅ Set up Midnight full node (Docker)
-2. ✅ Deploy local proof server
+1. ✅ Set up Midnight full node (Docker — Tracebase internal infra)
+2. ✅ Deploy hosted proof server (proof.tracebase.io)
 3. ✅ Write ConsentManager.compact smart contract
 4. ✅ Deploy contract to Midnight testnet
 5. ✅ Test contract functions (anchorBatch, verifyProof)

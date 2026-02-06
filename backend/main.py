@@ -7,11 +7,12 @@ import logging
 import sys
 from contextlib import asynccontextmanager
 
-from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth, geolocation
+from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth, geolocation, admin
 from app.api.v1.endpoints import settings as settings_router
 from app.core.config import settings
 from app.core.sentry import configure_sentry
 from app.db.database import get_supabase
+from app.services.blockchain_factory import validate_blockchain_service_config
 from slowapi.errors import RateLimitExceeded
 from app.core.rate_limit import limiter, custom_rate_limit_handler
 
@@ -38,7 +39,52 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.error(f"Error during application startup: {str(e)}")
 
+    # Validate blockchain service configuration
+    try:
+        validate_blockchain_service_config()
+    except Exception as e:
+        logger.warning(f"Blockchain service validation skipped: {e}")
+
+    # Start batch anchoring scheduler if using real blockchain
+    scheduler = None
+    if not settings.USE_MOCK_BLOCKCHAIN:
+        try:
+            from apscheduler.schedulers.asyncio import AsyncIOScheduler
+            from apscheduler.triggers.interval import IntervalTrigger
+            from app.jobs.batch_anchoring_job import BatchAnchoringJob
+
+            scheduler = AsyncIOScheduler()
+            job = BatchAnchoringJob()
+
+            scheduler.add_job(
+                job.execute,
+                trigger=IntervalTrigger(minutes=settings.BATCH_ANCHORING_INTERVAL_MINUTES),
+                id="batch_anchoring",
+                name="Anchor pending consents to blockchain",
+                replace_existing=True,
+            )
+
+            scheduler.start()
+            logger.info(
+                f"✅ Scheduler started — batch anchoring every "
+                f"{settings.BATCH_ANCHORING_INTERVAL_MINUTES} minutes"
+            )
+        except ImportError:
+            logger.warning(
+                "⚠️  APScheduler not installed — batch anchoring scheduler disabled. "
+                "Install with: pip install APScheduler"
+            )
+        except Exception as e:
+            logger.error(f"Failed to start scheduler: {e}")
+    else:
+        logger.info("ℹ️  Batch anchoring scheduler disabled (using mock blockchain)")
+
     yield
+
+    # Shutdown
+    if scheduler is not None:
+        scheduler.shutdown(wait=False)
+        logger.info("Scheduler shut down")
 
     logger.info("Shutting down Tracebase API server")
 
@@ -100,6 +146,7 @@ app.include_router(analytics.router, prefix="/api/v1", tags=["analytics"])
 app.include_router(search.router, prefix="/api/v1/search", tags=["search"])
 app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["notifications"])
 app.include_router(settings_router.router, prefix="/api/v1/settings", tags=["settings"])
+app.include_router(admin.router, prefix="/api/v1", tags=["admin"])
 
 @app.get("/")
 def root():

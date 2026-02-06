@@ -5,14 +5,14 @@ import { indexerPublicDataProvider } from "@midnight-ntwrk/midnight-js-indexer-p
 import { NodeZkConfigProvider } from "@midnight-ntwrk/midnight-js-node-zk-config-provider";
 import { levelPrivateStateProvider } from "@midnight-ntwrk/midnight-js-level-private-state-provider";
 import {
-  NetworkId as MidnightJsNetworkId,
+  NetworkId,
   setNetworkId,
   getZswapNetworkId,
   getLedgerNetworkId
 } from "@midnight-ntwrk/midnight-js-network-id";
 import { createBalancedTx } from "@midnight-ntwrk/midnight-js-types";
 import { nativeToken, Transaction } from "@midnight-ntwrk/ledger";
-import { NetworkId, Transaction as ZswapTransaction } from "@midnight-ntwrk/zswap";
+import { Transaction as ZswapTransaction } from "@midnight-ntwrk/zswap";
 import { WebSocket } from "ws";
 import * as fs from "fs";
 import * as path from "path";
@@ -32,7 +32,7 @@ dotenv.config({ path: path.join(__dirname, "../../midnight-service/.env") });
 globalThis.WebSocket = WebSocket;
 
 // Configure for Midnight Testnet
-setNetworkId(MidnightJsNetworkId.TestNet);
+setNetworkId(NetworkId.TestNet);
 
 // Testnet connection endpoints
 const TESTNET_CONFIG = {
@@ -70,15 +70,15 @@ async function main() {
   }
 
   try {
-    // Build wallet from seed using v5.0.0 API
+    // Build wallet from seed
     console.log("Building wallet...");
-    const wallet = await WalletBuilder.build(
+    const wallet = await WalletBuilder.buildFromSeed(
       TESTNET_CONFIG.indexer,
       TESTNET_CONFIG.indexerWS,
       TESTNET_CONFIG.proofServer,
       TESTNET_CONFIG.node,
       walletSeed,
-      NetworkId.TestNet, // v5.0.0: Direct NetworkId parameter
+      getZswapNetworkId(),
       "info"
     );
 

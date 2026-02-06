@@ -1,0 +1,51 @@
+services:
+  # Midnight Proof Server (required for ZK proof generation)
+  midnight-proof-server:
+    image: ghcr.io/midnightntwrk/proof-server:latest
+    container_name: midnight-proof-server
+    ports:
+      - "6300:6300"
+    environment:
+      - LOG_LEVEL=info
+      - PROOF_CACHE_SIZE=1000
+    volumes:
+      - midnight-proof-data:/data
+      - ./contracts/managed/ConsentManager:/contracts:ro
+    restart: unless-stopped
+    networks:
+      - midnight-network
+
+  # Backend API (connects to proof server)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tracebase-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - USE_MOCK_BLOCKCHAIN=false
+      - MIDNIGHT_RPC_URL=${MIDNIGHT_RPC_URL}
+      - MIDNIGHT_PRIVATE_KEY=${MIDNIGHT_PRIVATE_KEY}
+      - MIDNIGHT_CONTRACT_ADDRESS=${MIDNIGHT_CONTRACT_ADDRESS}
+      - MIDNIGHT_CHAIN_ID=${MIDNIGHT_CHAIN_ID:-2400}
+      - MIDNIGHT_PROOF_SERVER_URL=http://midnight-proof-server:6300
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+      - MIDNIGHT_NETWORK=${MIDNIGHT_NETWORK:-testnet}
+      - MIDNIGHT_GAS_PRICE=${MIDNIGHT_GAS_PRICE:-20000000000}
+      - MIDNIGHT_GAS_LIMIT=${MIDNIGHT_GAS_LIMIT:-100000}
+    depends_on:
+      - midnight-proof-server
+    restart: unless-stopped
+    networks:
+      - midnight-network
+    volumes:
+      - ./backend:/app
+
+volumes:
+  midnight-proof-data:
+
+networks:
+  midnight-network:
+    driver: bridge

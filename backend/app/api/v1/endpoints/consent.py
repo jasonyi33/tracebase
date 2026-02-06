@@ -1,12 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from typing import Optional, List
 from datetime import datetime, timezone
+import uuid
 import threading
 from app.schemas.consent import ConsentCreate, ConsentResponse, ConsentDetail, ConsentRevoke, ConsentBatchRevoke, ConsentBatchRevokeResponse
 from app.services.consent_service import ConsentService
 from app.api.v1.deps import get_consent_service
 from app.core.security import get_api_key, get_secret_key
-from app.core.rate_limit import limiter, dynamic_rate_limit
 import logging
 
 logger = logging.getLogger(__name__)
@@ -128,9 +128,7 @@ def get_initial_mock_consents():
         return [consent.copy() for consent in mock_consents]
 
 @router.post("/consent", response_model=ConsentResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit(dynamic_rate_limit)
 async def create_consent(
-    request: Request,
     consent_data: ConsentCreate,
     api_key_data: dict = Depends(get_api_key),
     consent_service: ConsentService = Depends(get_consent_service)
@@ -142,38 +140,10 @@ async def create_consent(
     """
     try:
         consent = await consent_service.create_consent(consent_data.model_dump(), api_key_data["company_id"])
-
-        # Persist to mock_consents so GET/DELETE endpoints can find it
-        new_consent_record = {
-            "consent_id": consent.consent_id,
-            "user_id": consent.user_id,
-            "user_id_hash": consent.user_id_hash,
-            "company_id": consent.company_id,
-            "policy_id": consent.policy_id,
-            "policy_version": consent.policy_version,
-            "purposes": consent.purposes,
-            "data_types": consent.data_types,
-            "retention_period": consent.retention_period,
-            "status": consent.status,
-            "proof_hash": consent.proof_hash,
-            "blockchain_tx_id": consent.blockchain_tx_id,
-            "merkle_path": getattr(consent, "merkle_path", None),
-            "created_at": consent.created_at.isoformat().replace("+00:00", "Z") if hasattr(consent.created_at, "isoformat") else consent.created_at,
-            "anchored_at": None,
-            "revoked": False,
-            "revoked_at": None,
-            "revocation_reason": None,
-            "expires_at": getattr(consent, "expires_at", None),
-            "metadata": {}
-        }
-        with _mock_consents_lock:
-            mock_consents.append(new_consent_record)
-
         return {
             "consent_id": consent.consent_id,
             "status": consent.status,
-            "created_at": consent.created_at,
-            "proof_hash": consent.proof_hash
+            "created_at": consent.created_at
         }
     except ValueError as e:
         raise HTTPException(
@@ -187,11 +157,9 @@ async def create_consent(
         )
 
 @router.get("/consent/{consent_id}")
-@limiter.limit(dynamic_rate_limit)
 async def get_consent(
-    request: Request,
     consent_id: str,
-    api_key_data: dict = Depends(get_secret_key)
+    api_key_data: dict = Depends(get_secret_key)  # Secret key required
 ):
     """
     Get details of a specific consent record.
@@ -230,12 +198,10 @@ async def get_consent(
         ) from e
 
 @router.delete("/consent/{consent_id}")
-@limiter.limit(dynamic_rate_limit)
 async def revoke_consent(
-    request: Request,
     consent_id: str,
     revoke_data: ConsentRevoke = ConsentRevoke(),
-    api_key_data: dict = Depends(get_secret_key)
+    api_key_data: dict = Depends(get_secret_key)  # Secret key required
 ):
     """
     Revoke a specific consent record.
@@ -276,11 +242,9 @@ async def revoke_consent(
         )
 
 @router.post("/consent/batch-revoke", response_model=ConsentBatchRevokeResponse)
-@limiter.limit(dynamic_rate_limit)
 async def batch_revoke_consents(
-    request: Request,
     revoke_data: ConsentBatchRevoke,
-    api_key_data: dict = Depends(get_secret_key),
+    api_key_data: dict = Depends(get_secret_key),  # Secret key required
     consent_service: ConsentService = Depends(get_consent_service)
 ):
     """
@@ -309,15 +273,13 @@ async def batch_revoke_consents(
         )
 
 @router.get("/consent")
-@limiter.limit(dynamic_rate_limit)
 async def list_consents(
-    request: Request,
     user_id: Optional[str] = None,
     policy_id: Optional[str] = None,
     status_filter: Optional[str] = Query(None, alias="status"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
-    api_key_data: dict = Depends(get_secret_key)
+    api_key_data: dict = Depends(get_secret_key)  # Secret key required
 ):
     """
     List consent records with optional filtering.

@@ -1,7 +1,7 @@
 # Product Mission
 
 ## Pitch
-Tracebase is the **"Truth Layer" for the AI data economy**—a zero-knowledge compliance suite that helps AI companies and data marketplaces prove ethical data collection through cryptographic verification. Built on Midnight blockchain's dual-state architecture, we provide portable, immutable consent proofs and selective disclosure capabilities that satisfy both US (CCPA) and EU (GDPR, EU AI Act) regulations. Developers integrate in under 10 minutes to collect verified consent, while data traders use zero-knowledge proofs to demonstrate dataset compliance (copyright clearance, bias checks, source provenance) without exposing proprietary information—creating verifiable trust in AI training datasets with mathematical non-repudiation that centralized competitors cannot match.
+Tracebase is the **"Truth Layer" for the AI data economy**—a zero-knowledge compliance suite that helps AI companies and data marketplaces prove ethical data collection through cryptographic verification. Built on Midnight blockchain's dual-state architecture, we provide portable, immutable consent proofs and selective disclosure capabilities that satisfy both US (CCPA) and EU (GDPR, EU AI Act) regulations. All blockchain infrastructure (proof server, Midnight node, batch anchoring) is hosted and managed by Tracebase — companies never run Docker containers or manage crypto wallets. Developers integrate in under 10 minutes via SDK to collect verified consent, while data traders use zero-knowledge proofs to demonstrate dataset compliance (copyright clearance, bias checks, source provenance) without exposing proprietary information—creating verifiable trust in AI training datasets with mathematical non-repudiation that centralized competitors cannot match.
 
 ## Users
 
@@ -108,6 +108,8 @@ Tracebase leverages Midnight blockchain's unique dual-state architecture to solv
 **Phase 1 (MVP - Months 1-3):** Blockchain-verified consent management
 - Developers integrate SDK in <10 minutes to collect granular consent (purposes + data types)
 - Each consent anchored to Midnight with Merkle tree batching for cost efficiency
+- All blockchain infrastructure hosted by Tracebase (proof server, Midnight node, batch anchoring) — companies never touch Docker or crypto
+- Real on-chain verification via hosted proof server — not just database lookups
 - Data marketplaces verify datasets via API in <5 seconds
 - Two-sided network effect: more startups using Tracebase = more verified datasets
 
@@ -157,20 +159,21 @@ Competitors focus on CCPA/cookie consent—we address the $50B+ EU regulatory ma
 Midnight's Compact language is TypeScript-based, allowing us to tap the vast pool of web developers (largest demographic globally) rather than hunting for scarce ZK engineers. We can build custom compliance modules rapidly (e.g., "Article 53 copyright verifier") and offer a seamless integration: `import midnight_compliance; mc.prove_bias_check(dataset)`. Traditional ZK development has a 6-12 month learning curve.
 
 ### 8. Predictable SaaS Economics (DUST/NIGHT vs. Volatile Gas Fees)
-Midnight's dual-token model (NIGHT generates non-transferable DUST for gas) enables SaaS-style subscriptions without crypto volatility exposure. We hold NIGHT to generate DUST, subsidizing user transactions. Clients pay flat fiat fees ($500/month for unlimited proofs) without wallets or gas fee spikes. Ethereum-based competitors expose clients to unpredictable operational costs.
+Midnight's dual-token model (NIGHT generates non-transferable DUST for gas) enables SaaS-style subscriptions without crypto volatility exposure. We hold NIGHT to generate DUST, subsidizing user transactions. Clients pay flat fiat fees ($500/month for unlimited proofs) without wallets or gas fee spikes. All blockchain infrastructure (proof server, Midnight node, batch anchoring) is hosted by Tracebase — companies never manage Docker containers, run nodes, or deal with crypto. Ethereum-based competitors expose clients to unpredictable operational costs and infrastructure complexity.
 
 ## Key Features
 
 ### Core Features
 - **JavaScript SDK with CDN Distribution**: Developers load our SDK via script tag, initialize with API key, and call recordConsent() to capture user consent with offline queue support and automatic retry logic.
 - **Pre-Built CCPA Consent Modal**: Drop-in consent UI with company branding, granular purpose checkboxes, "Do Not Sell" toggle, and equal-weight Accept/Decline buttons - all FTC compliant out of the box.
-- **Blockchain Batch Anchoring**: Automatic batch processing every 15 minutes anchors consent hashes to Midnight blockchain using Merkle trees, providing cost-efficient immutable proof.
-- **Public Proof Pages**: Every consent receives a shareable proof URL showing verification badge, blockchain transaction link, timestamp, purposes, and downloadable PDF certificate.
+- **Blockchain Batch Anchoring**: Automatic batch processing every 15 minutes anchors consent hashes to Midnight blockchain using Merkle trees via the Tracebase-hosted proof server, providing cost-efficient immutable proof. Companies never manage blockchain infrastructure.
+- **Public Proof Pages**: Every consent receives a shareable proof URL showing verification badge, blockchain transaction link, timestamp, purposes, and downloadable PDF certificate. "Verify on Blockchain" performs real on-chain Merkle proof verification.
+- **Hosted Proof Server**: All ZK-proof generation, batch anchoring, and on-chain verification runs on Tracebase infrastructure (`proof.tracebase.io`). SDK and dashboard connect to the hosted service — no Docker containers required.
 - **CCPA Compliance Endpoints**: API endpoints for Right to Delete (batch revoke all user consents) and Right to Know (export all user consent data as JSON).
 
 ### Verification Features
 - **Dataset Verification API**: Accepts list of user IDs and required purposes/data types, returns coverage percentage, missing consents, revocation list, and compliance score (A+ to F scale).
-- **Single Consent Verification**: Public API endpoint to verify individual consent events with blockchain proof validation - requires no authentication for transparency.
+- **Single Consent Verification (On-Chain)**: Public API endpoint to verify individual consent events with **real on-chain Merkle proof verification** via the hosted proof server — not just a database lookup. Returns `on_chain: true` flag for anchored consents.
 - **Revocation Detection**: Verification API identifies consents that were revoked after dataset creation, alerting marketplaces to potentially invalid data.
 
 ### Dashboard Features
