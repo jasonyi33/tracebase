@@ -1,200 +1,328 @@
-import { TracebaseClient } from './client';
-import { ConsentModal, ConsentModalOptions } from './modal';
-import { GeolocationDetector } from './geolocation';
-import { getModalTemplate } from './modal-templates';
-import type {
-  ApiConfig,
-  ConsentRecord,
-  ConsentRequest,
-  ConsentPolicy,
-  VerificationRequest,
-  VerificationResponse,
-  ConsentResponse,
-  RevocationResponse,
-  RevocationRequest,
-  ConsentSelection
-} from './types';
-import './modal.css';
-
 /**
- * Tracebase SDK - Blockchain-verified consent management for AI companies
+ * Tracebase Headless SDK — server-side blockchain-verified compliance.
  *
- * Now with multi-regulation support:
- * - Auto-detects user jurisdiction via IP geolocation
- * - Renders regulation-specific consent modals (GDPR, CCPA, LGPD, PIPEDA)
- * - Collects consent with appropriate granularity per regulation
- *
- * @example
+ * Usage:
  * ```typescript
- * import Tracebase from '@tracebase/sdk';
+ * import { Tracebase } from '@tracebase/sdk';
  *
- * // Initialize with API endpoint for geolocation support
- * Tracebase.init({
- *   apiKey: 'your-api-key',
- *   baseUrl: 'https://api.tracebase.io'
+ * const tb = await Tracebase.init({
+ *   seed: process.env.MIDNIGHT_SEED!,
+ *   network: 'testnet',
+ *   proofServer: { mode: 'docker' },
  * });
  *
- * // Show modal with auto-detection
- * const consent = await Tracebase.showModal({
- *   userId: 'user-123',
- *   policyId: 'policy-uuid',
- *   purposes: [...],
- *   // Auto-detects regulation, or specify explicitly:
- *   regulationType: 'GDPR'
- * });
+ * const result = await tb.verifyData(scanResult, 70);
+ * const batch = tb.createBatch();
+ * batch.addConsent(consentHash);
+ * await batch.submit(tb.txContext);
+ * await tb.shutdown();
  * ```
  */
-class Tracebase {
-  private client: TracebaseClient | null = null;
-  private modal: ConsentModal | null = null;
-  private config: ApiConfig | null = null;
 
-  /**
-   * Initialize the Tracebase SDK with API key and configuration
-   * @param config - Configuration for the SDK
-   */
-  init(config: ApiConfig): void {
-    if (!config.apiKey) {
-      throw new Error('API key is required');
-    }
-    this.client = new TracebaseClient(config);
+import { ProofServer } from './infrastructure/proof-server';
+import { HeadlessWallet, WalletConfig } from './wallet/headless-wallet';
+import { NETWORKS, NetworkName } from './wallet/networks';
+import { ConsentManager } from './consent/consent-manager';
+import { ConsentBatch } from './core/batch';
+import { verifyData, VerifyContext } from './core/verify';
+import {
+  TracebaseConfig,
+  ScanResult,
+  VerifyResult,
+  ConsentData,
+  ConsentResult,
+  RevokeResult,
+  BatchConfig,
+  BatchResult,
+} from './core/types';
+import { MerkleProofNode } from './crypto/merkle-tree';
+import { Logger, LogLevel } from './utils/logger';
+
+// Mock imports
+import { MockBlockchainProvider } from './mock/mock-provider';
+import { MockWallet } from './mock/mock-wallet';
+import { MockProofServer } from './mock/mock-proof-server';
+
+// ─── Tracebase Class ─────────────────────────────────────────
+
+export class Tracebase {
+  private proofServer: ProofServer | MockProofServer;
+  private wallet: HeadlessWallet | MockWallet;
+  private consentManager: ConsentManager;
+  private provider: MockBlockchainProvider | null = null;
+  private logger: Logger;
+  private config: TracebaseConfig;
+  private mockMode: boolean;
+
+  private constructor(
+    config: TracebaseConfig,
+    proofServer: ProofServer | MockProofServer,
+    wallet: HeadlessWallet | MockWallet,
+    consentManager: ConsentManager,
+    provider: MockBlockchainProvider | null,
+    logger: Logger,
+  ) {
     this.config = config;
+    this.proofServer = proofServer;
+    this.wallet = wallet;
+    this.consentManager = consentManager;
+    this.provider = provider;
+    this.logger = logger;
+    this.mockMode = config.mock ?? false;
   }
 
-  /**
-   * Record user consent
-   * @param data - Consent data to record
-   * @returns Promise resolving to the consent response
-   */
-  async recordConsent(data: ConsentRequest): Promise<ConsentResponse> {
-    if (!this.client) {
-      throw new Error('SDK not initialized. Call init() first');
-    }
-    return this.client.recordConsent(data);
-  }
+  // ─── Lifecycle ────────────────────────────────────────────
 
   /**
-   * Revoke a consent record
-   * @param consentId - ID of the consent to revoke
-   * @param reason - Optional reason for revocation
-   * @returns Promise resolving to revocation result
+   * Initialize the SDK.
+   *
+   * Startup sequence:
+   *  1. Validate configuration
+   *  2. Start proof server (skipped in mock mode)
+   *  3. Build and sync wallet (skipped in mock mode)
+   *  4. Load contract artifacts
+   *  5. Return ready-to-use instance
    */
-  async revokeConsent(consentId: string, reason?: string): Promise<RevocationResponse> {
-    if (!this.client) {
-      throw new Error('SDK not initialized. Call init() first');
-    }
-    return this.client.revokeConsent(consentId, reason);
-  }
+  static async init(config: TracebaseConfig): Promise<Tracebase> {
+    const logger = new Logger(config.logLevel ?? 'info');
 
-  /**
-   * Revoke all consents for a user (for account deletion scenarios)
-   * @param userId - ID of the user whose consents should be revoked
-   * @param reason - Optional reason for revocation
-   */
-  async revokeUserConsents(userId: string, reason?: string): Promise<RevocationResponse[]> {
-    if (!this.client) {
-      throw new Error('SDK not initialized. Call init() first');
+    // --- Validate ---
+    if (!config.mock && !config.seed) {
+      throw new Error('config.seed is required (unless mock mode)');
     }
-    return this.client.revokeUserConsents(userId, reason);
-  }
-
-  /**
-   * Show the consent modal UI with automatic regulation detection
-   *
-   * The modal will:
-   * 1. Auto-detect user jurisdiction via IP (if apiEndpoint provided)
-   * 2. Select appropriate regulation (GDPR, CCPA, LGPD, PIPEDA)
-   * 3. Render regulation-specific UI and language
-   * 4. Collect consent with appropriate granularity
-   *
-   * @param options - Configuration for the modal
-   * @returns Promise resolving to the consent response or null if declined
-   *
-   * @example
-   * ```typescript
-   * // Show modal with auto-detection
-   * const consent = await Tracebase.showModal({
-   *   userId: 'user-123',
-   *   policyId: 'policy-uuid',
-   *   purposes: [
-   *     { id: 'ml_training', label: 'AI Training' },
-   *     { id: 'analytics', label: 'Analytics' }
-   *   ],
-   *   dataTypes: [
-   *     { id: 'chat_messages', label: 'Chat Messages' }
-   *   ]
-   * });
-   *
-   * // Or specify regulation explicitly
-   * const consent = await Tracebase.showModal({
-   *   userId: 'user-123',
-   *   policyId: 'policy-uuid',
-   *   regulationType: 'GDPR',
-   *   purposes: [...],
-   *   dataTypes: [...]
-   * });
-   * ```
-   */
-  async showModal(options: ConsentModalOptions = {}): Promise<ConsentResponse | null> {
-    if (!this.client) {
-      throw new Error('SDK not initialized. Call init() first');
+    if (!config.network) {
+      throw new Error('config.network is required');
     }
 
-    // Make sure userId and policyId are included in options
-    if (!options.userId) {
-      throw new Error('userId is required in modal options');
+    // --- Mock mode ---
+    if (config.mock) {
+      logger.info('Starting in MOCK mode (no Docker, no chain)');
+      const mockProof = new MockProofServer();
+      const mockWallet = new MockWallet();
+      const mockProvider = new MockBlockchainProvider();
+      const consentMgr = new ConsentManager({
+        callTx: (circuit, ...args) => mockProvider.callTx(circuit, ...args),
+      });
+      return new Tracebase(
+        config,
+        mockProof,
+        mockWallet,
+        consentMgr,
+        mockProvider,
+        logger,
+      );
     }
 
-    if (!options.policyId) {
-      throw new Error('policyId is required in modal options');
-    }
+    // --- Real mode ---
+    logger.info(`Initializing Tracebase on ${config.network}`);
 
-    // Pass API endpoint from config to modal for geolocation
-    const modalOptions: ConsentModalOptions = {
-      ...options,
-      apiEndpoint: options.apiEndpoint || this.config?.baseUrl
+    // 2. Start proof server
+    const psMode = config.proofServer?.mode ?? 'docker';
+    const psPort = config.proofServer?.port ?? 6300;
+    const proofServer = new ProofServer({
+      mode: psMode,
+      port: psPort,
+      host: config.proofServer?.host ?? '127.0.0.1',
+      remoteUrl: config.proofServer?.remoteUrl,
+      binaryPath: config.proofServer?.binaryPath,
+      healthCheckTimeout: config.proofServer?.healthCheckTimeout ?? 120_000,
+    });
+
+    logger.info(`Starting proof server (mode=${psMode}, port=${psPort})…`);
+    await proofServer.start();
+    await proofServer.waitForReady();
+    logger.info('Proof server ready');
+
+    // 3. Build wallet
+    const networkCfg = NETWORKS[config.network as NetworkName];
+    const walletConfig: WalletConfig = {
+      seed: config.seed,
+      network: config.network as NetworkName,
+      indexerUrl: config.indexerUrl ?? networkCfg.indexerUrl,
+      indexerWsUrl: config.indexerWsUrl ?? networkCfg.indexerWsUrl,
+      proofServerUrl: `http://127.0.0.1:${psPort}`,
     };
 
-    this.modal = new ConsentModal(modalOptions);
-    const selection = await this.modal.show();
+    const wallet = new HeadlessWallet(walletConfig);
+    logger.info('Connecting wallet…');
+    await wallet.connect();
+    logger.info('Wallet connected and synced');
 
-    if (!selection) {
-      return null;
+    // 4. Build consent manager with real tx context
+    // The callTx here is a placeholder — it will be wired to the deployed
+    // contract once Task 1.5 (deploy) and Task 4.5 (bundle) are complete.
+    // For now, it relies on the wallet + contract interaction pattern.
+    const consentMgr = new ConsentManager({
+      callTx: async (circuitName: string, ...args: unknown[]) => {
+        // This will be replaced with real contract interaction
+        // when contract artifacts are bundled (Task 4.5).
+        throw new Error(
+          `Real callTx not yet wired. Circuit: ${circuitName}. ` +
+            'Deploy contract and bundle artifacts (Task 4.5) first.',
+        );
+      },
+    });
+
+    return new Tracebase(
+      config,
+      proofServer,
+      wallet,
+      consentMgr,
+      null,
+      logger,
+    );
+  }
+
+  /**
+   * Shut down the SDK: close wallet, stop proof server, clean up.
+   */
+  async shutdown(): Promise<void> {
+    this.logger.info('Shutting down…');
+
+    if (this.wallet instanceof HeadlessWallet) {
+      await this.wallet.disconnect();
+      this.logger.debug('Wallet disconnected');
     }
 
-    // Record consent if user accepted
-    return this.recordConsent({
-      user_id: selection.userId,
-      policy_id: selection.policyId,
-      purposes: selection.purposes,
-      data_types: selection.dataTypes,
-      retention_period: selection.retentionPeriod
-    });
+    if (this.proofServer instanceof ProofServer) {
+      await this.proofServer.stop();
+      this.logger.debug('Proof server stopped');
+    }
+
+    this.logger.info('Shutdown complete');
+  }
+
+  // ─── Transaction Context ──────────────────────────────────
+
+  /**
+   * Get the transaction context for direct batch/verify usage.
+   * Provides the `callTx` function used by ConsentBatch.submit() and verifyData().
+   */
+  get txContext(): VerifyContext & {
+    callTx: (circuitName: string, ...args: unknown[]) => Promise<{
+      txId: string;
+      blockNumber: number;
+      timestamp: string;
+      proofId: string;
+    }>;
+  } {
+    const walletAddress = this.mockMode
+      ? '0xmock-address'
+      : (this.wallet as HeadlessWallet).getAddress();
+
+    if (this.mockMode && this.provider) {
+      return {
+        callTx: (circuit, ...args) => this.provider!.callTx(circuit, ...args),
+        walletAddress,
+      };
+    }
+
+    return {
+      callTx: async (circuitName: string, ...args: unknown[]) => {
+        throw new Error(
+          `Real callTx not yet wired. Circuit: ${circuitName}. ` +
+            'Deploy contract and bundle artifacts (Task 4.5) first.',
+        );
+      },
+      walletAddress,
+    };
+  }
+
+  // ─── Verification ─────────────────────────────────────────
+
+  /**
+   * Verify a dataset's compliance on-chain.
+   * Calls the verifyDataset circuit with the scan result and threshold.
+   */
+  async verifyData(
+    scanResult: ScanResult,
+    threshold: number,
+  ): Promise<VerifyResult> {
+    return verifyData(scanResult, threshold, this.txContext);
+  }
+
+  // ─── Consent ──────────────────────────────────────────────
+
+  /** Record consent and anchor to chain */
+  async recordConsent(data: ConsentData): Promise<ConsentResult> {
+    return this.consentManager.recordConsent(data);
+  }
+
+  /** Revoke a consent */
+  async revokeConsent(
+    userId: string,
+    purposeId: string,
+    reason?: string,
+  ): Promise<RevokeResult> {
+    return this.consentManager.revokeConsent(userId, purposeId, reason);
+  }
+
+  /** Revoke all consents for a user */
+  async revokeUserConsents(
+    userId: string,
+    purposeIds: string[],
+    reason?: string,
+  ): Promise<RevokeResult[]> {
+    return this.consentManager.revokeUserConsents(userId, purposeIds, reason);
+  }
+
+  /** Record a batch of consents (Merkle tree anchoring) */
+  async recordConsentBatch(
+    consents: ConsentData[],
+    batchConfig?: BatchConfig,
+  ): Promise<{
+    batchResult: BatchResult;
+    consents: Array<{
+      consentId: string;
+      proofHash: string;
+      merkleProof: MerkleProofNode[];
+    }>;
+  }> {
+    return this.consentManager.recordConsentBatch(consents, batchConfig);
+  }
+
+  // ─── Batch ────────────────────────────────────────────────
+
+  /** Create a consent batch for manual control over batch anchoring */
+  createBatch(config?: BatchConfig): ConsentBatch {
+    return new ConsentBatch(config);
+  }
+
+  // ─── Accessors ────────────────────────────────────────────
+
+  /** Whether the SDK is running in mock mode */
+  get isMock(): boolean {
+    return this.mockMode;
+  }
+
+  /** Get the current network */
+  get network(): string {
+    return this.config.network;
   }
 }
 
-// Create and export a singleton instance
-const instance = new Tracebase();
+// ─── Re-exports ───────────────────────────────────────────────
 
-export default instance;
-
-// Also export classes for advanced usage
-export {
-  TracebaseClient,
-  ConsentModal,
-  GeolocationDetector,
-  getModalTemplate
-};
+export { ConsentBatch } from './core/batch';
+export { ConsentManager } from './consent/consent-manager';
+export { MerkleTree, type MerkleProofNode } from './crypto/merkle-tree';
+export { generateProofHash, sha256, normalizeHash } from './crypto/hash';
+export { HeadlessWallet } from './wallet/headless-wallet';
+export { ProofServer } from './infrastructure/proof-server';
+export { MockBlockchainProvider, MockWallet, MockProofServer } from './mock';
+export { Logger } from './utils/logger';
+export { retry } from './utils/retry';
 
 export type {
-  ApiConfig,
-  ConsentRecord,
-  ConsentRequest,
-  ConsentPolicy,
-  VerificationRequest,
-  VerificationResponse,
-  ConsentResponse,
-  RevocationResponse,
-  RevocationRequest,
-  ConsentSelection
-};
+  TracebaseConfig,
+  ScanResult,
+  VerifyResult,
+  ConsentData,
+  ConsentResult,
+  RevokeResult,
+  BatchConfig,
+  BatchResult,
+  ComplianceType,
+} from './core/types';
+
+export default Tracebase;

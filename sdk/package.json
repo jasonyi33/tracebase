@@ -1,29 +1,34 @@
 {
   "name": "@tracebase/sdk",
-  "version": "0.1.0",
-  "description": "JavaScript SDK for Tracebase - Blockchain-verified consent management for AI companies",
+  "version": "0.2.0",
+  "description": "Headless SDK for Tracebase - Blockchain-verified AI compliance on Midnight",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
-  "browser": "dist/index.umd.js",
   "types": "dist/index.d.ts",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "contracts"
   ],
   "exports": {
     ".": {
       "import": "./dist/index.mjs",
       "require": "./dist/index.js",
-      "browser": "./dist/index.umd.js",
       "types": "./dist/index.d.ts"
     },
-    "./css": "./dist/tracebase-sdk.css"
+    "./browser": {
+      "import": "./dist/browser.mjs",
+      "require": "./dist/browser.js",
+      "types": "./dist/browser.d.ts"
+    }
   },
   "scripts": {
     "build": "rollup -c",
     "build:dev": "rollup -c --environment BUILD:development",
     "build:prod": "rollup -c --environment BUILD:production",
     "test": "jest",
+    "test:headless": "jest --selectProjects headless",
+    "test:browser": "jest --selectProjects browser",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "lint": "eslint 'src/**/*.ts'",
@@ -46,6 +51,7 @@
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-terser": "^0.4.0",
     "@rollup/plugin-typescript": "^12.3.0",
+    "@types/dockerode": "^4.0.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^25.2.1",
     "@types/uuid": "^9.0.0",
@@ -66,8 +72,17 @@
     "typescript": "^5.2.2"
   },
   "dependencies": {
-    "axios": "^1.13.4",
-    "idb": "^7.1.1",
+    "dockerode": "^4.0.9",
     "uuid": "^9.0.0"
+  },
+  "peerDependencies": {
+    "@midnight-ntwrk/wallet": ">=0.2.0",
+    "@midnight-ntwrk/midnight-js-network-id": ">=0.2.0",
+    "rxjs": ">=7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@midnight-ntwrk/wallet": { "optional": true },
+    "@midnight-ntwrk/midnight-js-network-id": { "optional": true },
+    "rxjs": { "optional": true }
   }
 }

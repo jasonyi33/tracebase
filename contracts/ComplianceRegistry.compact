@@ -1,0 +1,154 @@
+pragma language_version 0.17;
+
+import CompactStandardLibrary;
+
+// ═══════════════════════════════════════════════════════════════
+// ComplianceRegistry: Evolved from ConsentManager
+// Adds dataset verification, batch anchoring persistence,
+// and compliance type tracking to the existing consent circuits.
+// ═══════════════════════════════════════════════════════════════
+
+// ─── Existing State (preserved for backward compatibility) ───
+export ledger nonce: Counter;
+export ledger owner_id: Uint<32>;
+export ledger consent_records: Map<Uint<32>, Bytes<32>>;
+export ledger policy_versions: Map<Uint<32>, Bytes<32>>;
+export ledger user_consents: Map<Uint<32>, Map<Uint<32>, Boolean>>;
+
+// ─── New State: Dataset Registry ───
+// Key: dataset hash (SHA-256 commitment), Value: status code
+// Status encoding: 0 = pending, 1 = verified, 2 = failed, 3 = revoked
+export ledger dataset_registry: Map<Bytes<32>, Uint<32>>;
+
+// Stores the compliance type for each dataset
+// Encoding: 1 = GDPR, 2 = CCPA, 3 = LGPD, 4 = PIPEDA, 5 = GENERAL
+export ledger dataset_compliance_type: Map<Bytes<32>, Uint<32>>;
+
+// Stores the owner of each dataset
+export ledger dataset_owners: Map<Bytes<32>, Uint<32>>;
+
+// Stores timestamps (block-relative) for each dataset
+export ledger dataset_timestamps: Map<Bytes<32>, Uint<64>>;
+
+// ─── New State: Batch Anchoring ───
+// Key: merkle root, Value: batch size
+export ledger anchored_batches: Map<Bytes<32>, Uint<32>>;
+
+// Constructor to initialize the contract with the owner's ID
+constructor(owner: Uint<32>) {
+    owner_id = disclose(owner);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Witness functions
+// ═══════════════════════════════════════════════════════════════
+
+// Existing witness functions (preserved)
+witness generate_consent_commitment(user_id: Uint<32>, consent_details: Bytes<128>): [Bytes<32>];
+witness generate_policy_commitment(policy_id: Uint<32>, policy_content: Bytes<64>): [Bytes<32>];
+witness generate_consent_proof(user_id: Uint<32>, purpose_id: Uint<32>, consent_details: Bytes<128>): [Bytes<64>];
+witness validate_consent_data(consent_data: Bytes<64>): [Boolean];
+
+// New witness: off-chain scan produces a compliance score (0-100)
+witness get_scan_score(scan_result: Bytes<32>): [Uint<32>];
+
+// ═══════════════════════════════════════════════════════════════
+// Existing Circuits (preserved for backward compatibility)
+// ═══════════════════════════════════════════════════════════════
+
+// Records the user's consent by storing a commitment to their consent data.
+export circuit record_consent(
+    user_id: Uint<32>,
+    consent_data_commitment: Bytes<32>
+): [] {
+    consent_records.insert(disclose(user_id), disclose(consent_data_commitment));
+    nonce.increment(1);
+}
+
+// Revokes the user's consent for a specific data usage purpose.
+export circuit revoke_consent(
+    user_id: Uint<32>,
+    purpose_id: Uint<32>
+): [] {
+    assert(user_consents.member(disclose(user_id)), "User has no consents recorded");
+    assert(user_consents.lookup(disclose(user_id)).member(disclose(purpose_id)), "Consent for this purpose not found");
+    user_consents.lookup(disclose(user_id)).insert(disclose(purpose_id), false);
+    nonce.increment(1);
+}
+
+// Updates the policy by storing a commitment to the new policy data.
+export circuit update_policy(
+    policy_id: Uint<32>,
+    policy_data_commitment: Bytes<32>
+): [] {
+    policy_versions.insert(disclose(policy_id), disclose(policy_data_commitment));
+    nonce.increment(1);
+}
+
+// Verifies the user's consent for a specific data usage purpose.
+export circuit verify_consent(
+    user_id: Uint<32>,
+    purpose_id: Uint<32>,
+    consent_proof: Bytes<64>
+): [] {
+    assert(user_consents.member(disclose(user_id)), "User has no consents recorded");
+    assert(user_consents.lookup(disclose(user_id)).member(disclose(purpose_id)), "Consent for this purpose not found");
+    assert(user_consents.lookup(disclose(user_id)).lookup(disclose(purpose_id)) == true, "Consent is not active");
+    nonce.increment(1);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// New Circuits
+// ═══════════════════════════════════════════════════════════════
+
+// Anchors a single consent hash to the blockchain.
+export circuit anchorConsent(
+    consent_hash: Bytes<32>,
+    user_id: Uint<32>
+): [] {
+    consent_records.insert(disclose(user_id), disclose(consent_hash));
+    nonce.increment(1);
+}
+
+// Anchors a batch of consent records via merkle root.
+// Unlike the old batch_anchor, this actually persists the merkle root on-chain.
+export circuit anchorBatch(
+    merkle_root: Bytes<32>,
+    batch_size: Uint<32>
+): [] {
+    anchored_batches.insert(disclose(merkle_root), disclose(batch_size));
+    nonce.increment(1);
+}
+
+// Verifies a dataset based on off-chain scan results against a threshold.
+// The witness function get_scan_score() provides the score from off-chain computation.
+// If score >= threshold, dataset is stored as verified (status = 1).
+export circuit verifyDataset(
+    dataset_hash: Bytes<32>,
+    scan_result: Bytes<32>,
+    threshold: Uint<32>,
+    compliance_type: Uint<32>,
+    owner: Uint<32>
+): [] {
+    // Get the scan score from the witness (off-chain computation)
+    // Witness returns [Uint<32>], destructure to get the scalar
+    const [score] = get_scan_score(disclose(scan_result));
+
+    // Assert score meets threshold
+    assert(score >= disclose(threshold), "Scan score below threshold");
+
+    // Store dataset as verified (status = 1)
+    dataset_registry.insert(disclose(dataset_hash), 1);
+    dataset_compliance_type.insert(disclose(dataset_hash), disclose(compliance_type));
+    dataset_owners.insert(disclose(dataset_hash), disclose(owner));
+
+    nonce.increment(1);
+}
+
+// Legacy batch_anchor preserved for backward compatibility.
+// New code should use anchorBatch instead.
+export circuit batch_anchor(
+    batch_commitment: Bytes<32>
+): [] {
+    nonce.increment(1);
+}
