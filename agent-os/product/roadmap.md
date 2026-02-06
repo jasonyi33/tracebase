@@ -1,103 +1,103 @@
 # Product Roadmap
 
-## Strategic Vision: Phased Evolution from MVP to AI Data Truth Layer
+## Strategic Vision: Headless AI Compliance Suite
 
-Tracebase's roadmap follows a deliberate strategy: establish product-market fit with core consent management (Phase 1), then layer advanced zero-knowledge capabilities (Phases 2-4) to become the definitive "Truth Layer" for the global AI data economy. Each phase delivers standalone value while building toward the comprehensive compliance suite.
+Tracebase is a **Headless AI Compliance Suite** built on a simple architectural principle: **data never leaves your firewall, only proofs go to chain**. Companies install an NPM SDK ("The Agent") that manages a local proof server (Docker container) automatically, processes data behind the customer's firewall, generates zero-knowledge proofs locally, and submits only those proofs to the Midnight blockchain via a headless wallet. The Tracebase Dashboard reads proofs from chain via an indexer — never from customer infrastructure.
+
+Each phase delivers standalone value while building toward the comprehensive "Truth Layer" for the global AI data economy. The 5-phase roadmap follows a deliberate strategy: establish the core headless architecture with on-chain compliance proofs (Phase 1), then layer advanced zero-knowledge capabilities (Phases 2-4) to become the definitive compliance platform, and finally expand the ecosystem globally (Phase 5).
 
 ---
 
-## Phase 1: Foundation & MVP (Months 1-3) ✅ CURRENT FOCUS
+## Phase 1: Core Architecture & Smart Contract + Headless SDK (Months 1-3) - CURRENT FOCUS
 
-**Goal:** Launch production-ready consent management with blockchain verification
-**Target Customers:** AI startups (US), early data marketplaces
-**Success Criteria:** 3-5 beta customers, 100+ consents collected, <10min integration time
+**Goal:** Deploy ComplianceRegistry smart contract on Midnight and publish the headless SDK to NPM so that customers can generate and submit compliance proofs from their own infrastructure
+**Target Customers:** AI startups (US), data-intensive companies needing compliance automation
+**Success Criteria:** 3-5 beta customers running SDK in their pipeline, dashboard showing real-time compliance status from chain
 
 ### Core Features
 
-1. [ ] **Backend API Foundation** — Build FastAPI backend with Supabase database, implement consent and policy CRUD endpoints with authentication (API key validation), create database schema with Alembic migrations, and deploy to Railway with health monitoring. Complete with comprehensive test coverage (pytest) and OpenAPI documentation. `L`
+1. [ ] **ComplianceRegistry.compact Smart Contract** — Develop the ComplianceRegistry smart contract in Midnight's Compact language. Public State: dataset compliance registry (dataset ID, compliance status hash, timestamp, company ID). Private State: customer's raw compliance data, scores, and consent metadata (never exposed on-chain). Circuit logic: `verifyDataset` (prove a dataset meets compliance thresholds without revealing scores), `anchorConsent` (anchor a single consent proof with Merkle path), `anchorBatch` (anchor a batch root hash for bulk operations). Deploy to Midnight testnet with comprehensive circuit tests. `XL`
 
-2. [ ] **SDK Core Implementation** — Create TypeScript SDK with init(), recordConsent(), and revokeConsent() methods, implement offline queue using IndexedDB with exponential backoff retry logic, build and bundle to UMD format (<50KB gzipped), and deploy to Cloudflare CDN. Includes client-side validation and browser compatibility testing. `M`
+2. [ ] **SDK Agent Core** — Build the `@tracebase/compliance-sdk` NPM package with `init()` that automatically manages a local Docker proof server container (pull image, start, health check, stop on exit). Integrate headless wallet creation from a seed phrase so the SDK can sign and submit transactions to Midnight without any manual wallet interaction. Bundle ComplianceRegistry contract artifacts (compiled circuits, ABI) into the SDK so customers never handle contract files. Provide configuration for testnet/mainnet, custom Docker image tags, and wallet recovery. The customer experience is `npm install @tracebase/compliance-sdk` and a single `init()` call — no other infrastructure setup required. `XL`
 
-3. [ ] **Pre-Built Consent Modal UI** — Design and implement CCPA-compliant consent modal with granular purpose checkboxes, "Do Not Sell" toggle, equal-weight Accept/Decline buttons, company branding support (logo/colors), light/dark theme, responsive mobile design, and keyboard accessibility. Test across browsers and screen readers. `M`
+3. [ ] **SDK Proving Workflow** — Implement the core proving pipeline within the SDK: `verifyData(dataset)` ingests data locally, computes compliance scores behind the customer's firewall, generates a ZK proof via the local proof server, and submits the proof to the ComplianceRegistry contract on Midnight via the headless wallet. Implement `anchorConsent(consent)` for single consent proof submission, and `anchorBatch(consents)` for Merkle tree batch anchoring (build tree locally, submit root hash on-chain, return individual Merkle paths). All data processing happens locally — only cryptographic proofs and hashes are transmitted to the blockchain. `L`
 
-4. [ ] **Verification API** — Implement dataset verification endpoint accepting user ID lists and returning coverage percentage, missing consents, revocations, compliance score, and blockchain proof aggregation. Add single consent verification endpoint (public, no auth) with **real on-chain Merkle proof verification** via the hosted proof server — not just a database lookup. Optimize for 100k+ user ID queries with pagination and batch processing. `M`
+4. [ ] **SDK Mock Mode & Testing** — Implement a mock mode (`init({ mock: true })`) that simulates the full proving pipeline without Docker or blockchain connectivity, returning deterministic fake proofs and transaction IDs for development and CI environments. Write unit tests covering init, proving, consent, and batch workflows. Write integration tests that run against Midnight testnet with a real local proof server. Ensure mock mode is the default in test environments so customers can run their test suites without Docker or network access. `M`
 
-5. [ ] **CCPA Compliance Endpoints** — Build API endpoints for Right to Delete (batch revoke all user consents with reason tracking) and Right to Know (export all user consent data as JSON). Update SDK to support "Do Not Sell" flag storage in consent metadata. Add audit trail logging for all CCPA requests. `S`
+5. [ ] **Dashboard Indexer Setup** — Deploy a Midnight Indexer instance watching the ComplianceRegistry contract for all state transitions (new verifications, consent anchors, batch anchors). Expose a GraphQL API that the dashboard and public proof pages query for real-time compliance data. The indexer is the sole data source for the dashboard — it reads from chain, never from customer infrastructure. Implement websocket subscriptions for live updates. `L`
 
-6. [ ] **Mock Blockchain Integration** — Create mock blockchain service returning fake transaction IDs, implement Merkle tree generation for batch anchoring simulation, build batch processing cron job (runs every 15 minutes), and update consent status from "pending_anchor" to "anchored" with mock proofs. Enables product validation before real blockchain costs. `M`
+6. [ ] **Dashboard UI** — Build the React dashboard application that reads all compliance data from the indexer (not from a backend database). Verification table showing all on-chain dataset verifications with status, timestamp, and proof details. Analytics page with metrics cards (total verifications, active consents, compliance score distribution) and Recharts visualizations. Company registration and onboarding flow. All data displayed originates from on-chain state via the indexer GraphQL API. `M`
 
-7. [ ] **Dashboard Authentication & Layout** — Integrate Supabase Auth with email/password, build dashboard layout with header, sidebar navigation, and protected routes (React Router), create reusable components (Table, Modal, Button), and implement logout functionality. Set up React Query for API state management and Zustand for auth state. `S`
+7. [ ] **Backend API (Dashboard)** — Build a lightweight FastAPI backend serving the dashboard. Handles company authentication (email/password via Supabase Auth), API key management (publishable/secret keys for SDK configuration), and proxies indexer GraphQL queries with auth context so companies only see their own on-chain data. This backend does NOT process compliance data or generate proofs — it is purely for dashboard auth, API key management, and indexer access control. `M`
 
-8. [ ] **Dashboard API Keys & Policies** — Build API Keys page displaying publishable/secret keys with masked reveal, copy-to-clipboard, and test/live separation. Create Policies page with list view (table), create/edit form with multi-select checkboxes for purposes/data types, and automatic version increment on updates. `M`
+8. [ ] **Public Proof Pages** — Create public verification pages at `/proof/{verification_id}` that read verification status directly from the Midnight blockchain via the indexer. Display verification badge (valid/invalid/expired), dataset ID hash, compliance timestamp, proof type, and on-chain transaction link. Include "Verify on Chain" button that performs independent on-chain verification. QR code for URL sharing and "Download Certificate" PDF generation. Open Graph tags for social sharing. No authentication required — these are public, chain-verified pages. `M`
 
-9. [ ] **Dashboard Consents & Analytics** — Implement Consents page with paginated table, search by user ID, filter by status, and click-through to details view showing full consent JSON, blockchain proof, and revoke button. Build Analytics page with metrics cards (total consents, active, revocation rate) and Recharts visualizations (pie chart for purposes, bar chart for data types). `M`
+9. [ ] **Customer Integration Guides** — Write quickstart documentation covering: SDK installation, `init()` configuration, first `verifyData()` call, viewing results on the dashboard. Provide CI/CD integration examples for GitHub Actions (run `verifyData` on merge to main), Jenkins pipelines, and GitLab CI. Include Docker prerequisites documentation and troubleshooting guide for the SDK-managed local proof server. Document mock mode usage for test environments. `S`
 
-10. [ ] **Public Proof Pages** — Create public verification pages at /proof/{consent_id} showing verification badge (valid/invalid/revoked), user ID hash, timestamp, purposes/data types, blockchain transaction link, Merkle proof (collapsible), QR code for URL sharing, and "Download Certificate" button generating PDF using jspdf. "Verify on Blockchain" button performs real on-chain verification via hosted proof server. Add Open Graph tags for social sharing. `M`
-
-11. [ ] **Midnight Blockchain Integration (Hosted Proof Server)** — Replace mock blockchain with real Midnight infrastructure using a **Tracebase-hosted proof server** model: set up full node stack (non-block-producing node, hosted proof server, publish-subscriber indexer, client software) managed by Tracebase — companies do NOT run any blockchain infrastructure. Write Compact smart contract for anchorHash() and anchorBatch(), deploy to Midnight testnet. Integrate Midnight Python SDK for transaction signing. Build real on-chain verification endpoint that verifies Merkle proofs against anchored root hashes (replacing the current database-only lookup). Wire SDK and dashboard "Verify on Blockchain" to use hosted proof server for real on-chain verification. Migrate existing mock consents to real blockchain. `XL`
-
-12. [ ] **Production Deployment & CI/CD** — Configure Railway production environment with Supabase, set up environment variables and SSL, run database migrations, deploy SDK to Cloudflare CDN, create GitHub Actions CI/CD pipeline (test on push, deploy to Railway on merge to main), integrate Sentry error tracking, configure UptimeRobot monitoring, and complete end-to-end production testing. `L`
+10. [ ] **Production Deployment & CI/CD** — Deploy the dashboard and indexer to production infrastructure. Publish the SDK to NPM as `@tracebase/compliance-sdk`. Deploy the ComplianceRegistry contract to Midnight mainnet (or testnet for beta). Set up GitHub Actions CI/CD pipeline (test on push, deploy dashboard on merge to main, publish SDK on version tag). Configure Sentry error tracking for dashboard, UptimeRobot monitoring for indexer and dashboard, and NPM package health monitoring. End-to-end production testing: SDK installed from NPM, proof generated locally, submitted to chain, visible on dashboard via indexer. `L`
 
 **Deliverables:**
-- ✅ Functional SDK (<10min integration)
-- ✅ Working dashboard with analytics
-- ✅ Real Midnight blockchain anchoring via hosted proof server
-- ✅ Real on-chain verification (not database lookup)
-- ✅ 3-5 paying customers
-- ✅ <200ms API response times
-- ✅ Companies integrate via SDK only — no Docker, no infra
+- Published `@tracebase/compliance-sdk` on NPM
+- ComplianceRegistry contract deployed on Midnight
+- Dashboard reading real-time compliance data from chain via indexer
+- Customer CI/CD integration working (GitHub Actions example verified)
+- No infrastructure required from the customer beyond `npm install` and Docker (which the SDK manages automatically)
+- 3-5 beta customers with SDK running in their pipeline
+- <200ms dashboard response times (indexer queries)
 
 ---
 
 ## Phase 2: Data Passport & Selective Disclosure (Months 4-6)
 
-**Goal:** Enable zero-knowledge dataset verification for data marketplaces
+**Goal:** Enable zero-knowledge dataset verification and selective disclosure for data marketplaces
 **Target Customers:** Data marketplaces, AI data traders (global)
 **Success Criteria:** 10+ datasets with verified passports, 50+ marketplace API calls, 1 major marketplace partnership
 
 ### Advanced Features
 
-13. [ ] **Compact Smart Contract Development** — Write Data Passport contract in Midnight's Compact language defining dataset schema (source, license_type, bias_score, copyright_status, tdm_compliance). Implement state management for Private State (full licensing agreements, bias reports) and Public State (cryptographic commitments). Deploy to Midnight testnet with comprehensive unit tests. `XL`
+11. [ ] **Data Passport Smart Contract** — Extend ComplianceRegistry with a Data Passport contract in Compact defining dataset schema (source, license_type, bias_score, copyright_status, tdm_compliance). Public State: cryptographic commitments to passport attributes. Private State: full licensing agreements, bias reports, source provenance — all stored locally by the customer, never on Tracebase servers. Deploy to Midnight testnet with comprehensive circuit tests. `XL`
 
-14. [ ] **Selective Disclosure API** — Build ZK-proof generation endpoints accepting buyer queries ("Is copyright cleared for [jurisdiction]?", "Bias score < [threshold]?") and returning cryptographic proofs without exposing Private State data. All proof generation runs on the Tracebase-hosted proof server — buyers call the API, Tracebase generates proofs server-side. Implement proof verification endpoint for buyers to independently validate. Optimize for <5s proof generation on commodity hardware. `L`
+12. [ ] **SDK Selective Disclosure Methods** — Add selective disclosure proving methods to the SDK: `proveAttribute(dataset, query)` generates a ZK proof answering buyer queries ("Is copyright cleared for [jurisdiction]?", "Bias score < [threshold]?") without exposing private data. Proof generation happens entirely on the customer's local proof server behind their firewall. The SDK returns a proof object that buyers can independently verify against on-chain commitments. Optimize for <5s proof generation. `L`
 
-15. [ ] **Data Passport Dashboard** — Create Data Passport management UI allowing dataset owners to upload compliance documentation (licensing agreements, bias reports, source provenance), generate cryptographic commitments, and publish to Midnight Public State. Show real-time passport status, answer buyer queries, and track verification statistics. `M`
+13. [ ] **Data Passport Dashboard** — Create Data Passport management UI in the dashboard. Dataset owners see their passports as read from chain via the indexer. Show passport status, attribute commitments, and verification history. Buyers can submit queries and receive proofs — all proof generation is triggered by the dataset owner's SDK instance, not by the dashboard. Track verification statistics from on-chain events. `M`
 
-16. [ ] **Marketplace Integration SDK** — Build API client libraries (Python, TypeScript) for marketplace operators to integrate Data Passport verification into listing pipelines. Provide webhook support for real-time passport status updates. Partner with 2-3 data marketplaces for beta integration. `M`
+14. [ ] **Marketplace Integration SDK** — Build API client libraries (Python, TypeScript) for marketplace operators to integrate Data Passport verification into listing pipelines. Verification is read-only (checking on-chain proofs via indexer) — no data flows through the marketplace integration. Provide webhook support for real-time passport status updates from chain events. Partner with 2-3 data marketplaces for beta integration. `M`
 
-17. [ ] **Copyright Transparency Module (EU AI Act Article 53)** — Implement automated TDM (Text-and-Data-Mining) opt-out tracking by ingesting EU Copyright Directive registries. Flag datasets containing opted-out sources, generate compliance reports for training data summaries, and provide blockchain-anchored proof of copyright due diligence. `L`
+15. [ ] **Copyright Transparency Module (EU AI Act Article 53)** — Add SDK methods for automated TDM (Text-and-Data-Mining) opt-out tracking. The SDK ingests EU Copyright Directive registries locally, flags datasets containing opted-out sources, generates compliance proofs locally, and anchors them on-chain. The dashboard displays copyright compliance status from chain data. Blockchain-anchored proof of copyright due diligence is publicly verifiable. `L`
 
 **Deliverables:**
-- ✅ Working Data Passport smart contracts
-- ✅ Selective disclosure proving <5s
-- ✅ 10+ verified datasets
-- ✅ 1 marketplace partnership
+- Working Data Passport smart contracts extending ComplianceRegistry
+- Selective disclosure proof generation <5s (on customer's local proof server)
+- 10+ verified datasets with on-chain passports
+- 1 marketplace partnership
+- All proof generation happens in customer's SDK — data never leaves their firewall
 
 ---
 
 ## Phase 3: GDPR Compliance & Identity (Months 7-9)
 
-**Goal:** Expand to EU market with GDPR-native architecture
+**Goal:** Expand to EU market with GDPR-native architecture leveraging the headless SDK model
 **Target Customers:** EU AI companies, multinational enterprises
 **Success Criteria:** GDPR certification, 5+ EU customers, zero GDPR violations
 
 ### GDPR Features
 
-18. [ ] **Dual-State Consent Engine** — Refactor consent storage to separate Private State (user PII, signed consent forms) from Public State (SHA-256 hashes, anonymized categories). Implement local encryption for Private State with user-controlled keys. Build GDPR "Kill Switch" allowing instant Private State deletion while preserving Public State proofs as anonymized audit evidence. `XL`
+16. [ ] **Dual-State Consent Engine via SDK** — The headless architecture naturally separates Private State (user PII, signed consent forms) from Public State (SHA-256 hashes, anonymized categories). Private State lives entirely on the customer's infrastructure, managed by the SDK. Public State proofs are anchored on-chain. The SDK provides `encryptPrivateState()` with customer-controlled encryption keys and `anchorPublicState()` for on-chain proof submission. GDPR "Kill Switch": customer deletes local data (Private State is gone), while Public State proofs remain on chain as anonymized, non-reversible audit evidence. `XL`
 
-19. [ ] **Right to be Forgotten Implementation** — Build `/gdpr/right-to-be-forgotten` endpoint that deletes all user PII from databases while maintaining on-chain proofs. Implement verification that proofs contain no recoverable personal data (hash-only, no reversibility). Generate compliance certificates proving erasure + audit trail preservation for regulatory submission. `L`
+17. [ ] **Right to be Forgotten Implementation** — Add SDK method `erasePII(userId)` that deletes all user PII from the customer's local storage. The SDK generates a ZK proof that erasure occurred (proving the data existed and was deleted) and anchors it on-chain. On-chain proofs contain only hashes — no recoverable personal data. The dashboard shows erasure proof status from chain, enabling compliance officers to verify GDPR compliance without accessing the customer's systems. Generate downloadable compliance certificates from on-chain data. `L`
 
-20. [ ] **Midnight Identity Framework Integration** — Integrate with Midnight's DID (Decentralized Identifier) system and trusted KYC providers (Civic, Persona). Build ZK-identity verification accepting reusable proofs for: age verification (>18, >21), residency verification (non-sanctioned countries), business license validation, accredited investor status. Eliminate toxic data risk by never storing passports/IDs. `XL`
+18. [ ] **Midnight Identity Framework Integration** — Integrate Midnight's DID (Decentralized Identifier) system into the SDK. Add methods for ZK-identity verification: age verification (>18, >21), residency verification (non-sanctioned countries), business license validation, accredited investor status. The SDK generates identity proofs locally using trusted KYC provider credentials (Civic, Persona) and submits only the ZK proof on-chain. No passports, IDs, or personal documents ever leave the customer's infrastructure. `XL`
 
-21. [ ] **Anonymous Verification API** — Expose endpoints allowing users to prove attributes (age, jurisdiction, credentials) without uploading documents. Implement proof caching to avoid redundant KYC checks across multiple services. Build dashboard showing verified attributes without displaying underlying documents. `M`
+19. [ ] **Anonymous Verification API** — Expose SDK methods allowing users to prove attributes (age, jurisdiction, credentials) without uploading documents. Proof generation is local; verification is on-chain. Implement proof caching in the SDK to avoid redundant KYC checks. The dashboard shows verified attribute counts and status from chain data — never the underlying documents. `M`
 
-22. [ ] **GDPR Compliance Dashboard** — Create EU-specific compliance reporting showing: active consents, erasure requests processed, audit trail integrity status, data minimization metrics, and cross-border transfer tracking (Schrems II compliance). Generate automated GDPR audit reports for Data Protection Authorities. `M`
+20. [ ] **GDPR Compliance Dashboard** — Create EU-specific compliance reporting in the dashboard, reading all data from the indexer. Show: active consent proofs on chain, erasure proofs processed, audit trail integrity status from on-chain Merkle roots, data minimization metrics, and cross-border transfer tracking (Schrems II compliance). Generate automated GDPR audit reports from on-chain evidence for Data Protection Authorities. `M`
 
 **Deliverables:**
-- ✅ GDPR certification achieved
-- ✅ Dual-state architecture live
-- ✅ Toxic-data-free KYC operational
-- ✅ 5+ EU enterprise customers
+- GDPR certification achieved
+- Dual-state architecture live (Private State = customer local, Public State = on-chain proofs)
+- Toxic-data-free KYC operational (ZK-identity via SDK, no PII on-chain or on Tracebase servers)
+- 5+ EU enterprise customers
+- Private State deletion = customer deletes local data; public proofs remain as anonymized evidence
 
 ---
 
@@ -109,23 +109,24 @@ Tracebase's roadmap follows a deliberate strategy: establish product-market fit 
 
 ### EU AI Act Features
 
-23. [ ] **Automated Logging SDK (Article 12)** — Build `@tracebase/midnight-compliance` npm package that auto-logs dataset lifecycle events (cleaning, merging, annotation, training). Generate ZK-proofs for each operation and anchor to Midnight every 15 minutes. Provide plugin architecture for common ML frameworks (TensorFlow, PyTorch, Hugging Face). `L`
+21. [ ] **Automated Logging SDK Plugin (Article 12)** — Build an audit logging plugin as an extension of `@tracebase/compliance-sdk` that auto-logs dataset lifecycle events (cleaning, merging, annotation, training). The plugin hooks into ML frameworks (TensorFlow, PyTorch, Hugging Face) to capture events automatically. All logging happens locally. The SDK generates ZK-proofs for each operation and anchors them to the ComplianceRegistry on Midnight via batch submission every 15 minutes. `L`
 
-24. [ ] **Tamper-Evident Audit Trails** — Implement Merkle tree batch anchoring for log integrity. Build `/audit/verify-log-integrity` endpoint accepting date ranges and returning cryptographic proof that logs haven't been altered since creation. Generate legal-grade evidence certificates for copyright litigation and regulatory audits. `M`
+22. [ ] **Tamper-Evident Audit Trails** — Implement Merkle tree batch anchoring for log integrity within the SDK. The SDK builds a local Merkle tree of all logged events, anchors the root hash on-chain periodically, and stores Merkle paths locally. Add SDK method `verifyLogIntegrity(dateRange)` that proves logs have not been altered by verifying local Merkle paths against on-chain root hashes. The dashboard displays audit trail status from chain data. Generate legal-grade evidence certificates from on-chain proofs for copyright litigation and regulatory audits. `M`
 
-25. [ ] **Bias Mitigation Verification (Article 10)** — Allow clients to run bias-detection algorithms locally and generate ZK-proofs that datasets passed fairness thresholds (demographic parity, equal opportunity) without revealing proprietary training data. Publish proofs to Public State for regulator verification. Support common bias metrics (disparate impact, calibration). `XL`
+23. [ ] **Bias Mitigation Verification (Article 10)** — Add SDK methods allowing clients to run bias-detection algorithms locally and generate ZK-proofs that datasets passed fairness thresholds (demographic parity, equal opportunity) without revealing proprietary training data. The SDK submits bias compliance proofs to the ComplianceRegistry. The dashboard shows bias verification status from chain. Support common bias metrics (disparate impact, calibration). All computation and data processing remains behind the customer's firewall. `XL`
 
-26. [ ] **Compliance Oracle Deployment** — Build automated monitoring system ingesting: EU AI Act official gazette (high-risk classifications), copyright TDM registries, sanctions lists (OFAC, EU), privacy regulation updates. Auto-update dataset compliance status on-chain when regulations change. Send real-time alerts to affected dataset owners. `L`
+24. [ ] **Compliance Oracle** — Build an automated monitoring system that watches chain state via the indexer and cross-references with external regulatory feeds: EU AI Act official gazette (high-risk classifications), copyright TDM registries, sanctions lists (OFAC, EU), privacy regulation updates. Auto-flag on-chain compliance records affected by regulatory changes. Send real-time alerts to affected companies via the dashboard. The oracle monitors chain state — it never accesses customer data. `L`
 
-27. [ ] **Article 53 Training Data Summaries** — Generate blockchain-anchored summaries of training data content showing: data sources with timestamps, TDM opt-out compliance, copyright clearance status, license types, and geographic restrictions. Provide public proof URLs satisfying EU AI Act transparency requirements. `M`
+25. [ ] **Article 53 Training Data Summaries** — Add SDK methods to generate blockchain-anchored summaries of training data content. The SDK locally computes: data source inventory, TDM opt-out compliance, copyright clearance status, license types, and geographic restrictions. Proofs are submitted on-chain. The dashboard and public proof pages display these summaries from chain data, satisfying EU AI Act transparency requirements without exposing the underlying training data. `M`
 
-28. [ ] **Conformity Assessment Support (Article 19)** — Build templates for EU AI Office conformity assessments showing: risk classification, data governance measures, bias mitigation evidence, logging compliance, and third-party audit trails. Partner with EU law firms to validate templates. `M`
+26. [ ] **Conformity Assessment Support (Article 19)** — Build dashboard templates for EU AI Office conformity assessments. Templates aggregate on-chain evidence: risk classification proofs, data governance proofs, bias mitigation proofs, logging compliance proofs, and third-party audit trails — all sourced from the indexer. Generate assessment documents from on-chain data. Partner with EU law firms to validate templates. `M`
 
 **Deliverables:**
-- ✅ EU AI Act compliance certified
-- ✅ 3+ high-risk AI system clients
-- ✅ Forensic audit trail operational
-- ✅ 1 audit firm partnership
+- EU AI Act compliance certified
+- 3+ high-risk AI system clients
+- Forensic audit trail operational (SDK logging plugin + on-chain Merkle anchoring)
+- 1 audit firm partnership
+- All audit data processed locally by SDK; only proofs visible on chain and dashboard
 
 ---
 
@@ -136,41 +137,43 @@ Tracebase's roadmap follows a deliberate strategy: establish product-market fit 
 
 ### Ecosystem Features
 
-29. [ ] **Multi-Language SDKs** — Build Python SDK for data scientists (pip install tracebase), Swift SDK for iOS apps, Kotlin SDK for Android apps, and Ruby SDK for Rails backends. Maintain feature parity across all SDKs with auto-generated client libraries from OpenAPI spec. `L`
+27. [ ] **Multi-Language SDKs** — Build Python SDK (`pip install tracebase`) for data scientists, Swift SDK for iOS apps, and Kotlin SDK for Android apps. Each SDK follows the same headless architecture: manage a local proof server, process data locally, submit only proofs to chain. Maintain feature parity across all SDKs. Auto-generate client libraries from a shared contract interface specification. `L`
 
-30. [ ] **Data Platform Integrations** — Build native integrations with: Snowflake (consent tracking for data warehouses), Databricks (ML pipeline logging), Segment (customer data platform), Hugging Face (model training verification). Provide Zapier connectors for no-code integrations. `XL`
+28. [ ] **Data Platform Integrations** — Build native integrations with: Snowflake (compliance verification for data warehouses), Databricks (ML pipeline audit logging), Hugging Face (model training verification). Each integration is a plugin for the SDK that hooks into the platform's event system, processes data locally, and submits compliance proofs to chain. Provide Zapier connectors for no-code proof verification (read-only, via indexer). `XL`
 
-31. [ ] **Webhook System** — Implement configurable webhooks for: consent events (created, revoked), blockchain anchoring (successful, failed), compliance status changes, regulatory updates. Support retry logic, signature verification, and webhook testing playground. `M`
+29. [ ] **Webhook System** — Implement configurable webhooks in the dashboard backend, triggered by on-chain events observed by the indexer: new verification proofs, consent anchors, compliance status changes, regulatory alerts from the oracle. Support retry logic, signature verification, and webhook testing playground. Webhooks notify about on-chain events — they never contain customer data. `M`
 
-32. [ ] **Developer Ecosystem Program** — Launch developer portal with: API reference, video tutorials, compliance templates, and community forum. Build "Compliance as Code" examples showing: `mc.prove_bias_check(dataset)`, `mc.verify_copyright(sources)`, `mc.track_lineage(pipeline)`. Sponsor AI conferences and compliance workshops. `M`
+30. [ ] **Developer Ecosystem Program** — Launch developer portal with: API reference, video tutorials, compliance templates, and community forum. Build "Compliance as Code" examples: `sdk.verifyData(dataset)`, `sdk.proveBiasCheck(dataset)`, `sdk.verifyCopyright(sources)`, `sdk.trackLineage(pipeline)`. All examples demonstrate the headless model — data stays local, proofs go to chain. Sponsor AI conferences and compliance workshops. `M`
 
-33. [ ] **Enterprise Features** — Implement: SSO (Google, GitHub, SAML), team management with RBAC, custom Midnight nodes for enterprise clients, white-label SDK (remove branding), private blockchain deployments, dedicated support SLAs, and custom contract terms. `XL`
+31. [ ] **Enterprise Features** — Implement: SSO (Google, GitHub, SAML) for dashboard, team management with RBAC, custom Docker proof server images for enterprise compliance requirements, white-label SDK (remove branding), dedicated Midnight contract deployments for data isolation, support SLAs, and custom contract terms. Enterprise customers run the same headless SDK — no architectural difference, just additional configuration and support. `XL`
 
-34. [ ] **International Expansion** — Add regulatory support for: LGPD (Brazil), PIPL (China), PIPEDA (Canada), APPI (Japan). Localize dashboard to 10+ languages. Partner with regional law firms for compliance validation. Set up regional Midnight nodes for data sovereignty. `XL`
+32. [ ] **International Expansion** — Add regulatory support for: LGPD (Brazil), PIPL (China), PIPEDA (Canada), APPI (Japan). Each regulation maps to new circuit logic in the ComplianceRegistry contract and new SDK proving methods. Localize dashboard to 10+ languages. Partner with regional law firms for compliance validation. `XL`
 
-35. [ ] **Audit Report Generation** — Build automated PDF/Excel report generation for: GDPR Data Protection Impact Assessments (DPIA), EU AI Act conformity documentation, CCPA annual reports, SOC 2 evidence collection, and custom audit templates. Integrate with DocuSign for regulatory submission workflows. `L`
+33. [ ] **Audit Report Generation** — Build automated PDF/Excel report generation in the dashboard, sourcing all data from the indexer: GDPR Data Protection Impact Assessments (DPIA), EU AI Act conformity documentation, CCPA annual reports, SOC 2 evidence collection, and custom audit templates. All reports are generated from on-chain evidence — verifiable, tamper-evident, and independently auditable. Integrate with DocuSign for regulatory submission workflows. `L`
 
 **Deliverables:**
-- ✅ 100+ paying customers
-- ✅ 10+ jurisdictions supported
-- ✅ 3rd-party developer ecosystem
-- ✅ Enterprise-ready platform
+- 100+ paying customers
+- 10+ jurisdictions supported
+- 3rd-party developer ecosystem
+- Enterprise-ready platform
+- Multi-language SDKs all following headless architecture (data local, proofs on-chain)
 
 ---
 
 ## Success Metrics by Phase
 
-### Phase 1 (MVP)
-- Integration time: <10 minutes (95th percentile)
-- API response: <200ms (p95)
-- SDK bundle: <50KB gzipped
-- Beta customers: 3-5
-- Consents collected: 100+
-- Verification API calls: 10+
+### Phase 1 (Core Architecture & Headless SDK)
+- SDK published on NPM and installable in <5 minutes
+- `init()` to first proof submitted: <10 minutes
+- Dashboard response times: <200ms (indexer queries)
+- SDK bundle: <100KB gzipped (excluding Docker image)
+- Beta customers: 3-5 with SDK in CI/CD pipeline
+- On-chain verifications: 50+
+- Local proof generation time: <30 seconds
 
 ### Phase 2 (Data Passport)
-- Proof generation: <5 seconds
-- Datasets with passports: 10+
+- Selective disclosure proof generation: <5 seconds (local)
+- Datasets with on-chain passports: 10+
 - Marketplace partnerships: 1+
 - Selective disclosure accuracy: 100%
 - Copyright tracking sources: 1M+
@@ -179,14 +182,14 @@ Tracebase's roadmap follows a deliberate strategy: establish product-market fit 
 - GDPR certification: Achieved
 - EU customers: 5+
 - GDPR violations: 0
-- Erasure requests processed: <24 hours
-- KYC proofs verified: 100+
+- Erasure proofs anchored on-chain: <24 hours from request
+- ZK-identity proofs verified: 100+
 
 ### Phase 4 (EU AI Act)
 - High-risk AI clients: 3+
 - Audit firm partnerships: 1+
-- Log integrity: 100% verifiable
-- Bias proof generation: <10 minutes
+- Audit trail integrity: 100% verifiable from chain
+- Bias proof generation: <10 minutes (local)
 - Regulatory alerts: <1 hour latency
 
 ### Phase 5 (Ecosystem)
@@ -195,33 +198,60 @@ Tracebase's roadmap follows a deliberate strategy: establish product-market fit 
 - 3rd-party integrations: 5+
 - Developer adoption: 1000+ SDK downloads/month
 - Enterprise clients: 10+
+- Multi-language SDK feature parity: 100%
 
 ---
 
 ## Timeline Summary
 
 ```
-Month 1-3:  Phase 1 (MVP with Midnight blockchain)
-Month 4-6:  Phase 2 (Data Passport + Selective Disclosure)
-Month 7-9:  Phase 3 (GDPR Compliance + Identity)
-Month 10-12: Phase 4 (EU AI Act + Audit Trails)
-Year 2:     Phase 5 (Ecosystem + Global Expansion)
+Month 1-3:  Phase 1 (ComplianceRegistry contract + Headless SDK + Dashboard via Indexer)
+Month 4-6:  Phase 2 (Data Passport + Selective Disclosure via SDK)
+Month 7-9:  Phase 3 (GDPR Compliance + ZK-Identity via SDK)
+Month 10-12: Phase 4 (EU AI Act + Forensic Audit Trails via SDK Plugins)
+Year 2:     Phase 5 (Ecosystem + Multi-Language SDKs + Global Expansion)
 ```
+
+---
+
+## Architecture Summary
+
+```
+Customer Infrastructure                    Midnight Blockchain              Tracebase Cloud
+========================                   ====================             ================
+
+  Customer's App/Pipeline                    ComplianceRegistry             Dashboard (React)
+         |                                     Smart Contract                    |
+         v                                         ^                             |
+  @tracebase/compliance-sdk                        |                             v
+         |                                    [ZK Proofs &                  Indexer (GraphQL)
+         v                                    Root Hashes]                       |
+  Local Proof Server (Docker)                      ^                             |
+         |                                         |                             v
+    [Data stays here]                              |                    Reads proofs from chain
+    [Proofs generated here]  --------------------->|
+         |
+    Headless Wallet (from seed)
+```
+
+**Data flow:** Customer data is ingested and processed entirely within the customer's infrastructure by the SDK. The local proof server generates zero-knowledge proofs. Only those proofs (and Merkle root hashes) are submitted to the Midnight blockchain via the SDK's headless wallet. The Tracebase Dashboard reads all compliance data from the blockchain via the indexer. At no point does customer data leave their firewall or touch Tracebase servers.
 
 ---
 
 ## Risk Management
 
-**Midnight Integration Complexity:** Mitigated by mock blockchain in Phase 1, allowing product validation before full Midnight dependency. Hosted proof server model means companies are never exposed to blockchain complexity — only Tracebase engineers manage node infrastructure. Can extend mock if Midnight integration blocked.
+**Midnight Integration Complexity:** Mitigated by SDK mock mode in Phase 1, allowing product validation before full blockchain dependency. The headless architecture means the SDK abstracts away all blockchain complexity — customers call `verifyData()`, never interact with contracts or wallets directly. Mock mode enables development and testing without Docker or network access.
 
-**Market Timing (EU AI Act):** EU AI Act enforcement begins Q4 2026. Our Phase 4 (months 10-12) aligns perfectly with market demand surge. Early movers will capture market.
+**Docker Dependency:** The SDK requires Docker for the local proof server. Mitigated by: (1) clear documentation and prerequisite checks in `init()`, (2) mock mode for environments where Docker is unavailable (CI runners, serverless), (3) future exploration of WASM-based proof generation to eliminate Docker requirement entirely.
 
-**Developer Adoption:** Sub-10-minute integration time and pre-built components remove friction. Developer ecosystem (Phase 5) creates community-driven growth.
+**Market Timing (EU AI Act):** EU AI Act enforcement begins Q4 2026. Our Phase 4 (months 10-12) aligns perfectly with market demand surge. The headless SDK model means customers can adopt incrementally — start with basic consent anchoring, add EU AI Act logging when enforcement begins.
 
-**Regulatory Changes:** Compliance Oracle (Phase 4) automates monitoring, ensuring platform stays current as regulations evolve.
+**Developer Adoption:** `npm install` + `init()` + `verifyData()` is a 3-step integration. Mock mode means developers can evaluate without any infrastructure. CI/CD examples (GitHub Actions, Jenkins) reduce adoption friction. The SDK handles all complexity (Docker management, wallet creation, contract interaction).
 
-**Competitive Response:** Network effects (two-sided marketplace) and technical moats (ZK architecture, GDPR-native design) create defensibility that centralized competitors cannot replicate quickly.
+**Data Privacy Guarantees:** The headless architecture provides a structural guarantee: customer data never leaves their firewall. This is not a policy promise but an architectural fact — the SDK processes data locally and only transmits cryptographic proofs. This eliminates an entire category of data breach risk and simplifies compliance conversations with enterprise security teams.
+
+**Competitive Response:** The headless model creates a unique competitive moat. Competitors offering hosted compliance solutions require customers to send data to their servers. Tracebase's "data stays local, proofs go to chain" architecture is fundamentally more secure and easier to sell to privacy-conscious enterprises. Combined with ZK proofs on Midnight and the open-source SDK, this creates defensibility that hosted competitors cannot replicate without a full architectural rewrite.
 
 ---
 
-> **Note:** This roadmap prioritizes incremental value delivery. Each phase is independently valuable while building toward the comprehensive "Truth Layer" vision. Phases can be adjusted based on customer feedback and market conditions.
+> **Note:** This roadmap prioritizes incremental value delivery. Each phase is independently valuable while building toward the comprehensive "Truth Layer" vision. The headless SDK architecture ensures that the core value proposition — data never leaves your firewall, only proofs go to chain — is present from Phase 1 and reinforced in every subsequent phase. Phases can be adjusted based on customer feedback and market conditions.

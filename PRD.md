@@ -1,11 +1,11 @@
 # Product Requirements Document: Tracebase - AI Data Compliance Suite
 
-**Document Version:** 2.0
-**Date:** February 5, 2026
-**Last Updated:** Expanded to include EU AI Act compliance and zero-knowledge features
+**Document Version:** 3.0
+**Date:** February 6, 2026
+**Last Updated:** Architectural pivot to Headless AI Compliance Suite with SDK-managed local proof generation
 **File Location:** `/tasks/0001-prd-tracebase-mvp.md`
 
-> **Strategic Shift:** This PRD has been expanded from a simple consent management MVP to a comprehensive AI data compliance suite. The core MVP (Section 4) remains unchanged, but new advanced features (Section 13) position Tracebase as the definitive "Truth Layer" for the AI data economy, supporting both US (CCPA) and EU (GDPR, EU AI Act) regulations.
+> **Strategic Shift (v3.0):** This PRD has been restructured around a **Headless AI Compliance Suite** architecture. The core change: instead of Tracebase hosting all blockchain infrastructure as a SaaS, companies install a Node.js SDK ("The Agent") that automates a local Proof Server, processes data entirely behind the customer's firewall, and submits only ZK-proofs to the Midnight blockchain. The Tracebase Dashboard reads these proofs from the chain via an indexer — it never touches raw data. This ensures **complete data sovereignty** while providing **public verifiability**.
 
 ---
 
@@ -17,19 +17,21 @@ AI companies collect vast amounts of user data for training models and product i
 Current solutions (OneTrust, DataGrail) focus on website cookie consent and are not designed for AI data pipelines, training datasets, or data marketplace transactions.
 
 ### Solution
-Tracebase provides **portable, blockchain-verified consent proofs** that enable:
-1. **AI startups** to collect granular user consent with immutable proof anchored on Midnight blockchain
-2. **Data marketplaces** to verify consent coverage of any dataset before purchase
-3. **Regulatory compliance** (CCPA, FTC) through auditable consent trails
+Tracebase provides a **Headless AI Compliance Suite** — an NPM package (`@tracebase/compliance-sdk`) that companies install in their infrastructure to:
+1. **Process data locally** — the SDK runs compliance checks (PII scanning, bias detection, lineage tracking) entirely behind the customer's firewall
+2. **Generate ZK-proofs locally** — the SDK manages a local Proof Server (Docker container or embedded binary) that creates zero-knowledge proofs of compliance without exposing raw data
+3. **Submit proofs to Midnight blockchain** — only cryptographic proofs leave the customer's environment, anchored immutably on-chain via a headless wallet
+4. **Dashboard reads from chain** — the Tracebase Dashboard reads proof status from the blockchain via an indexer, providing real-time compliance visibility without ever touching raw data
 
-All blockchain infrastructure (proof server, Midnight node, batch anchoring) is hosted and managed by Tracebase as a SaaS service. Companies integrate via SDK and dashboard only — no Docker containers, no node infrastructure, no crypto wallet management.
+The key architectural principle: **data never leaves the customer's infrastructure**. The SDK ("The Agent") orchestrates everything locally — proof server lifecycle, wallet management, compliance verification, and blockchain submission. Tracebase provides the smart contracts, the SDK, and the dashboard.
 
-Think of it as "Stripe for compliance" - developers integrate in minutes, get cryptographic proof of consent, and can demonstrate this proof to partners, auditors, and customers.
+Think of it as "compliance infrastructure as code" — developers install the SDK, add a wallet seed to their `.env`, and run compliance checks in their CI/CD pipeline. The dashboard updates automatically from the chain.
 
 ### Core Value Proposition
-- **For AI Startups:** Monetize training data with verifiable consent + pass regulatory audits
-- **For Data Marketplaces:** Reduce liability by verifying consent before purchasing datasets
-- **Network Effect:** More startups using Tracebase = more verified datasets = more valuable for marketplaces
+- **For AI Startups:** Run compliance checks in their own pipeline, get blockchain-verified proof without exposing data to any third party
+- **For Data Marketplaces:** Verify dataset compliance by reading proofs directly from the blockchain — no trust required
+- **Data Sovereignty:** Raw data never leaves the customer's firewall. Only ZK-proofs are submitted to the chain.
+- **Network Effect:** More companies using Tracebase SDK = more verified datasets on-chain = more valuable compliance network
 
 ---
 
@@ -125,87 +127,148 @@ Midnight's architecture is uniquely suited for compliance verification:
 
 ## 4. Functional Requirements
 
-### 4.1 Consent Collection (SDK)
+### 4.1 The Headless SDK ("The Agent")
 
-#### 4.1.1 JavaScript SDK - Core Functionality
-**FR-1:** The system MUST provide a JavaScript SDK that can be loaded via CDN script tag:
+#### 4.1.1 SDK Package - Core Architecture
+**FR-1:** The system MUST provide an NPM package installable via:
+```bash
+npm install @tracebase/compliance-sdk
+```
+
+**FR-2:** The SDK MUST support initialization that automatically manages local infrastructure:
+```javascript
+import { Tracebase } from '@tracebase/compliance-sdk';
+
+const tb = await Tracebase.init({
+  // Headless wallet - seed from env var, no browser wallet needed
+  seed: process.env.MIDNIGHT_SEED,
+  network: 'testnet', // or 'mainnet'
+  // Proof server management
+  proofServer: {
+    mode: 'docker', // 'docker' | 'binary' | 'external'
+    port: 6300,
+    autoStart: true // SDK manages lifecycle
+  }
+});
+```
+
+**FR-2a:** On `init()`, the SDK MUST:
+1. Check for Docker availability (if mode='docker')
+2. Pull and start the `midnightnetwork/proof-server` container on the configured port
+3. Build a headless wallet from the seed phrase using `@midnight-ntwrk/wallet`
+4. Connect to the Midnight network (testnet or mainnet)
+5. Load the compiled ComplianceRegistry contract artifacts (bundled in SDK)
+
+**FR-2b:** The SDK MUST support an alternative `binary` mode that spawns the proof server as a background process (extracted from SDK package), for environments where Docker is unavailable.
+
+**FR-3:** The SDK MUST provide a `verifyData()` method for the primary compliance workflow:
+```javascript
+const result = await tb.verifyData({
+  datasetPath: './data/training-set.csv',
+  checks: ['pii_scan', 'bias_detection', 'lineage_tracking'],
+  threshold: 0.8, // compliance threshold
+  metadata: { purpose: 'ml_training', retention: '2_years' }
+});
+// Returns:
+// {
+//   datasetHash: 'sha256...',
+//   status: 'verified', // or 'failed'
+//   blockchainTxId: 'midnight-tx-...',
+//   proofHash: '0x...',
+//   timestamp: 'ISO-8601',
+//   checks: { pii_scan: 'pass', bias_detection: 'pass', lineage: 'tracked' }
+// }
+```
+
+**FR-3a:** The `verifyData()` workflow MUST:
+1. **Ingest** — Read the customer's local file/dataset
+2. **Compute** — Run compliance checks locally (PII scan, bias detection) to generate the "Witness" (private input)
+3. **Connect** — Connect to the local Proof Server (started during init)
+4. **Prove** — Call the ComplianceRegistry contract function, letting the Proof Server generate the ZKP
+5. **Submit** — Sign and broadcast the transaction via the headless wallet
+
+**FR-4:** The SDK MUST also provide consent-specific methods for backward compatibility:
+```javascript
+// Record consent (generates proof and anchors to chain)
+const consent = await tb.recordConsent({
+  userId: 'user-123',
+  purposes: ['ml_training', 'analytics'],
+  dataTypes: ['chat_messages'],
+  retentionPeriod: '2_years'
+});
+// Returns: { consentId, proofHash, blockchainTxId, timestamp, status }
+
+// Revoke consent
+await tb.revokeConsent(consentId, 'user_request');
+
+// Batch revoke (CCPA Right to Delete)
+await tb.revokeUserConsents(userId, 'account_deletion');
+```
+
+**FR-5:** The SDK MUST handle proof server lifecycle gracefully:
+- Auto-start on `init()`, auto-stop on `shutdown()`
+- Health checks with retry logic
+- Graceful degradation if proof server is unavailable (queue operations)
+- Cleanup Docker containers on process exit
+
+**FR-6:** The SDK MUST expose a `shutdown()` method that stops the proof server and closes connections:
+```javascript
+await tb.shutdown(); // Stops proof server container, closes wallet
+```
+
+#### 4.1.2 Headless Wallet Implementation
+
+**FR-7:** The SDK MUST implement a headless wallet for server-to-server signing:
+```javascript
+// Wallet is built from seed phrase stored in environment variables
+// No browser wallet, no MetaMask, no user interaction needed
+import { WalletBuilder } from '@midnight-ntwrk/wallet';
+const wallet = await WalletBuilder.buildFromSeed(
+  process.env.MIDNIGHT_SEED,
+  httpProvider
+);
+```
+
+**FR-8:** The headless wallet MUST:
+- Support Midnight transaction signing without user interaction
+- Read seed phrase from environment variables (never hardcoded)
+- Support both testnet and mainnet configurations
+- Handle nonce management automatically
+- Support concurrent transaction submission with proper sequencing
+
+**FR-9:** The SDK MUST provide wallet utilities:
+```javascript
+// Check wallet balance
+const balance = await tb.getBalance();
+
+// Get wallet address (for dashboard registration)
+const address = tb.getAddress();
+```
+
+#### 4.1.3 Pre-Built Consent Modal (Optional Browser Component)
+
+**FR-10:** For web-facing consent collection, the SDK MUST also provide an optional browser-compatible consent modal via a separate entry point:
 ```html
-<script src="https://cdn.tracebase.io/v1/tracebase.min.js"></script>
+<script src="https://cdn.tracebase.io/v1/tracebase-modal.min.js"></script>
 ```
 
-**FR-2:** The SDK MUST support initialization with API key:
-```javascript
-Tracebase.init({
-  apiKey: 'tb_live_...',
-  environment: 'production' // or 'test'
-})
-```
-
-**FR-3:** The SDK MUST provide a `recordConsent()` method that accepts:
-- `userId` (string, required) - company-provided user identifier
-- `purposes` (array of strings, required) - e.g., `['ml_training', 'analytics', 'product_improvement']`
-- `dataTypes` (array of strings, required) - e.g., `['chat_messages', 'voice_recordings', 'user_profile']`
-- `retentionPeriod` (string, optional) - e.g., `'2_years'`, `'5_years'`, `'indefinite'`
-- `metadata` (object, optional) - custom key-value pairs
-
-**FR-4:** The `recordConsent()` method MUST return a promise that resolves with:
-```javascript
-{
-  consentId: 'uuid-v4',
-  proofUrl: 'https://tracebase.io/proof/{consentId}',
-  timestamp: 'ISO-8601 timestamp',
-  status: 'pending_anchor' // or 'anchored'
-}
-```
-
-**FR-5:** The SDK MUST queue consent events locally (IndexedDB for web) if backend is unreachable, and auto-retry with exponential backoff (1s, 2s, 4s, 8s, 16s max). Maximum queue size: 100 events.
-
-**FR-6:** The SDK MUST handle offline scenarios gracefully and not block the main thread or user experience.
-
-#### 4.1.2 Pre-Built Consent Modal
-
-**FR-7:** The SDK MUST provide a pre-built consent modal via `Tracebase.showModal()` that:
-- Displays company name and logo (configured in dashboard)
-- Shows clear description of data collection purposes
-- Presents granular checkboxes for each purpose (users can opt-in/out individually)
-- Shows data types being collected
-- Displays retention period
-- Includes "Do Not Sell My Personal Information" toggle (CCPA requirement)
-- Has clear "Accept" and "Decline" buttons
-- Shows "Verified by Tracebase" badge with blockchain icon
-
-**FR-8:** The modal MUST be customizable via configuration:
-```javascript
-Tracebase.showModal({
-  policyId: 'policy-uuid',
-  onAccept: (consent) => { /* callback */ },
-  onDecline: () => { /* callback */ },
-  theme: 'light' // or 'dark'
-})
-```
-
-**FR-9:** The modal UI MUST be CCPA and FTC compliant:
+**FR-11:** The modal MUST be CCPA and FTC compliant:
 - Clear, conspicuous text (minimum 12px font)
 - No dark patterns (equal visual weight for Accept/Decline)
-- Plain language (no legal jargon in primary text)
-- Specific purposes listed (not generic "we collect data")
+- "Do Not Sell My Personal Information" toggle
+- Granular purpose checkboxes
+- "Verified by Tracebase" badge with blockchain icon
 
-**FR-10:** The modal MUST be responsive and work on mobile devices (320px min width).
+**FR-12:** The modal collects consent choices client-side and sends them to the customer's backend, which uses the SDK Agent to generate the proof and submit to chain.
 
-#### 4.1.3 Revocation
+#### 4.1.4 Revocation
 
-**FR-11:** The SDK MUST provide a `revokeConsent()` method:
+**FR-13:** Revocation MUST generate a blockchain-anchored revocation record via the SDK:
 ```javascript
-Tracebase.revokeConsent(consentId, reason)
+await tb.revokeConsent(consentId, 'user_request');
 ```
 
-**FR-12:** The `revokeConsent()` method MUST accept:
-- `consentId` (string, required)
-- `reason` (string, optional) - e.g., "user_request", "account_deletion"
-
-**FR-13:** Revocation MUST update the consent status to "revoked" and create a blockchain-anchored revocation record.
-
-**FR-14:** The system MUST support batch revocation via `revokeUserConsents(userId)` - revokes all consents for a given user (for account deletion scenarios).
+**FR-14:** The system MUST support batch revocation via `revokeUserConsents(userId)` — revokes all consents for a given user (CCPA "Right to Delete").
 
 ### 4.2 Backend API
 
@@ -417,116 +480,224 @@ Authorization: Bearer tb_live_sk_...
 }
 ```
 
-**FR-29:** `GET /api/v1/verify/:consent_id` - Verify single consent (with real on-chain proof)
+**FR-29:** `GET /api/v1/verify/:consent_id` - Verify single consent (reads from chain via indexer)
 - **Auth:** Public (no auth required)
-- **Behavior:** For anchored consents, the backend calls the hosted proof server to verify the Merkle proof against the on-chain root hash. This is real blockchain verification, not a database lookup.
+- **Behavior:** The backend queries the Midnight Indexer for the on-chain proof status. This reads directly from the blockchain's Public State — not a database lookup.
 - **Response:** 200 OK
 ```json
 {
   "valid": true,
   "consent_id": "uuid",
-  "user_id_hash": "sha256...",
-  "policy_version": "v1.0",
-  "purposes": ["ml_training"],
-  "data_types": ["chat_messages"],
+  "dataset_hash": "sha256...",
+  "owner": "midnight-address...",
+  "compliance_type": "consent",
   "timestamp": "ISO-8601",
   "blockchain_proof": {
     "tx_id": "midnight-tx-12345",
     "block_number": 123456,
     "merkle_root": "sha256...",
-    "merkle_proof": ["hash1", "hash2", ...],
     "on_chain": true
   },
   "revoked": false
 }
 ```
 
-### 4.3 Blockchain Integration (Midnight) — Hosted Proof Server Architecture
+### 4.3 Blockchain Integration (Midnight) — SDK-Managed Local Proof Architecture
 
-> **Architecture Decision:** The proof server and blockchain infrastructure are hosted by Tracebase as a managed service. Companies do NOT run their own proof servers, Midnight nodes, or Docker containers. They integrate exclusively via the SDK and dashboard. This is a SaaS model — Tracebase owns and operates all blockchain infrastructure.
+> **Architecture Decision (v3.0):** The proof server runs **locally on the customer's infrastructure**, managed automatically by the SDK. Data never leaves the customer's environment — only ZK-proofs are submitted to the Midnight blockchain. The Tracebase Dashboard reads proof status from the chain via an indexer. This ensures complete data sovereignty.
 
-#### 4.3.1 Hosted Proof Server
+#### 4.3.1 Smart Contract: ComplianceRegistry
 
-**FR-30:** The system MUST provide a Tracebase-hosted proof server (`proof.tracebase.io`) that handles all ZK-proof generation, blockchain anchoring, and on-chain verification. Companies MUST NOT be required to run Docker containers, Midnight nodes, or any blockchain infrastructure.
+**FR-30:** The system MUST provide a `ComplianceRegistry.compact` smart contract deployed to Midnight that defines:
 
-**FR-30a:** The hosted proof server MUST expose the following internal services:
-- **Batch Anchoring Worker** — Collects pending consents every 15 minutes, builds Merkle trees, anchors root hashes to Midnight blockchain
-- **On-Chain Verification** — Verifies Merkle proofs against anchored root hashes on-chain (not just database lookup)
-- **Proof Generation** — Generates ZK-proofs for selective disclosure queries (Phase 2+)
-
-**FR-30b:** The SDK MUST connect to the hosted proof server for real-time verification:
+**Public State (Ledger):**
 ```
-SDK → api.tracebase.io/v1/verify/{consent_id}
-                ↓
-    Tracebase Backend → proof.tracebase.io (internal)
-                ↓
-    Midnight Blockchain (on-chain Merkle root verification)
-                ↓
-    Returns: {verified: true, blockchain_tx_id, merkle_proof, on_chain: true}
+Map<DatasetHash, {
+  owner: Address,
+  status: Boolean,
+  timestamp: Uint64,
+  complianceType: String  // 'consent', 'pii_scan', 'bias_check', 'lineage'
+}>
 ```
 
-**FR-30c:** The dashboard "Verify on Blockchain" button MUST call the same hosted proof endpoint, providing real on-chain verification — not just a database lookup.
+**Private State (Witness):**
+- Raw dataset hash, scan results, PII scores, bias metrics
+- These inputs stay on the customer's machine — never submitted to chain
 
-#### 4.3.2 Batch Anchoring
+**Circuit Logic:**
+```compact
+export circuit verifyDataset(scanResult: Private<u64>, threshold: Private<u64>) {
+  // Verify private compliance data meets threshold
+  // without revealing the actual scores
+  if (scanResult >= threshold) {
+    ledger.update(datasetHash, { status: true, timestamp: now() })
+  }
+}
 
-**FR-31:** Consent anchoring MUST use **batch processing** (every 15 minutes) to minimize blockchain costs:
-- Collect all pending consents in batch window
-- Create Merkle tree of consent hashes
-- Anchor Merkle root to Midnight via the hosted proof server
-- Store Merkle proof path for each consent
+export circuit anchorConsent(consentHash: Private<bytes32>) {
+  // Anchor consent proof hash to public state
+  ledger.update(consentHash, { status: true, timestamp: now() })
+}
 
-**FR-32:** During development (before Midnight integration), the system MUST use **mock blockchain responses** via factory pattern:
-- Generate fake transaction IDs
-- Return fake blockchain proofs
-- Flag as "simulated" in database
-- Toggle via `USE_MOCK_BLOCKCHAIN` environment variable
+export circuit anchorBatch(merkleRoot: Private<bytes32>, batchSize: Private<u64>) {
+  // Anchor Merkle root of batch to public state
+  ledger.update(merkleRoot, { status: true, timestamp: now() })
+}
+```
 
-**FR-33:** The system MUST migrate all existing mock proofs to real Midnight blockchain:
-- Run migration script to re-anchor all consents
-- Update blockchain_tx_id fields
-- Mark migration status
+**FR-30a:** The compiled contract artifacts (`.zkir`, proving keys) MUST be bundled inside the SDK package so customers don't need to compile contracts.
 
-#### 4.3.3 On-Chain Verification (Real Blockchain Proof)
+#### 4.3.2 SDK-Managed Local Proof Server
 
-**FR-34:** The `GET /api/v1/verify/{consent_id}` endpoint MUST perform **real on-chain verification** when the consent is anchored:
-1. Look up the consent record and its Merkle proof path from the database
-2. Call the hosted proof server to verify the Merkle proof against the on-chain root hash
-3. Return the verification result with `on_chain: true` flag
-4. If the consent is `pending_anchor`, return `{valid: true, status: "pending_anchor", on_chain: false}`
+**FR-31:** The SDK MUST automatically manage a local proof server:
 
-**FR-34a:** The system MUST store in database:
-- `proof_hash` - SHA-256 of consent JSON
-- `blockchain_tx_id` - Midnight transaction ID
-- `merkle_proof` - JSON array of hashes for Merkle proof path
-- `merkle_root` - Root hash anchored to blockchain
-- `block_number` - Midnight block number
-- `anchored_at` - timestamp of blockchain confirmation
+```
+Customer's Infrastructure (Behind Firewall)
+─────────────────────────────────────────────
+┌─────────────────────────────────────────────┐
+│  Customer's CI/CD Pipeline or Server         │
+│                                              │
+│  const tb = await Tracebase.init({           │
+│    seed: process.env.MIDNIGHT_SEED           │
+│  });                                         │
+│                                              │
+│  ┌────────────────────────────────────────┐  │
+│  │  SDK "Agent"                           │  │
+│  │  - Reads local data                    │  │
+│  │  - Runs compliance checks              │  │
+│  │  - Manages proof server lifecycle      │  │
+│  │  - Signs transactions (headless wallet)│  │
+│  └──────────────┬─────────────────────────┘  │
+│                 │                             │
+│  ┌──────────────▼─────────────────────────┐  │
+│  │  Local Proof Server (Docker/Binary)    │  │
+│  │  - Generates ZK proofs                 │  │
+│  │  - Port 6300 (localhost only)          │  │
+│  │  - Auto-started by SDK                 │  │
+│  └──────────────┬─────────────────────────┘  │
+│                 │ Only ZK proofs leave        │
+└─────────────────┼────────────────────────────┘
+                  │
+                  ▼
+         Midnight Blockchain
+         (Public State only)
+                  │
+                  ▼
+         Tracebase Dashboard
+         (Reads from Indexer)
+```
 
-**FR-35:** The system MUST handle blockchain failures gracefully:
-- If Midnight is down, queue consents for anchoring
-- Retry failed anchors every 30 minutes for up to 24 hours
-- Alert admin if anchoring fails >1 hour
-- Consent status remains "pending_anchor" until successful
+**FR-31a:** The SDK MUST support two proof server modes:
+1. **Docker mode** (default): Uses `dockerode` or `child_process` to pull and run `midnightnetwork/proof-server` container
+2. **Binary mode**: Extracts and spawns proof server binary bundled in the SDK package
 
-**FR-36:** Revocations MUST also be blockchain-anchored (same batch process as consents).
+**FR-31b:** The proof server MUST only listen on `localhost` — never exposed to the network.
 
-### 4.4 Dashboard
+#### 4.3.3 Batch Anchoring (SDK-Side)
 
-#### 4.4.1 Authentication & User Management
+**FR-32:** The SDK MUST support batch anchoring to minimize blockchain costs:
+```javascript
+// Batch mode: collect multiple operations, anchor once
+const batch = tb.createBatch();
+batch.addConsent({ userId: 'user1', purposes: ['ml_training'], ... });
+batch.addConsent({ userId: 'user2', purposes: ['analytics'], ... });
+batch.addDatasetVerification({ datasetPath: './data.csv', checks: ['pii_scan'] });
 
-**FR-37:** Dashboard MUST use Supabase Auth with email/password authentication.
+const result = await batch.submit();
+// Builds Merkle tree locally, anchors root to chain in single tx
+// Returns individual proofs for each item
+```
 
-**FR-38:** Dashboard MUST support user signup with email verification.
+**FR-33:** During development, the SDK MUST support a mock mode:
+```javascript
+const tb = await Tracebase.init({
+  seed: process.env.MIDNIGHT_SEED,
+  mock: true // No real blockchain, no proof server needed
+});
+```
 
-**FR-39:** Dashboard MUST support password reset via email.
+**FR-34:** Mock mode MUST generate deterministic fake transaction IDs, return simulated proofs, and flag results as `simulated: true`.
 
-**FR-40:** Dashboard MUST have role-based access control:
-- **Admin** - full access (create policies, view all data, manage API keys)
-- **Compliance** - view consents, export reports, no policy creation
-- **Developer** - view API keys, test data only
+#### 4.3.4 On-Chain Verification
+
+**FR-35:** Verification reads directly from the blockchain via the indexer:
+1. The Dashboard queries the indexer (GraphQL) for the Public State of ComplianceRegistry
+2. The indexer watches the smart contract for state changes
+3. Verification is reading on-chain data — not a database lookup
+
+**FR-35a:** The SDK MUST also provide local verification:
+```javascript
+// Verify a proof locally (no network needed if you have the proof data)
+const isValid = await tb.verifyProof({
+  proofHash: '0x...',
+  merkleProof: ['hash1', 'hash2'],
+  merkleRoot: '0x...'
+});
+```
+
+**FR-36:** The system MUST handle blockchain failures gracefully:
+- If Midnight is down, the SDK queues operations locally
+- Retry with exponential backoff (30s, 1m, 5m, 15m, 1h)
+- Operations remain "pending" until successfully submitted
+- The SDK emits events for monitoring: `tb.on('anchorFailed', handler)`
+
+**FR-37:** Revocations MUST also generate blockchain-anchored proofs via the SDK.
+
+### 4.4 Dashboard & Indexer
+
+> **Architecture Note:** The Dashboard reads compliance status from the Midnight blockchain via an indexer. It never receives raw data from customers — it only sees the Public State (dataset hashes, compliance status, timestamps, owner addresses).
+
+#### 4.4.1 Indexer Setup
+
+**FR-38:** The system MUST run a Midnight Indexer that watches the ComplianceRegistry smart contract:
+- Subscribe to contract state changes
+- Index all dataset verification events
+- Provide a GraphQL API for the dashboard to query
+- Support real-time updates via subscriptions
+
+**FR-38a:** The indexer data model:
+```graphql
+type DatasetVerification {
+  datasetHash: String!
+  owner: String!       # Midnight wallet address
+  status: Boolean!     # Verified or not
+  complianceType: String!  # 'consent', 'pii_scan', 'bias_check'
+  timestamp: DateTime!
+  transactionId: String!
+  blockNumber: Int!
+}
+```
+
+#### 4.4.2 Authentication & User Management
+
+**FR-39:** Dashboard MUST use Supabase Auth with email/password authentication.
+
+**FR-40:** Dashboard MUST support user signup with email verification.
+
+**FR-41:** Dashboard MUST support password reset via email.
+
+**FR-42:** Dashboard MUST have role-based access control:
+- **Admin** - full access (view all data, manage settings)
+- **Compliance** - view verifications, export reports
+- **Developer** - view integration docs, test data only
 - **Viewer** - read-only analytics
 
 (Note: MVP only implements Admin role; others in post-MVP)
+
+#### 4.4.3 Data Source: Chain, Not Database
+
+**FR-42a:** The Dashboard MUST query the Indexer (GraphQL) for all compliance data — NOT a traditional database:
+```
+Dashboard (React) → GraphQL Query → Indexer → Midnight Blockchain
+```
+
+**FR-42b:** The Dashboard displays:
+- Dataset ID (Hash)
+- Owner (wallet address, linked to company during registration)
+- Compliance Status (Verified / Failed)
+- Compliance Type (consent, pii_scan, bias_check, lineage)
+- Timestamp
+- Transaction ID (link to Midnight explorer)
 
 #### 4.4.2 Dashboard Pages - MVP
 
@@ -605,7 +776,7 @@ https://tracebase.io/proof/{consent_id}
 - QR code of proof URL (for easy sharing)
 - "Download Proof Certificate" button (PDF)
 
-**FR-51a:** The "Verify on Blockchain" button MUST perform real on-chain verification by calling the hosted proof server (via `GET /api/v1/verify/{consent_id}`), not just a database lookup. The result MUST clearly indicate whether verification was performed on-chain (`on_chain: true`) or is pending anchor.
+**FR-51a:** The "Verify on Blockchain" button MUST perform real on-chain verification by querying the indexer for the Public State of the ComplianceRegistry contract. The result MUST clearly indicate whether the proof exists on-chain (`on_chain: true`) or is pending submission.
 
 **FR-52:** Proof page MUST show revocation status if consent was revoked:
 - ❌ "Revoked" badge
@@ -896,97 +1067,128 @@ CREATE TABLE api_keys (
 
 ### 7.1 Tech Stack
 
-**TC-1:** **Backend:** FastAPI (Python 3.11+)
-- Use async/await for all database and blockchain operations
-- Pydantic for request/response validation
-- Auto-generated OpenAPI docs at `/docs`
+| Component | Technology | Purpose |
+|-----------|------------|---------|
+| Smart Contract | Compact (Midnight) | Defines privacy rules and public compliance registry |
+| SDK (Agent) | Node.js / TypeScript | Runs in customer pipeline. Orchestrates local proof server and headless wallet |
+| Prover | Docker (managed by SDK) | Generates ZK proofs locally on customer infrastructure |
+| Signer | Midnight Wallet SDK | Headless signing of transactions using env var seed phrase |
+| Dashboard | Next.js/React + Indexer | Displays verification status read from the blockchain |
+| Indexer | Midnight Indexer (GraphQL) | Watches ComplianceRegistry contract, provides dashboard data |
+| Backend API | FastAPI (Python 3.11+) | Dashboard API, company registration, indexer proxy |
+| Database | Supabase (PostgreSQL) | Company accounts, dashboard auth, API keys (NOT compliance data) |
 
-**TC-2:** **Database:** Supabase (PostgreSQL)
-- Use Supabase Auth for dashboard authentication
-- Use Supabase client libraries for database access
-- Enable Row Level Security (RLS) for multi-tenancy
+**TC-1:** **SDK ("The Agent"):** Node.js / TypeScript
+- Main deliverable — the NPM package customers install
+- Uses `dockerode` for proof server management
+- Uses `@midnight-ntwrk/wallet` for headless signing
+- Bundles compiled contract artifacts (.zkir, proving keys)
+- Targets Node.js 18+ (server-side, not browser)
 
-**TC-3:** **Frontend:** React 18 + Vite + Tailwind CSS
+**TC-2:** **Smart Contract:** Compact (Midnight)
+- `ComplianceRegistry.compact` — defines circuit logic for dataset verification
+- Compiled with `compactc` to generate ZK artifacts
+- Deployed to Midnight testnet (MVP) then mainnet
+
+**TC-3:** **Dashboard:** React 18 + Vite + Tailwind CSS
 - TypeScript for type safety
 - React Router for navigation
-- TanStack Query (React Query) for API state management
+- GraphQL client for Indexer queries (Apollo or urql)
 - Zustand for global state (user auth, company context)
+- Data source: Indexer (blockchain state), NOT backend database
 
-**TC-4:** **SDK:** TypeScript compiled to ES5
-- Rollup for bundling (better tree-shaking than Webpack)
-- Target: ES5 for maximum browser compatibility
-- Polyfills: None (keep bundle small, assume modern browsers)
+**TC-4:** **Backend API:** FastAPI (Python 3.11+)
+- Lighter role than before — primarily serves dashboard
+- Company registration, API key management, dashboard auth
+- Proxies indexer queries for the dashboard
+- Auto-generated OpenAPI docs at `/docs`
 
-**TC-5:** **Hosting:** Railway
-- Deploy backend + frontend in single monorepo
-- Use Railway's PostgreSQL addon (or connect to Supabase)
+**TC-5:** **Database:** Supabase (PostgreSQL)
+- Stores: company accounts, dashboard users, API keys, settings
+- Does NOT store compliance data (that lives on-chain)
+- Use Supabase Auth for dashboard authentication
+
+**TC-6:** **Hosting:** Railway
+- Deploy dashboard backend + frontend
+- Indexer runs as a separate service
 - Environment variables for secrets
 
-**TC-6:** **CDN:** Cloudflare
-- Host SDK bundle on Cloudflare CDN
-- Automatic minification and compression
-- Global distribution for low latency
-
 **TC-7:** **Blockchain:** Midnight (testnet for MVP)
-- Use Midnight Python SDK
-- Store private keys in environment variables (not in database)
-- Use testnet tokens for development (zero cost)
+- Customer wallets funded via Midnight faucet (testnet)
+- Private keys stored in customer's environment variables
+- DUST/NIGHT dual-token model for predictable costs
 
 ### 7.2 Architecture Decisions
 
 **TC-8:** **Monorepo structure:**
 ```
 /tracebase
-  /backend          # FastAPI application
-  /frontend         # React dashboard
-  /sdk              # TypeScript SDK
-  /contracts        # Midnight smart contracts
-  /docs             # Documentation
-  /scripts          # Migration, deployment scripts
+  /backend          # FastAPI dashboard API + indexer proxy
+  /frontend         # React dashboard (reads from indexer)
+  /sdk              # TypeScript SDK "Agent" (the main deliverable)
+  /contracts        # Midnight smart contracts (ComplianceRegistry.compact)
+  /docs             # Documentation + integration guides
+  /scripts          # Deployment, testing scripts
 ```
 
-**TC-9:** **Batch anchoring implementation:**
-- Cron job runs every 15 minutes
-- Fetch all consents with `status='pending_anchor'`
-- Build Merkle tree (use `merkletools` Python library)
-- Anchor root hash to Midnight
-- Update all consents with `blockchain_tx_id` and `merkle_proof`
+**TC-9:** **SDK-side batch anchoring:**
+- SDK provides `createBatch()` API for customers
+- Builds Merkle tree locally (TypeScript implementation)
+- Anchors root hash to Midnight in single transaction
+- Returns individual Merkle proofs for each item in batch
+- Customers can also use auto-batch mode: SDK collects operations and submits periodically
 
-**TC-10:** **Offline SDK queue:**
-- Use IndexedDB for web (via `idb` library)
-- Store failed requests with retry count
-- Background sync when connection restored
-- Clear queue after successful sync or 100 items reached
+**TC-10:** **SDK operation queue:**
+- Queue operations locally when blockchain is unreachable
+- Persist queue to filesystem (Node.js) for crash recovery
+- Auto-retry with exponential backoff
+- Emit events for monitoring (`tb.on('queueDrained', handler)`)
 
-**TC-11:** **API versioning:**
-- All endpoints prefixed with `/api/v1/`
-- Version in URL path (not header)
-- Never break v1 API; create v2 when needed
+**TC-11:** **Dashboard data flow:**
+```
+Indexer (GraphQL) ← Midnight Blockchain ← SDK (customer-side)
+       ↓
+Dashboard (React) queries Indexer for Public State
+       ↓
+Shows: Dataset Hash, Owner, Status, Timestamp, Tx ID
+```
+
+**TC-12:** **API versioning:**
+- Dashboard API endpoints prefixed with `/api/v1/`
+- SDK methods versioned via package semver
+- Never break public contract interface
 
 ### 7.3 Dependencies
 
-**Backend (Python):**
+**SDK "Agent" (TypeScript/Node.js) — the main deliverable:**
+- `@midnight-ntwrk/wallet` - Headless wallet (seed-based signing)
+- `@midnight-ntwrk/compact-runtime` - Contract interaction
+- `dockerode` - Docker proof server management
+- `merkletreejs` - Merkle tree construction
+- `ethers` (or `@midnight-ntwrk/providers`) - RPC/transaction utilities
+- Bundled: compiled contract artifacts (.zkir, proving keys)
+
+**Backend (Python) — dashboard API:**
 - `fastapi` - Web framework
 - `uvicorn` - ASGI server
-- `supabase` - Database client
+- `supabase` - Database client (company accounts, auth)
 - `pydantic` - Data validation
 - `python-jose` - JWT handling
 - `passlib` - Password hashing
-- `midnight-sdk` - Blockchain integration
-- `merkletools` - Merkle tree generation
+- `gql` - GraphQL client (for indexer queries)
 
-**Frontend (React):**
+**Frontend (React) — dashboard:**
 - `react` + `react-dom`
 - `react-router-dom` - Routing
-- `@tanstack/react-query` - API state
+- `@apollo/client` (or `urql`) - GraphQL for indexer queries
 - `zustand` - Global state
 - `recharts` - Charts for analytics
 - `@supabase/supabase-js` - Supabase client
 - `tailwindcss` - Styling
 
-**SDK (TypeScript):**
-- `idb` - IndexedDB wrapper
-- No other dependencies (keep bundle small)
+**Contracts (Compact):**
+- `compactc` - Midnight Compact compiler
+- Contract source: `ComplianceRegistry.compact`
 
 ### 7.4 Testing Strategy
 
@@ -1105,61 +1307,78 @@ SECRET_KEY_PREFIX=tb_live_sk_
 
 ## 10. Implementation Timeline
 
-### Week 1: Backend + Infrastructure
-- Day 1-2: Setup FastAPI + Supabase + Railway deployment
-- Day 3-4: Implement consent API endpoints (FR-18 to FR-22)
-- Day 5: Implement policy API endpoints (FR-23 to FR-27)
-- Day 6: Implement verification API (FR-28, FR-29)
-- Day 7: Mock blockchain integration + database migrations
+### Phase 1: Core Architecture & Smart Contract (Weeks 1-4)
+**Goal:** Define what you are proving and deploy the on-chain registry
 
-**Deliverable:** Fully functional API with mock blockchain (testable via Postman/Curl)
+- Week 1: Develop `ComplianceRegistry.compact` smart contract with public/private state design
+- Week 2: Implement circuit logic (verifyDataset, anchorConsent, anchorBatch)
+- Week 3: Compile with `compactc`, generate ZK artifacts (.zkir, proving keys)
+- Week 4: Deploy to Midnight testnet, end-to-end contract testing
 
-### Week 2: SDK + Consent Collection
-- Day 1-2: Build TypeScript SDK core (FR-1 to FR-6)
-- Day 3-4: Build pre-built consent modal (FR-7 to FR-10)
-- Day 5: Implement offline queue + retry logic (FR-5)
-- Day 6: SDK testing + CDN deployment
-- Day 7: Documentation + example integration
+**Deliverable:** Deployed ComplianceRegistry contract with verified circuit logic
 
-**Deliverable:** Working SDK that developers can integrate in <10 minutes
+### Phase 2: The Headless SDK Development (Weeks 5-8)
+**Goal:** Build the NPM package (`@tracebase/compliance-sdk`) — the customer-installed Agent
 
-### Week 3: Dashboard + Verification Features
-- Day 1-2: Dashboard authentication + API keys page (FR-37 to FR-41)
-- Day 3: Policies page + create/edit forms (FR-42 to FR-43)
-- Day 4: Consents page + details view (FR-44 to FR-45)
-- Day 5: Basic analytics page (FR-46)
-- Day 6: Public proof pages (FR-50 to FR-54)
-- Day 7: Revocation API + UI (FR-11 to FR-14)
+- Week 5: SDK initialization — Docker proof server automation via `dockerode`, health checks, lifecycle management
+- Week 6: Headless wallet implementation — `@midnight-ntwrk/wallet` integration, seed-based signing, nonce management
+- Week 7: Core proving workflow — `verifyData()` pipeline (ingest, compute, prove, submit), consent methods, batch anchoring
+- Week 8: SDK testing, mock mode, error handling, NPM packaging, documentation
 
-**Deliverable:** Full dashboard + proof pages (complete product except real blockchain)
+**Deliverable:** Published `@tracebase/compliance-sdk` that customers can `npm install` and run in their pipeline
 
-### Week 4: Midnight Integration + Launch Prep
-- Day 1-2: Write + deploy Midnight smart contract
-- Day 3-4: Integrate real blockchain (replace mock)
-- Day 5: Migration script for existing consents
-- Day 6: End-to-end testing + bug fixes
-- Day 7: Documentation + launch prep
+### Phase 3: The Dashboard & Indexer (Weeks 9-10)
+**Goal:** Web UI showing compliance status from the blockchain — no raw data
 
-**Deliverable:** Production-ready MVP with real blockchain anchoring
+- Week 9: Set up Midnight Indexer watching ComplianceRegistry, build GraphQL API, connect React dashboard to indexer
+- Week 10: Dashboard pages (verification table, analytics, company settings), public proof pages reading from chain
+
+**Deliverable:** Dashboard showing real-time compliance status from blockchain
+
+### Phase 4: Customer Integration Experience (Weeks 11-12)
+**Goal:** Polish the end-to-end customer experience
+
+- Week 11: Create quickstart docs, example CI/CD configurations (GitHub Actions, Jenkins), integration guides
+- Week 12: Beta customer onboarding (3-5 companies), end-to-end testing, bug fixes, launch prep
+
+**Deliverable:** Production-ready Headless AI Compliance Suite with beta customers
+
+**Customer Integration Flow:**
+```bash
+# 1. Install
+npm install @tracebase/compliance-sdk
+
+# 2. Configure (.env)
+MIDNIGHT_SEED=your-wallet-seed-phrase
+
+# 3. Run in CI/CD (GitHub Actions example)
+- name: Verify Compliance
+  run: node run-compliance-check.js --input ./data/training-set.csv
+
+# Result: Proof submitted to chain, dashboard updates to green automatically
+```
 
 ---
 
 ## 11. Risks & Mitigation
 
-**Risk 1:** Midnight blockchain integration is more complex than expected
-- **Mitigation:** Mock blockchain in Week 1-2 allows product validation without blockchain dependency. Can extend mock if needed.
+**Risk 1:** Midnight proof server Docker management is unreliable across customer environments
+- **Mitigation:** SDK supports binary mode (embedded proof server) as fallback. Health checks with auto-restart. Comprehensive troubleshooting docs.
 
-**Risk 2:** No beta customers want to test during MVP build
-- **Mitigation:** Start customer outreach Week 1 (parallel to development). Show mockups/prototypes for early feedback.
+**Risk 2:** Customer environments lack Docker
+- **Mitigation:** Binary mode extracts proof server from SDK package. Also support "external" mode where customer points to their own proof server URL.
 
-**Risk 3:** CCPA compliance requirements are more complex than anticipated
-- **Mitigation:** Legal review of consent modal copy and API responses by compliance expert (Week 2). Budget 2-3 days for revisions.
+**Risk 3:** Headless wallet seed management is a security concern for customers
+- **Mitigation:** SDK documentation includes best practices (env vars, secret managers, key rotation). Support HSM integration in Phase 2.
 
-**Risk 4:** Verification API performance issues with large datasets (100k+ users)
-- **Mitigation:** Database indexing optimization. Implement pagination/chunking if needed. Load testing Week 3.
+**Risk 4:** Indexer latency causes stale dashboard data
+- **Mitigation:** GraphQL subscriptions for real-time updates. Dashboard shows "last synced" timestamp. SDK can also query chain directly for immediate verification.
 
 **Risk 5:** Blockchain anchoring costs are prohibitively expensive
-- **Mitigation:** Batching reduces costs 100x. If still too expensive, explore alternative chains or delay batches (every 1 hour vs 15 min).
+- **Mitigation:** Batching reduces costs 100x. SDK provides auto-batch mode (collect operations, submit periodically). DUST/NIGHT dual-token model helps predict costs.
+
+**Risk 6:** No beta customers want to test during MVP build
+- **Mitigation:** Start customer outreach Week 1 (parallel to development). The "data never leaves your infrastructure" pitch is compelling for security-conscious enterprises.
 
 ---
 
@@ -1410,10 +1629,11 @@ async def monitor_ai_act_changes():
 ### 12.6 Phased Implementation Roadmap
 
 **Phase 1: Foundation (Months 1-3, MVP Complete)**
-- Core consent collection + blockchain anchoring
-- CCPA compliance endpoints
-- Basic dashboard + API keys
-- Dataset verification API
+- ComplianceRegistry smart contract deployed to Midnight
+- Headless SDK ("The Agent") published to NPM
+- SDK-managed local proof server + headless wallet
+- Dashboard + Indexer reading compliance status from chain
+- Customer CI/CD integration guides
 - ✅ Production-ready with paying customers
 
 **Phase 2: Data Passport (Months 4-6)**

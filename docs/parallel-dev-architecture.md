@@ -1,991 +1,1155 @@
-# Parallel Development Architecture: dev1 (Blockchain) + dev2 (API/Frontend)
+# Parallel Development Architecture: Headless AI Compliance Suite
 
 ## Executive Summary
 
-This document defines the architecture and workflow enabling **dev1** and **dev2** to build Tracebase in parallel without merge conflicts, backtracking, or blocking each other. The key innovation is a **blockchain abstraction layer** with feature flags, allowing the system to ship with mock blockchain while dev1 completes Midnight integration.
+Tracebase is a **headless AI compliance suite**. Companies install an NPM SDK ("The Agent") that runs entirely behind their firewall, processes data locally, manages a local proof server via Docker, and submits only zero-knowledge proofs to the Midnight blockchain. The Tracebase Dashboard reads those proofs back from the chain through an indexer. **Data never leaves the customer's infrastructure.**
 
-**Core Principle:** "Ship fast with mocks, integrate blockchain incrementally."
+This document defines the architecture and workflow enabling **dev1** (Smart Contract + SDK Agent) and **dev2** (Dashboard + Indexer + Backend API) to build in parallel. The abstraction boundary is no longer a Python interface inside the backend -- it is the **Midnight blockchain itself**. dev1 writes to the chain via the SDK; dev2 reads from the chain via the indexer.
 
----
-
-## Architecture: Module Boundaries
-
-### Clear Separation of Concerns
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        dev2 Territory                        │
-│  ┌────────────────────────────────────────────────────────┐ │
-│  │              Frontend Dashboard (React)                 │ │
-│  │    - Pages (Consents, Policies, Analytics)             │ │
-│  │    - Components (Table, Modal, Forms)                  │ │
-│  │    - Auth (Supabase)                                   │ │
-│  └────────────────────────────────────────────────────────┘ │
-│                              ▲                               │
-│                              │ REST API                      │
-│                              ▼                               │
-│  ┌────────────────────────────────────────────────────────┐ │
-│  │           Backend API (FastAPI)                        │ │
-│  │    Endpoints:                                          │ │
-│  │    - /api/v1/consent (POST, GET, DELETE, LIST)        │ │
-│  │    - /api/v1/policies (CRUD)                          │ │
-│  │    - /api/v1/verify/dataset                           │ │
-│  │    - /api/v1/ccpa/* (Right to Delete, Right to Know) │ │
-│  │                                                        │ │
-│  │    Services:                                           │ │
-│  │    - consent_service.py (business logic)              │ │
-│  │    - policy_service.py                                │ │
-│  │    - ccpa_service.py                                  │ │
-│  └────────────────────────────────────────────────────────┘ │
-│                              ▲                               │
-│                              │                               │
-│                              ▼                               │
-│  ┌────────────────────────────────────────────────────────┐ │
-│  │        Database (Supabase PostgreSQL)                  │ │
-│  │    - consent_events                                    │ │
-│  │    - policies                                          │ │
-│  │    - companies                                         │ │
-│  │    - api_keys                                          │ │
-│  └────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────┘
-
-════════════════════════════════════════════════════════════════
-                   ABSTRACTION BOUNDARY
-                (BlockchainServiceInterface)
-════════════════════════════════════════════════════════════════
-
-┌─────────────────────────────────────────────────────────────┐
-│                        dev1 Territory                        │
-│  ┌────────────────────────────────────────────────────────┐ │
-│  │     Blockchain Service Implementations                 │ │
-│  │                                                        │ │
-│  │  ┌──────────────────────┐  ┌─────────────────────┐   │ │
-│  │  │ MockBlockchainService│  │MidnightBlockchainSvc│   │ │
-│  │  │  - generate_fake_tx  │  │  - real Midnight SDK│   │ │
-│  │  │  - instant response  │  │  - zk-SNARK proofs  │   │ │
-│  │  │  - deterministic IDs │  │  - batch anchoring  │   │ │
-│  │  └──────────────────────┘  └─────────────────────┘   │ │
-│  │            ▲                          ▲               │ │
-│  │            └──────────┬───────────────┘               │ │
-│  │                       │                               │ │
-│  │         BlockchainServiceInterface                    │ │
-│  │         - anchor_consent(proof_hash) -> tx_id        │ │
-│  │         - anchor_batch(proof_hashes) -> tx_id        │ │
-│  │         - verify_proof(proof) -> bool                │ │
-│  │         - get_transaction(tx_id) -> details          │ │
-│  └────────────────────────────────────────────────────────┘ │
-│                              ▲                               │
-│                              │                               │
-│  ┌────────────────────────────────────────────────────────┐ │
-│  │        Midnight Infrastructure (Tracebase-hosted)       │ │
-│  │    - Full node (non-block-producing)                  │ │
-│  │    - Hosted proof server (proof.tracebase.io)         │ │
-│  │    - Compact smart contracts                          │ │
-│  │    - Merkle tree service                              │ │
-│  └────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────┘
-```
+**Core Principle:** "The SDK is the blockchain interface. The chain is the contract between dev1 and dev2."
 
 ---
 
-## The Contract: BlockchainServiceInterface
+## Architecture Diagram
 
-This is the **sacred interface** that both devs must respect. Once defined, dev1 and dev2 can work independently.
-
-### Interface Definition
-
-```python
-# backend/app/services/blockchain_interface.py
-
-from abc import ABC, abstractmethod
-from typing import List, Dict, Optional
-from datetime import datetime
-
-class BlockchainServiceInterface(ABC):
-    """
-    Abstract interface for blockchain operations.
-
-    dev2 depends on this interface.
-    dev1 implements MidnightBlockchainService conforming to this interface.
-    MockBlockchainService provides instant implementation for dev2 testing.
-    """
-
-    @abstractmethod
-    async def anchor_consent(
-        self,
-        proof_hash: str,
-        consent_id: str
-    ) -> Dict[str, any]:
-        """
-        Anchor a single consent proof to blockchain.
-
-        Args:
-            proof_hash: SHA-256 hash of consent JSON
-            consent_id: UUID of consent record
-
-        Returns:
-            {
-                "blockchain_tx_id": str,
-                "status": "pending_anchor" | "anchored",
-                "anchored_at": datetime | None,
-                "simulated": bool  # True if mock, False if real
-            }
-        """
-        pass
-
-    @abstractmethod
-    async def anchor_batch(
-        self,
-        proof_hashes: List[Dict[str, str]]  # [{"consent_id": "...", "proof_hash": "..."}]
-    ) -> Dict[str, any]:
-        """
-        Anchor batch of consents using Merkle tree.
-
-        Args:
-            proof_hashes: List of consent IDs and their proof hashes
-
-        Returns:
-            {
-                "blockchain_tx_id": str,
-                "merkle_root": str,
-                "batch_size": int,
-                "anchored_at": datetime,
-                "proofs": [
-                    {
-                        "consent_id": str,
-                        "merkle_proof": List[str],  # Path from leaf to root
-                        "leaf_index": int
-                    }
-                ],
-                "simulated": bool
-            }
-        """
-        pass
-
-    @abstractmethod
-    async def verify_proof(
-        self,
-        proof_hash: str,
-        merkle_proof: List[str],
-        merkle_root: str
-    ) -> bool:
-        """
-        Verify that a consent proof is included in blockchain.
-
-        Args:
-            proof_hash: SHA-256 of consent
-            merkle_proof: Path from leaf to root
-            merkle_root: Root hash anchored on-chain
-
-        Returns:
-            True if proof is valid, False otherwise
-        """
-        pass
-
-    @abstractmethod
-    async def get_transaction(
-        self,
-        tx_id: str
-    ) -> Optional[Dict[str, any]]:
-        """
-        Retrieve blockchain transaction details.
-
-        Args:
-            tx_id: Blockchain transaction ID
-
-        Returns:
-            {
-                "tx_id": str,
-                "block_number": int,
-                "timestamp": datetime,
-                "status": "confirmed" | "pending" | "failed",
-                "merkle_root": str,
-                "simulated": bool
-            } or None if not found
-        """
-        pass
-
-    @abstractmethod
-    def generate_proof_hash(self, consent_data: Dict) -> str:
-        """
-        Generate deterministic SHA-256 hash of consent data.
-
-        Args:
-            consent_data: Consent record as dict
-
-        Returns:
-            Hex-encoded SHA-256 hash (64 characters, lowercase)
-        """
-        pass
+```
++-------------------------------------------------------------+
+|                        dev1 Territory                        |
+|  +--------------------------------------------------------+  |
+|  |     Smart Contract (ComplianceRegistry.compact)         |  |
+|  |     - Public State: compliance registry                 |  |
+|  |     - Circuit logic: verifyDataset, anchorConsent       |  |
+|  +--------------------------------------------------------+  |
+|  +--------------------------------------------------------+  |
+|  |     SDK "Agent" (@tracebase/compliance-sdk)             |  |
+|  |     - Proof server management (Docker)                  |  |
+|  |     - Headless wallet (seed-based signing)              |  |
+|  |     - verifyData(), recordConsent(), batch operations   |  |
+|  |     - Merkle tree, hashing, proof generation            |  |
+|  |     - Mock mode for dev/testing                         |  |
+|  +--------------------------------------------------------+  |
+|                              |                                |
+|                     Submits ZK proofs only                     |
+|                              v                                |
+|  =================== MIDNIGHT BLOCKCHAIN ===================  |
+|                              |                                |
+|                     Indexer reads state                        |
+|                              v                                |
+|                        dev2 Territory                         |
+|  +--------------------------------------------------------+  |
+|  |     Indexer (GraphQL) -> watches contract state          |  |
+|  +--------------------------------------------------------+  |
+|  +--------------------------------------------------------+  |
+|  |     Dashboard (React + GraphQL client)                  |  |
+|  |     - Verification table (reads from indexer)           |  |
+|  |     - Analytics (aggregates from chain)                 |  |
+|  |     - Company settings, onboarding                      |  |
+|  +--------------------------------------------------------+  |
+|  +--------------------------------------------------------+  |
+|  |     Backend API (FastAPI - lightweight)                  |  |
+|  |     - Company auth, API keys                            |  |
+|  |     - Indexer proxy                                     |  |
+|  |     - Supabase (company accounts only)                  |  |
+|  +--------------------------------------------------------+  |
++-------------------------------------------------------------+
 ```
 
-### Feature Flag Configuration
+### How data flows
 
-```python
-# backend/app/core/config.py
-
-from pydantic_settings import BaseSettings
-
-class Settings(BaseSettings):
-    # Blockchain Mode Toggle
-    USE_MOCK_BLOCKCHAIN: bool = True  # Default: mock for development
-
-    # Midnight Configuration (only used if USE_MOCK_BLOCKCHAIN=false)
-    MIDNIGHT_NETWORK: str = "testnet"
-    MIDNIGHT_RPC_URL: str = "https://testnet-api.midnight.io/v1"
-    MIDNIGHT_PRIVATE_KEY: str = ""
-    MIDNIGHT_CHAIN_ID: int = 0
-    MIDNIGHT_CONTRACT_ADDRESS: str = "020066dafca426d8719107df899c77673c7c7e995ea0e16430abdf352e899b98c6b9"
-
-    # Batch Processing
-    BATCH_ANCHOR_INTERVAL_MINUTES: int = 15
-
-    class Config:
-        env_file = ".env"
-
-settings = Settings()
-```
-
-### Service Factory Pattern
-
-```python
-# backend/app/services/blockchain_factory.py
-
-from app.core.config import settings
-from app.services.blockchain_interface import BlockchainServiceInterface
-from app.services.mock_blockchain_service import MockBlockchainService
-from app.services.midnight_blockchain_service import MidnightBlockchainService
-import logging
-
-logger = logging.getLogger(__name__)
-
-def get_blockchain_service() -> BlockchainServiceInterface:
-    """
-    Factory function returning appropriate blockchain service.
-
-    This is the ONLY place where dev1/dev2 code paths diverge.
-    """
-    if settings.USE_MOCK_BLOCKCHAIN:
-        logger.info("🔧 Using MockBlockchainService (development mode)")
-        return MockBlockchainService()
-    else:
-        logger.info("⛓️  Using MidnightBlockchainService (production mode)")
-        return MidnightBlockchainService()
-```
+1. A company installs `@tracebase/compliance-sdk` via NPM.
+2. The SDK spins up a local Midnight proof server (Docker container managed by `dockerode`).
+3. When the company calls `sdk.verifyData()` or `sdk.recordConsent()`, the SDK:
+   - Hashes the data locally.
+   - Builds a Merkle tree of the batch.
+   - Generates a ZK proof via the local proof server.
+   - Signs and submits the proof to the Midnight blockchain using a headless wallet.
+4. **No raw data ever leaves the company's infrastructure.** Only the ZK proof hits the chain.
+5. The Tracebase Indexer watches the `ComplianceRegistry` contract for new state changes.
+6. The Dashboard queries the Indexer (GraphQL) to display verification status, analytics, and proof pages.
 
 ---
 
-## Development Workflow: How dev1 and dev2 Collaborate
+## The Abstraction Boundary
 
-### Phase 1: Initial Setup (Week 1, Day 1-2)
+### Old model (replaced)
 
-**Joint Task:** Define the interface contract
-
-```bash
-# Both devs together
-1. Review BlockchainServiceInterface
-2. Agree on method signatures, return types, error handling
-3. Create interface file and commit to main
-
-git checkout -b setup/blockchain-interface
-# Create backend/app/services/blockchain_interface.py
-git add backend/app/services/blockchain_interface.py
-git commit -m "feat: define BlockchainServiceInterface contract"
-git push origin setup/blockchain-interface
-# Create PR, both devs review and approve
-# Merge to main
+```
+Backend Python code
+    |
+    v
+BlockchainServiceInterface (abstract class)
+    |
+    +--> MockBlockchainService   (dev2 used this)
+    +--> MidnightBlockchainService  (dev1 built this)
 ```
 
-**Outcome:** Both devs now have a stable contract to code against.
+Both implementations lived in the same backend codebase. The boundary was a Python ABC.
+
+### New model
+
+```
+Customer Infrastructure              Midnight Blockchain              Tracebase Infrastructure
++---------------------+             +------------------+             +---------------------+
+| SDK Agent           | -- ZK proof -->| On-chain state | <-- reads ---| Indexer (GraphQL)  |
+| (dev1 builds this)  |             | (dev1 defines)   |             | Dashboard + API     |
++---------------------+             +------------------+             | (dev2 builds this)  |
+                                                                     +---------------------+
+```
+
+The boundary is the **Midnight blockchain itself** -- specifically, the **ComplianceRegistry contract's Public State schema**. dev1 writes to it via the SDK. dev2 reads from it via the indexer. They never share code at runtime.
 
 ---
 
-### Phase 2: Parallel Development (Week 1-4)
+## The Contract Between dev1 and dev2: Public State Schema
 
-#### dev2 Workflow (API/Frontend Track)
+This is the single shared interface that both devs must agree on. Changes require joint sign-off.
 
-**Week 1-2: Backend API with Mock Blockchain**
+The smart contract evolves from the existing `ConsentManager.compact` into `ComplianceRegistry.compact`. The Public State (ledger declarations) defines the on-chain data that the indexer will expose via GraphQL.
 
-```bash
-# dev2 branch
-git checkout -b dev2/api-foundation
+```compact
+// ComplianceRegistry.compact -- Public State (the shared interface)
+// Evolves from the existing ConsentManager.compact
 
-# Work on:
-1. Backend API endpoints (consent, policies, verification)
-2. Database schema & Alembic migrations
-3. MockBlockchainService implementation (instant responses)
-4. API authentication (get_api_key, get_secret_key)
-5. Rate limiting
-6. Unit tests using MockBlockchainService
+pragma language_version 0.17;
 
-# Key file: backend/app/services/consent_service.py
-from app.services.blockchain_factory import get_blockchain_service
+import CompactStandardLibrary;
 
-class ConsentService:
-    def __init__(self):
-        # Uses factory - will be MockBlockchainService in dev
-        self.blockchain_service = get_blockchain_service()
+export ledger nonce: Counter;
+export ledger owner_id: Uint<32>;
 
-    async def create_consent(self, consent_data, company_id):
-        proof_hash = self.blockchain_service.generate_proof_hash(consent_data)
+// Compliance records: key = company wallet address hash, value = Merkle root commitment
+export ledger compliance_roots: Map<Bytes<32>, Bytes<32>>;
 
-        # Call blockchain service (mock in dev, real in prod)
-        blockchain_result = await self.blockchain_service.anchor_consent(
-            proof_hash=proof_hash,
-            consent_id=consent_data["consent_id"]
-        )
+// Consent anchors: key = consent hash, value = anchor commitment (timestamp + proof metadata)
+export ledger consent_anchors: Map<Bytes<32>, Bytes<32>>;
 
-        # Store in database
-        # Return response
-        ...
+// Dataset verification records: key = dataset hash, value = verification commitment
+export ledger dataset_verifications: Map<Bytes<32>, Bytes<32>>;
 
-# Merge to main frequently (daily if possible)
-git add .
-git commit -m "feat: implement consent API with mock blockchain"
-git push origin dev2/api-foundation
-# Create PR, automated tests run, merge to main
+// Batch metadata: key = batch ID (nonce), value = batch commitment (Merkle root + size + timestamp)
+export ledger batch_records: Map<Uint<32>, Bytes<32>>;
 ```
 
-**Week 2-3: Frontend Dashboard**
+### What counts as a breaking change
 
-```bash
-git checkout main
-git pull
-git checkout -b dev2/dashboard-foundation
+Any modification to the above ledger declarations or to exported circuit signatures is a **breaking change** that requires both devs to coordinate:
 
-# Work on:
-1. React app setup with Vite
-2. Dashboard pages (Consents, Policies, Analytics)
-3. Supabase Auth integration
-4. API client (Axios + React Query)
-5. Components (Table, Modal, Forms)
+- Adding a new `export ledger` field -- requires dev2 to add a new GraphQL query.
+- Changing a map key or value type -- requires both dev1 (SDK) and dev2 (indexer/dashboard) updates.
+- Modifying an exported circuit's parameter list -- requires SDK update and potentially indexer event parsing changes.
 
-# Frontend calls backend API - doesn't care about blockchain implementation
-# All blockchain complexity is hidden behind API
+### What does NOT require coordination
 
-git add frontend/
-git commit -m "feat: implement dashboard with analytics"
-git push origin dev2/dashboard-foundation
-# PR -> merge to main
-```
-
-**Week 3-4: SDK Development**
-
-```bash
-git checkout -b dev2/sdk-implementation
-
-# Work on:
-1. TypeScript SDK (recordConsent, revokeConsent)
-2. Offline queue (IndexedDB)
-3. Pre-built consent modal
-4. CDN deployment
-
-# SDK calls backend API - blockchain abstraction is server-side
-
-git add sdk/
-git commit -m "feat: implement JavaScript SDK with offline queue"
-git push origin dev2/sdk-implementation
-# PR -> merge to main
-```
+- Internal (non-exported) helper circuits in the contract.
+- SDK-internal implementation details (proof server management, wallet handling).
+- Dashboard UI layout, backend API endpoint signatures.
 
 ---
 
-#### dev1 Workflow (Blockchain Track)
+## Development Phases
 
-**Week 1-2: Midnight Infrastructure Setup**
+### Phase A: Weeks 1-8 (dev1 builds contract + SDK, dev2 starts with mock data)
 
-```bash
-# dev1 branch (long-lived, parallel to dev2)
-git checkout -b dev1/midnight-integration
+**dev1 focus:** Smart Contract + SDK Agent
 
-# Work on:
-1. Midnight full node setup (Docker compose — Tracebase internal infra)
-2. Hosted proof server deployment (proof.tracebase.io)
-3. Compact smart contract development (ConsentManager.compact)
-4. Contract deployment to testnet
-5. Python SDK integration (midnight-sdk)
+| Week | dev1 milestone |
+|------|---------------|
+| 1-2 | Evolve `ConsentManager.compact` into `ComplianceRegistry.compact`. Add `verifyDataset` and `anchorConsent` circuits. Deploy to testnet. Finalize Public State schema. |
+| 3-4 | SDK infrastructure: proof server lifecycle management via `dockerode`, headless wallet using `@midnight-ntwrk/wallet`, seed-based key derivation. |
+| 5-6 | Core proving workflow: `verifyData()`, `recordConsent()`, batch anchoring with Merkle tree (port from Python `custom_merkle.py` to TypeScript). |
+| 7-8 | Mock mode for SDK (no Docker/wallet needed in tests). SDK packaging, NPM publishing as `@tracebase/compliance-sdk`. Integration tests against testnet. |
 
-# Files dev1 owns:
-- contracts/ConsentManager.compact
-- contracts/deployment.json
-- backend/app/services/midnight_blockchain_service.py
-- docker-compose.midnight.yml
-- scripts/deploy-contract.py
+**dev2 can start immediately** against mock indexer data:
 
-# dev1 works in isolation, doesn't affect dev2
-# Commits to dev1/midnight-integration branch
+| Week | dev2 milestone |
+|------|---------------|
+| 1-4 | Build a mock GraphQL server that returns hardcoded compliance records matching the Public State schema. Use this to develop the Dashboard UI: verification table, analytics, company settings. |
+| 5-8 | Refactor backend API: strip out blockchain management code, make it a lightweight dashboard API + indexer proxy. Build company onboarding flow (wallet address registration). |
 
-git add contracts/ backend/app/services/midnight_blockchain_service.py
-git commit -m "feat: deploy Midnight contract to testnet"
-git push origin dev1/midnight-integration
+### Phase B: Weeks 9-12 (integration)
 
-# NO merge to main yet - still in progress
-```
+**dev2 focus:** Connect Dashboard to real Indexer
 
-**Week 2-3: MidnightBlockchainService Implementation**
+| Week | dev2 milestone |
+|------|---------------|
+| 9-10 | Set up Midnight Indexer (watches `ComplianceRegistry` contract). Replace mock GraphQL server with real indexer endpoint. Verify dashboard renders real chain data. |
+| 11 | Public proof pages that read directly from chain via indexer. Customer integration documentation. |
+| 12 | End-to-end testing: SDK submits proof, indexer picks it up, dashboard displays it. Polish and ship. |
 
-```bash
-# Continuing in dev1/midnight-integration branch
-
-# Implement MidnightBlockchainService conforming to BlockchainServiceInterface
-class MidnightBlockchainService(BlockchainServiceInterface):
-    async def anchor_consent(self, proof_hash, consent_id):
-        # Real implementation using Midnight SDK
-        # Call smart contract
-        # Wait for confirmation
-        # Return result matching interface contract
-        ...
-
-    async def anchor_batch(self, proof_hashes):
-        # Build Merkle tree
-        # Anchor root to Midnight
-        # Return proofs matching interface contract
-        ...
-
-# Unit tests for MidnightBlockchainService
-# Integration tests with testnet
-
-git add backend/app/services/midnight_blockchain_service.py tests/
-git commit -m "feat: implement MidnightBlockchainService with real SDK"
-git push origin dev1/midnight-integration
-```
-
-**Week 3-4: Integration Testing & Merge**
-
-```bash
-# dev1 validates that MidnightBlockchainService works
-# Runs integration tests against testnet
-# Confirms all methods conform to BlockchainServiceInterface
-
-# When ready to merge:
-git checkout main
-git pull  # Gets all dev2's latest work
-git checkout dev1/midnight-integration
-git rebase main  # Replay dev1 work on top of dev2's work
-
-# Resolve any conflicts (should be minimal due to module separation)
-# Run full test suite (dev2's tests still work because interface is unchanged)
-
-git push origin dev1/midnight-integration --force-with-lease
-# Create PR to main
-# Automated tests run (both dev1 and dev2 tests)
-# Code review
-# Merge to main
-
-# After merge: Set USE_MOCK_BLOCKCHAIN=false in production .env
-```
+**dev1 supports** with SDK bug fixes, contract adjustments, and testnet stability during Phase B.
 
 ---
 
-### Phase 3: Gradual Integration (Week 4+)
+## File Ownership
 
-**Feature Flag Rollout:**
+### dev1 owns
 
-```python
-# Environment-based toggle
-# Development: USE_MOCK_BLOCKCHAIN=true  (fast iteration)
-# Staging: USE_MOCK_BLOCKCHAIN=false (test real blockchain)
-# Production: USE_MOCK_BLOCKCHAIN=false (real blockchain)
-
-# Can also use per-request override for testing
-@router.post("/consent")
-async def create_consent(
-    consent_data: ConsentCreate,
-    force_mock: bool = Query(False),  # Testing flag
-    ...
-):
-    if force_mock:
-        service = MockBlockchainService()
-    else:
-        service = get_blockchain_service()
-    ...
 ```
+contracts/                          # Smart contract source, deployment scripts, ABIs
+  ComplianceRegistry.compact        # (evolves from ConsentManager.compact)
+  src/
+  dist/
+  deploy.ts
+  deployment.json
+  package.json
+
+sdk/src/                            # SDK Agent source code
+sdk/tests/                          # SDK unit + integration tests
+sdk/examples/                       # Example integrations for customers
+sdk/package.json
+sdk/tsconfig.json
+sdk/rollup.config.js
+```
+
+### dev2 owns
+
+```
+frontend/                           # React Dashboard
+backend/                            # FastAPI lightweight API
+docs/                               # Documentation
+docker-compose.indexer.yml          # Indexer infrastructure
+```
+
+### Shared (requires joint agreement to change)
+
+```
+contracts/ComplianceRegistry.compact   # Public State schema (ledger declarations)
+```
+
+The contract file is owned by dev1 for implementation, but the **Public State schema** within it is a shared interface. dev1 must not change ledger declarations or exported circuit signatures without dev2 sign-off.
 
 ---
 
-## CI/CD Pipeline: Automated Testing & Deployment
+## dev1 Detailed Task Breakdown
 
-### GitHub Actions Workflow
+### Smart Contract (Weeks 1-2)
+
+1. Evolve `ConsentManager.compact` into `ComplianceRegistry.compact`
+   - Add `compliance_roots` ledger map (company wallet hash -> Merkle root)
+   - Add `dataset_verifications` ledger map
+   - Add `batch_records` ledger map
+   - Retain `nonce` and `owner_id` from existing contract
+2. Implement `verifyDataset` circuit
+   - Input: dataset hash, verification proof commitment
+   - Writes to `dataset_verifications` ledger
+3. Implement `anchorConsent` circuit
+   - Input: consent hash, anchor commitment
+   - Writes to `consent_anchors` ledger
+4. Implement `anchorBatch` circuit
+   - Input: Merkle root, batch size, timestamp commitment
+   - Writes to `batch_records` ledger
+5. Deploy to Midnight testnet, document deployment address in `contracts/deployment.json`
+6. Write contract-level tests using Midnight testing framework
+
+### SDK Agent (Weeks 3-8)
+
+**Proof server management (Week 3-4):**
+
+```typescript
+// sdk/src/proof-server.ts
+import Dockerode from 'dockerode';
+
+export class ProofServerManager {
+  private docker: Dockerode;
+  private containerId: string | null = null;
+
+  constructor(private config: { imageName: string; port: number }) {
+    this.docker = new Dockerode();
+  }
+
+  async start(): Promise<void> {
+    // Pull image if not present
+    // Create and start container
+    // Wait for health check (HTTP GET /health)
+    // Store containerId for lifecycle management
+  }
+
+  async stop(): Promise<void> {
+    // Stop and remove container
+  }
+
+  async isRunning(): Promise<boolean> {
+    // Check container status
+  }
+
+  getEndpoint(): string {
+    return `http://localhost:${this.config.port}`;
+  }
+}
+```
+
+**Headless wallet (Week 3-4):**
+
+```typescript
+// sdk/src/wallet.ts
+import { WalletBuilder } from '@midnight-ntwrk/wallet';
+
+export class HeadlessWallet {
+  private wallet: MidnightWallet;
+
+  constructor(private seed: string) {
+    // Derive keys from seed
+    // No browser extension, no user interaction
+  }
+
+  async sign(transaction: UnsignedTransaction): Promise<SignedTransaction> {
+    // Sign with derived private key
+  }
+
+  getAddress(): string {
+    // Return wallet address for contract interactions
+  }
+}
+```
+
+**Core SDK interface (Week 5-6):**
+
+```typescript
+// sdk/src/compliance-sdk.ts
+
+export interface ComplianceSDKConfig {
+  seed: string;                      // Wallet seed (company provides)
+  contractAddress: string;           // ComplianceRegistry deployment address
+  networkId: string;                 // 'testnet' | 'mainnet'
+  proofServerImage?: string;         // Docker image override
+  proofServerPort?: number;          // Default: 6300
+  mockMode?: boolean;                // Skip Docker + wallet for testing
+}
+
+export class ComplianceSDK {
+  private proofServer: ProofServerManager;
+  private wallet: HeadlessWallet;
+  private merkleTree: MerkleTree;
+
+  constructor(config: ComplianceSDKConfig) {
+    if (config.mockMode) {
+      // Wire up mock implementations -- no Docker, no wallet
+    } else {
+      this.proofServer = new ProofServerManager({ ... });
+      this.wallet = new HeadlessWallet(config.seed);
+    }
+    this.merkleTree = new MerkleTree();
+  }
+
+  async initialize(): Promise<void> {
+    // Start proof server (Docker container)
+    // Connect wallet to network
+    // Verify contract is deployed and accessible
+  }
+
+  async verifyData(params: {
+    datasetHash: string;
+    records: DataRecord[];
+  }): Promise<VerificationResult> {
+    // 1. Hash each record locally
+    // 2. Build Merkle tree
+    // 3. Generate ZK proof via local proof server
+    // 4. Submit proof to ComplianceRegistry.verifyDataset
+    // 5. Return { txId, merkleRoot, proofs[] }
+  }
+
+  async recordConsent(params: {
+    consentId: string;
+    userId: string;
+    purposes: string[];
+    policyId: string;
+  }): Promise<ConsentAnchorResult> {
+    // 1. Hash consent data locally
+    // 2. Generate commitment
+    // 3. Submit to ComplianceRegistry.anchorConsent
+    // 4. Return { txId, consentHash, anchoredAt }
+  }
+
+  async anchorBatch(params: {
+    records: { id: string; hash: string }[];
+  }): Promise<BatchAnchorResult> {
+    // 1. Build Merkle tree from record hashes
+    // 2. Generate ZK proof for batch
+    // 3. Submit Merkle root to ComplianceRegistry.anchorBatch
+    // 4. Return { txId, merkleRoot, batchSize, proofs[] }
+  }
+
+  async shutdown(): Promise<void> {
+    // Stop proof server container
+    // Clean up resources
+  }
+}
+```
+
+**Merkle tree -- TypeScript port (Week 5-6):**
+
+```typescript
+// sdk/src/merkle-tree.ts
+// Port from backend/app/services/custom_merkle.py
+
+import { createHash } from 'crypto';
+
+export class MerkleTree {
+  private leaves: string[] = [];
+  private layers: string[][] = [];
+
+  addLeaf(data: string): number {
+    const hash = createHash('sha256').update(data).digest('hex');
+    this.leaves.push(hash);
+    return this.leaves.length - 1;
+  }
+
+  buildTree(): string {
+    // Build layers bottom-up, pairing and hashing siblings
+    // Return Merkle root
+  }
+
+  getProof(leafIndex: number): string[] {
+    // Return array of sibling hashes from leaf to root
+  }
+
+  static verifyProof(leaf: string, proof: string[], root: string): boolean {
+    // Recompute root from leaf + proof, compare to expected root
+  }
+
+  getRoot(): string {
+    return this.layers[this.layers.length - 1][0];
+  }
+}
+```
+
+**Mock mode for testing (Week 7):**
+
+```typescript
+// sdk/src/mock-mode.ts
+
+export class MockProofServer implements ProofServerLike {
+  async start(): Promise<void> { /* no-op */ }
+  async stop(): Promise<void> { /* no-op */ }
+  async isRunning(): Promise<boolean> { return true; }
+  getEndpoint(): string { return 'mock://proof-server'; }
+}
+
+export class MockWallet implements WalletLike {
+  async sign(tx: any): Promise<any> {
+    return { ...tx, signature: 'mock-signature-' + Date.now() };
+  }
+  getAddress(): string { return 'mock-wallet-address-0x0000'; }
+}
+```
+
+**NPM packaging and publishing (Week 8):**
+
+- Package name: `@tracebase/compliance-sdk`
+- Exports: `ComplianceSDK`, `MerkleTree`, types
+- Build targets: ESM + CJS + TypeScript declarations
+- `examples/` directory with quickstart integration
+
+---
+
+## dev2 Detailed Task Breakdown
+
+### Mock Indexer for Early Development (Weeks 1-4)
+
+Before the real indexer exists, dev2 builds a lightweight mock GraphQL server:
+
+```typescript
+// tools/mock-indexer/server.ts
+import { createServer } from 'http';
+import { createSchema, createYoga } from 'graphql-yoga';
+
+const schema = createSchema({
+  typeDefs: `
+    type ComplianceRoot {
+      companyWallet: String!
+      merkleRoot: String!
+      timestamp: String!
+      transactionHash: String!
+      blockNumber: Int!
+    }
+
+    type ConsentAnchor {
+      consentHash: String!
+      anchorCommitment: String!
+      transactionHash: String!
+      blockNumber: Int!
+      timestamp: String!
+    }
+
+    type BatchRecord {
+      batchId: Int!
+      merkleRoot: String!
+      batchSize: Int!
+      timestamp: String!
+      transactionHash: String!
+    }
+
+    type DatasetVerification {
+      datasetHash: String!
+      verificationCommitment: String!
+      transactionHash: String!
+      blockNumber: Int!
+      timestamp: String!
+    }
+
+    type Query {
+      complianceRoots(companyWallet: String!): [ComplianceRoot!]!
+      consentAnchors(companyWallet: String!, first: Int, skip: Int): [ConsentAnchor!]!
+      batchRecords(batchId: Int): [BatchRecord!]!
+      datasetVerifications(datasetHash: String!): [DatasetVerification!]!
+    }
+  `,
+  resolvers: {
+    Query: {
+      complianceRoots: () => mockComplianceRoots,
+      consentAnchors: (_, { first, skip }) => mockConsentAnchors.slice(skip || 0, (skip || 0) + (first || 10)),
+      batchRecords: () => mockBatchRecords,
+      datasetVerifications: () => mockDatasetVerifications,
+    },
+  },
+});
+
+// Serves mock GraphQL at http://localhost:4000/graphql
+const yoga = createYoga({ schema });
+const server = createServer(yoga);
+server.listen(4000);
+```
+
+This mock server returns data matching the Public State schema. When the real indexer is ready, dev2 only changes the URL -- no query or component changes needed.
+
+### Indexer Setup (Weeks 9-10)
 
 ```yaml
-# .github/workflows/ci-cd.yml
-
-name: CI/CD Pipeline
-
-on:
-  push:
-    branches: [main, 'dev1/**', 'dev2/**']
-  pull_request:
-    branches: [main]
-
-jobs:
-  # Job 1: Backend Tests (Always runs with mock blockchain)
-  backend-tests:
-    runs-on: ubuntu-latest
-    env:
-      USE_MOCK_BLOCKCHAIN: true  # CI always uses mock for speed
-
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'
-
-      - name: Install dependencies
-        run: |
-          cd backend
-          pip install -r requirements.txt
-          pip install pytest pytest-asyncio pytest-cov
-
-      - name: Run backend tests
-        run: |
-          cd backend
-          pytest tests/ --cov=app --cov-report=xml
-
-      - name: Upload coverage
-        uses: codecov/codecov-action@v3
-        with:
-          file: ./backend/coverage.xml
-
-  # Job 2: Frontend Tests
-  frontend-tests:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '20'
-
-      - name: Install dependencies
-        run: |
-          cd frontend
-          npm ci
-
-      - name: Run frontend tests
-        run: |
-          cd frontend
-          npm run test
-
-      - name: Build frontend
-        run: |
-          cd frontend
-          npm run build
-
-  # Job 3: SDK Tests
-  sdk-tests:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '20'
-
-      - name: Install dependencies
-        run: |
-          cd sdk
-          npm ci
-
-      - name: Run SDK tests
-        run: |
-          cd sdk
-          npm run test
-
-      - name: Build SDK
-        run: |
-          cd sdk
-          npm run build
-
-  # Job 4: Integration Tests (dev1 only - tests real blockchain)
-  blockchain-integration:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/dev1/midnight-integration' || github.ref == 'refs/heads/main'
-
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'
-
-      - name: Install dependencies
-        run: |
-          cd backend
-          pip install -r requirements.txt
-          pip install pytest
-
-      - name: Run blockchain integration tests
-        env:
-          USE_MOCK_BLOCKCHAIN: false
-          MIDNIGHT_RPC_URL: ${{ secrets.MIDNIGHT_TESTNET_RPC }}
-          MIDNIGHT_PRIVATE_KEY: ${{ secrets.MIDNIGHT_TEST_PRIVATE_KEY }}
-        run: |
-          cd backend
-          pytest tests/integration/test_midnight_blockchain.py
-
-  # Job 5: Deploy to Staging (on main branch)
-  deploy-staging:
-    needs: [backend-tests, frontend-tests, sdk-tests]
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Deploy to Railway (Staging)
-        uses: bervProject/railway-deploy@main
-        with:
-          railway_token: ${{ secrets.RAILWAY_TOKEN }}
-          service: tracebase-backend-staging
-        env:
-          USE_MOCK_BLOCKCHAIN: true  # Staging uses mock initially
-
-      - name: Deploy frontend to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy frontend/dist --project-name=tracebase-staging
-```
-
-### Key CI/CD Principles
-
-1. **All tests run with mock blockchain by default** (fast, reliable)
-2. **dev1 branch has additional integration tests** (real blockchain)
-3. **Main branch deploys to staging automatically** (continuous delivery)
-4. **Production deployment is manual** (requires approval)
-5. **Feature flags allow gradual rollout** (mock → real blockchain)
-
----
-
-## Branching Strategy: Trunk-Based Development
-
-```
-main (production-ready at all times)
-  │
-  ├─ dev2/api-foundation (merged daily)
-  ├─ dev2/dashboard-foundation (merged daily)
-  ├─ dev2/sdk-implementation (merged daily)
-  │
-  └─ dev1/midnight-integration (long-lived, merged when complete)
-       │
-       ├─ dev1/contract-deployment (merged to dev1 branch)
-       └─ dev1/sdk-integration (merged to dev1 branch)
-```
-
-### Rules:
-
-1. **dev2 merges to main frequently** (daily if possible) - small PRs
-2. **dev1 works in long-lived branch** (2-4 weeks) - large PR at end
-3. **main always works** (with mock blockchain)
-4. **dev1 rebases on main regularly** (weekly) to avoid massive merge conflicts
-5. **Both devs review each other's PRs** (knowledge sharing)
-
----
-
-## Development Environment Setup
-
-### dev2 Setup (.env for dev2)
-
-```bash
-# backend/.env (dev2)
-USE_MOCK_BLOCKCHAIN=true  # Always mock for dev2
-
-DATABASE_URL=postgresql://localhost/tracebase_dev
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_KEY=your-anon-key
-
-# Mock blockchain settings (no Midnight needed)
-BATCH_ANCHOR_INTERVAL_MINUTES=15
-
-# API keys
-SECRET_KEY=dev-secret-key-12345
-```
-
-### dev1 Setup (.env for dev1)
-
-```bash
-# backend/.env (dev1)
-USE_MOCK_BLOCKCHAIN=false  # Real blockchain for dev1
-
-DATABASE_URL=postgresql://localhost/tracebase_dev
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_KEY=your-anon-key
-
-# Midnight blockchain settings
-MIDNIGHT_NETWORK=testnet
-MIDNIGHT_RPC_URL=https://testnet-api.midnight.io/v1
-MIDNIGHT_PRIVATE_KEY=0xYOUR_PRIVATE_KEY_HERE
-MIDNIGHT_CHAIN_ID=1
-MIDNIGHT_CONTRACT_ADDRESS=020066dafca426d8719107df899c77673c7c7e995ea0e16430abdf352e899b98c6b9
-
-BATCH_ANCHOR_INTERVAL_MINUTES=15
-```
-
-### Docker Compose for dev1 (Midnight Infrastructure)
-
-```yaml
-# docker-compose.midnight.yml (dev1 only)
+# docker-compose.indexer.yml
 
 version: '3.8'
 
 services:
-  midnight-node:
-    image: midnight/node:latest
-    ports:
-      - "3000:3000"
-    environment:
-      - NETWORK=testnet
-    volumes:
-      - midnight-data:/data
-
-  proof-server:
-    image: midnight/proof-server:latest
-    ports:
-      - "8080:8080"
-    environment:
-      - NODE_URL=http://midnight-node:3000
-
-  indexer:
+  midnight-indexer:
     image: midnight/indexer:latest
     ports:
-      - "5432:5432"
+      - "4000:4000"       # GraphQL API
     environment:
-      - NODE_URL=http://midnight-node:3000
+      - MIDNIGHT_NODE_URL=https://rpc.testnet.midnight.network
+      - WATCHED_CONTRACT=<ComplianceRegistry deployment address>
+      - GRAPHQL_PORT=4000
+    volumes:
+      - indexer-data:/data
 
 volumes:
-  midnight-data:
+  indexer-data:
+```
+
+**GraphQL queries the Dashboard will use:**
+
+```graphql
+# Fetch all compliance records for a company
+query CompanyCompliance($walletAddress: String!) {
+  complianceRoots(where: { companyWallet: $walletAddress }) {
+    merkleRoot
+    timestamp
+    transactionHash
+    blockNumber
+  }
+}
+
+# Fetch consent anchors with pagination
+query ConsentAnchors($companyWallet: String!, $first: Int, $skip: Int) {
+  consentAnchors(
+    where: { companyWallet: $companyWallet }
+    first: $first
+    skip: $skip
+    orderBy: timestamp
+    orderDirection: desc
+  ) {
+    consentHash
+    anchorCommitment
+    transactionHash
+    blockNumber
+    timestamp
+  }
+}
+
+# Fetch batch records
+query BatchRecords($batchId: Int) {
+  batchRecords(where: { batchId: $batchId }) {
+    merkleRoot
+    batchSize
+    timestamp
+    transactionHash
+  }
+}
+
+# Fetch dataset verification
+query DatasetVerification($datasetHash: String!) {
+  datasetVerifications(where: { datasetHash: $datasetHash }) {
+    verificationCommitment
+    transactionHash
+    blockNumber
+    timestamp
+  }
+}
+```
+
+### Dashboard Refactor (Weeks 9-11)
+
+**Old data flow (remove):**
+
+```
+Dashboard -> Backend API -> Supabase DB -> (blockchain data cached in DB)
+```
+
+**New data flow:**
+
+```
+Dashboard -> GraphQL Client -> Indexer -> Midnight Blockchain  (compliance data)
+Dashboard -> Backend API -> Supabase  (company accounts, auth, settings only)
+```
+
+The Dashboard will use two data sources:
+1. **Indexer (GraphQL):** All compliance/verification/consent data displayed in tables and analytics.
+2. **Backend API (REST):** Company authentication, API key management, settings, onboarding.
+
+```typescript
+// frontend/src/services/indexer-client.ts
+import { GraphQLClient, gql } from 'graphql-request';
+
+const INDEXER_URL = import.meta.env.VITE_INDEXER_URL || 'http://localhost:4000/graphql';
+
+const client = new GraphQLClient(INDEXER_URL);
+
+export async function fetchComplianceRoots(walletAddress: string) {
+  return client.request(gql`
+    query ($walletAddress: String!) {
+      complianceRoots(where: { companyWallet: $walletAddress }) {
+        merkleRoot
+        timestamp
+        transactionHash
+        blockNumber
+      }
+    }
+  `, { walletAddress });
+}
+
+export async function fetchConsentAnchors(
+  walletAddress: string,
+  page: number,
+  pageSize: number
+) {
+  return client.request(gql`
+    query ($walletAddress: String!, $first: Int, $skip: Int) {
+      consentAnchors(
+        where: { companyWallet: $walletAddress }
+        first: $first
+        skip: $skip
+        orderBy: timestamp
+        orderDirection: desc
+      ) {
+        consentHash
+        anchorCommitment
+        transactionHash
+        blockNumber
+        timestamp
+      }
+    }
+  `, { walletAddress, first: pageSize, skip: page * pageSize });
+}
+```
+
+### Backend API Refactor (Weeks 9-11)
+
+The backend becomes lightweight. It no longer manages blockchain interactions.
+
+**What stays:**
+- Company authentication (Supabase Auth)
+- API key management (generate, revoke, list)
+- Company settings (wallet address, notification preferences)
+- Indexer proxy (optional, for CORS or caching)
+
+**What gets removed or simplified:**
+- `BlockchainServiceInterface`, `MockBlockchainService`, `MidnightBlockchainService` -- all deleted from backend
+- `consent_service.py` blockchain anchoring logic -- removed (the SDK handles this now)
+- `USE_MOCK_BLOCKCHAIN` feature flag -- no longer needed in backend
+- Batch anchoring cron job -- removed (SDK handles batching)
+
+**Indexer proxy endpoint (optional):**
+
+```python
+# backend/app/api/v1/endpoints/indexer.py
+
+from fastapi import APIRouter, Depends
+import httpx
+
+router = APIRouter()
+
+INDEXER_URL = "http://localhost:4000/graphql"
+
+@router.post("/graphql")
+async def proxy_indexer(query: dict, api_key: str = Depends(get_api_key)):
+    """
+    Proxy GraphQL queries to the indexer.
+    Adds authentication and rate limiting on top of raw indexer access.
+    """
+    async with httpx.AsyncClient() as client:
+        response = await client.post(INDEXER_URL, json=query)
+        return response.json()
+```
+
+### Company Onboarding Flow (Week 11)
+
+New onboarding requires the company to register their wallet address:
+
+1. Company signs up via Tracebase Dashboard (Supabase Auth).
+2. Company generates a wallet seed using the SDK CLI: `npx @tracebase/compliance-sdk generate-wallet`.
+3. Company enters their wallet address in the Dashboard settings page.
+4. Backend stores the wallet address in Supabase (associated with company account).
+5. Indexer uses the wallet address to filter on-chain records for that company.
+
+### Public Proof Pages (Week 11)
+
+```typescript
+// frontend/src/pages/PublicProof.tsx
+// Reads directly from chain via indexer -- no backend auth required
+
+export function PublicProofPage({ consentHash }: { consentHash: string }) {
+  const { data, isLoading } = useQuery(
+    ['proof', consentHash],
+    () => fetchConsentAnchor(consentHash)  // GraphQL query to indexer
+  );
+
+  if (isLoading) return <Loading />;
+  if (!data) return <NotFound />;
+
+  return (
+    <ProofDisplay
+      consentHash={data.consentHash}
+      transactionHash={data.transactionHash}
+      blockNumber={data.blockNumber}
+      timestamp={data.timestamp}
+      explorerUrl={`https://explorer.midnight.network/tx/${data.transactionHash}`}
+    />
+  );
+}
+```
+
+### Customer Integration Documentation (Week 12)
+
+```markdown
+## Quickstart: Integrating @tracebase/compliance-sdk
+
+### 1. Install
+npm install @tracebase/compliance-sdk
+
+### 2. Generate a wallet
+npx @tracebase/compliance-sdk generate-wallet
+# Output: seed phrase + wallet address
+# Store the seed securely. Register the address in your Tracebase Dashboard.
+
+### 3. Initialize the SDK
+const sdk = new ComplianceSDK({
+  seed: process.env.TRACEBASE_WALLET_SEED,
+  contractAddress: '0x...',
+  networkId: 'testnet',
+});
+await sdk.initialize();  // Starts local proof server (Docker required)
+
+### 4. Verify a dataset
+const result = await sdk.verifyData({
+  datasetHash: 'sha256-of-your-dataset',
+  records: [...],
+});
+console.log(result.txId);  // On-chain transaction hash
+
+### 5. View results in Dashboard
+# Log in to dashboard.tracebase.io
+# Navigate to Verifications -- your record appears within ~60 seconds
 ```
 
 ---
 
-## Task Splits: dev1 vs dev2
+## CI/CD Pipeline
 
-### dev1 Tasks (Blockchain Focus)
+### SDK Tests (dev1)
 
-**Week 1-2: Infrastructure & Contracts**
-1. ✅ Set up Midnight full node (Docker — Tracebase internal infra)
-2. ✅ Deploy hosted proof server (proof.tracebase.io)
-3. ✅ Write ConsentManager.compact smart contract
-4. ✅ Deploy contract to Midnight testnet
-5. ✅ Test contract functions (anchorBatch, verifyProof)
-6. ✅ Document contract ABI and deployment address
+```yaml
+# .github/workflows/sdk-tests.yml
 
-**Week 2-3: Python SDK Integration**
-7. ✅ Install Midnight Python SDK
-8. ✅ Implement MidnightBlockchainService class
-9. ✅ Build Merkle tree service (custom_merkle.py)
-10. ✅ Implement anchor_consent() method
-11. ✅ Implement anchor_batch() method
-12. ✅ Implement verify_proof() method
-13. ✅ Write unit tests for MidnightBlockchainService
+name: SDK Tests (dev1)
 
-**Week 3-4: Integration & Testing**
-14. ✅ Integration tests with testnet
-15. ✅ Batch anchoring cron job (APScheduler)
-16. ✅ Error handling (retry logic, alerts)
-17. ✅ Performance optimization (proof generation <5s)
-18. ✅ Documentation (how to run Midnight infrastructure)
-19. ✅ PR to main with full integration
+on:
+  push:
+    paths:
+      - 'sdk/**'
+      - 'contracts/**'
+    branches: [main, 'dev1/**']
+  pull_request:
+    paths:
+      - 'sdk/**'
+      - 'contracts/**'
 
-**Files dev1 Owns:**
-- `contracts/ConsentManager.compact`
-- `backend/app/services/midnight_blockchain_service.py`
-- `backend/app/services/merkle_tree.py`
-- `backend/app/services/custom_merkle.py`
-- `docker-compose.midnight.yml`
-- `scripts/deploy-contract.py`
-- `tests/integration/test_midnight_blockchain.py`
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install SDK dependencies
+        run: cd sdk && npm ci
+
+      - name: Run SDK unit tests (mock mode)
+        run: cd sdk && npm test
+
+      - name: Build SDK
+        run: cd sdk && npm run build
+
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install contract dependencies
+        run: cd contracts && npm ci
+
+      - name: Compile contract
+        run: cd contracts && npm run build
+
+      - name: Run contract tests
+        run: cd contracts && npm test
+
+  testnet-integration:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [unit-tests, contract-tests]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install SDK dependencies
+        run: cd sdk && npm ci
+
+      - name: Run testnet integration tests
+        env:
+          MIDNIGHT_NETWORK: testnet
+          MIDNIGHT_SEED: ${{ secrets.TESTNET_WALLET_SEED }}
+          CONTRACT_ADDRESS: ${{ secrets.TESTNET_CONTRACT_ADDRESS }}
+        run: cd sdk && npm run test:integration
+```
+
+### Dashboard Tests (dev2)
+
+```yaml
+# .github/workflows/dashboard-tests.yml
+
+name: Dashboard Tests (dev2)
+
+on:
+  push:
+    paths:
+      - 'frontend/**'
+      - 'backend/**'
+    branches: [main, 'dev2/**']
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'backend/**'
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install backend dependencies
+        run: cd backend && pip install -r requirements.txt && pip install pytest pytest-asyncio
+
+      - name: Run backend tests
+        env:
+          ENVIRONMENT: test
+          ALLOW_DEMO_AUTH: "true"
+        run: cd backend && pytest tests/ -v
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install frontend dependencies
+        run: cd frontend && npm ci
+
+      - name: Run frontend tests
+        run: cd frontend && npm test
+
+      - name: Build frontend
+        run: cd frontend && npm run build
+
+  indexer-integration:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [backend-tests, frontend-tests]
+    services:
+      indexer:
+        image: midnight/indexer:latest
+        ports:
+          - 4000:4000
+        env:
+          MIDNIGHT_NODE_URL: ${{ secrets.MIDNIGHT_TESTNET_RPC }}
+          WATCHED_CONTRACT: ${{ secrets.TESTNET_CONTRACT_ADDRESS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install frontend dependencies
+        run: cd frontend && npm ci
+
+      - name: Run indexer integration tests
+        env:
+          VITE_INDEXER_URL: http://localhost:4000/graphql
+        run: cd frontend && npm run test:integration
+```
+
+### Key CI/CD Principles
+
+1. **SDK and Dashboard tests run independently.** Neither blocks the other.
+2. **SDK unit tests use mock mode** (no Docker, no wallet, no chain). Fast and deterministic.
+3. **Contract compilation is tested on every push** to `contracts/`.
+4. **Testnet integration runs only on main** to avoid burning testnet resources on feature branches.
+5. **dev1 and dev2 pipelines trigger on different file paths** -- no wasted CI minutes.
 
 ---
 
-### dev2 Tasks (API/Frontend Focus)
+## Branching Strategy
 
-**Week 1: Backend Foundation**
-1. ✅ FastAPI project setup + Supabase connection
-2. ✅ Database schema (Alembic migrations)
-3. ✅ BlockchainServiceInterface definition (joint with dev1)
-4. ✅ MockBlockchainService implementation
-5. ✅ API authentication (get_api_key, get_secret_key)
-6. ✅ Rate limiting (slowapi)
+```
+main (production-ready at all times)
+  |
+  +-- dev1/contract-v2          (ComplianceRegistry evolution)
+  +-- dev1/sdk-proof-server     (Docker proof server management)
+  +-- dev1/sdk-wallet           (headless wallet)
+  +-- dev1/sdk-core             (verifyData, recordConsent, batch)
+  +-- dev1/sdk-merkle           (TypeScript Merkle tree port)
+  +-- dev1/sdk-mock-mode        (mock mode for testing)
+  +-- dev1/sdk-publish          (NPM packaging)
+  |
+  +-- dev2/mock-indexer         (mock GraphQL server for early dev)
+  +-- dev2/dashboard-refactor   (switch data source to indexer)
+  +-- dev2/backend-slim         (strip blockchain code from backend)
+  +-- dev2/indexer-setup        (real indexer deployment)
+  +-- dev2/public-proofs        (public proof pages)
+  +-- dev2/onboarding           (wallet address registration)
+```
 
-**Week 1-2: Consent & Policy APIs**
-7. ✅ POST /api/v1/consent endpoint
-8. ✅ GET /api/v1/consent/:id endpoint
-9. ✅ DELETE /api/v1/consent/:id (revoke)
-10. ✅ GET /api/v1/consent (list with pagination)
-11. ✅ POST /api/v1/consent/batch-revoke
-12. ✅ Consent service with blockchain integration via factory
-13. ✅ Policy CRUD endpoints (create, list, get, update)
-14. ✅ Policy versioning logic
+### Rules
 
-**Week 2: Verification & CCPA**
-15. ✅ POST /api/v1/verify/dataset endpoint
-16. ✅ GET /api/v1/verify/:consent_id (public)
-17. ✅ POST /api/v1/ccpa/delete-request
-18. ✅ GET /api/v1/ccpa/user-data/:id
-19. ✅ Unit tests for all endpoints (using mock blockchain)
-20. ✅ OpenAPI documentation
-
-**Week 2-3: Frontend Dashboard**
-21. ✅ React + Vite setup with Tailwind CSS
-22. ✅ Supabase Auth integration
-23. ✅ Dashboard layout (Header, Sidebar, Routes)
-24. ✅ API Keys page (display, copy, reveal)
-25. ✅ Policies page (list, create, edit)
-26. ✅ Consents page (table, search, filter, pagination)
-27. ✅ Analytics page (metrics + charts)
-28. ✅ Public proof pages (/proof/:id)
-
-**Week 3-4: SDK Development**
-29. ✅ TypeScript SDK core (init, recordConsent, revokeConsent)
-30. ✅ Offline queue (IndexedDB)
-31. ✅ Pre-built consent modal component
-32. ✅ SDK bundling (<50KB gzipped)
-33. ✅ CDN deployment (Cloudflare)
-34. ✅ SDK documentation + examples
-
-**Files dev2 Owns:**
-- `backend/app/api/v1/endpoints/*` (all endpoint files)
-- `backend/app/services/consent_service.py`
-- `backend/app/services/mock_blockchain_service.py`
-- `backend/app/core/security.py`
-- `backend/app/core/rate_limit.py`
-- `backend/app/schemas/*`
-- `backend/app/models/*`
-- `backend/alembic/versions/*`
-- `frontend/` (entire directory)
-- `sdk/` (entire directory)
+1. **Both devs merge to main via short-lived branches.** No long-lived feature branches.
+2. **dev1 can merge SDK code to main early** using mock mode (no Docker dependency for CI).
+3. **dev2 starts with a mock indexer** and swaps in the real one when ready.
+4. **main always works.** SDK in mock mode, Dashboard against mock or real indexer.
+5. **Contract schema changes go through a PR that both devs review.**
 
 ---
 
 ## Communication Protocol
 
-### Daily Standup (Async via Slack/Discord)
+### Async Updates (Slack/Discord -- daily)
 
-**dev1 updates:**
-- "✅ Deployed contract to testnet, tx: midnight-tx-abc123"
-- "🚧 Working on anchor_batch implementation, 60% done"
-- "❓ Question for dev2: Can consent_id be UUID v4 or must it be specific format?"
+**dev1 format:**
+- "Deployed ComplianceRegistry v2 to testnet. Address: 0xabc... Circuits: verifyDataset, anchorConsent, anchorBatch."
+- "SDK proof server management working locally. Docker image: ghcr.io/tracebase/proof-server:0.1.0"
+- "Proposing new ledger field: `revocation_records`. See GitHub issue #xyz."
 
-**dev2 updates:**
-- "✅ Merged consent API to main, all tests passing"
-- "🚧 Building dashboard analytics page"
-- "📌 MockBlockchainService returns fake tx IDs in format 0x[64 chars], is that OK for dev1?"
+**dev2 format:**
+- "Mock indexer returning hardcoded data for all 4 query types. Dashboard renders verification table."
+- "Backend stripped of blockchain code. Remaining endpoints: auth, api-keys, settings, indexer-proxy, onboarding, health."
+- "Need final Public State schema to finalize mock indexer response shapes."
 
-### Weekly Sync (30min call)
+### Weekly Sync (30 minutes)
 
-1. **Integration checkpoint:** "Are interface contracts still working?"
-2. **Blockers:** "Is dev1 blocked on anything dev2 needs to provide?"
-3. **Timeline:** "Is dev1 on track to merge Midnight integration by Week 4?"
-4. **Code review:** Review each other's PRs
+1. **Schema checkpoint:** "Is the Public State schema locked? Any proposed changes?"
+2. **Integration readiness:** "Can dev2 start testing against real indexer yet?"
+3. **Blockers:** "Is the proof server Docker image published? Is the contract deployed?"
+4. **Timeline:** "Are we on track for Phase B integration in Week 9?"
+
+### Schema Change Protocol
+
+When either dev needs to change the Public State schema:
+
+1. Open a GitHub issue titled `[Schema Change] <description>`.
+2. Include: what changes, why, and the impact on the other dev's work.
+3. Both devs comment with approval or concerns.
+4. dev1 implements the change in the contract.
+5. dev2 updates mock indexer responses and GraphQL queries.
+6. Both merge their changes before moving on.
 
 ---
 
-## Error Recovery: What If Things Go Wrong?
+## Development Environment Setup
 
-### Scenario 1: dev1's Midnight Integration Takes Longer Than Expected
+### dev1 Setup
 
-**Solution:** dev2 keeps shipping with mock blockchain
-- Main branch stays functional
-- Production can launch with mock blockchain
-- Feature flag allows enabling real blockchain when ready
-- No backtracking needed for dev2
+```bash
+# Clone and install
+git clone git@github.com:tracebase/tracebase.git
+cd tracebase
 
-### Scenario 2: Interface Contract Needs to Change
+# Contract development
+cd contracts
+npm install
+# Edit ComplianceRegistry.compact
+npm run build     # Compile contract
+npm run test      # Run contract tests
+npm run deploy    # Deploy to testnet (requires MIDNIGHT_SEED env var)
 
-**Solution:** Versioned interfaces
-```python
-# If dev1 discovers interface needs new method:
-class BlockchainServiceInterface(ABC):
-    # ... existing methods ...
+# SDK development
+cd ../sdk
+npm install
+npm test          # Runs in mock mode by default -- no Docker needed
 
-    @abstractmethod
-    async def get_proof_status(self, tx_id: str) -> str:
-        """NEW method added in v1.1"""
-        pass
-
-# MockBlockchainService must implement it
-class MockBlockchainService(BlockchainServiceInterface):
-    async def get_proof_status(self, tx_id: str) -> str:
-        return "confirmed"  # Instant mock response
-
-# dev2 updates ConsentService to use new method
-# dev1 implements real version in MidnightBlockchainService
+# For integration testing (requires Docker + testnet wallet)
+export MIDNIGHT_NETWORK=testnet
+export MIDNIGHT_SEED="your-testnet-wallet-seed"
+export CONTRACT_ADDRESS="0x..."
+npm run test:integration
 ```
+
+### dev2 Setup
+
+```bash
+# Clone and install
+git clone git@github.com:tracebase/tracebase.git
+cd tracebase
+
+# Backend
+cd backend
+pip install -r requirements.txt
+cp .env.example .env
+# Edit .env: set ALLOW_DEMO_AUTH=true, ENVIRONMENT=development
+uvicorn main:app --reload
+
+# Frontend
+cd ../frontend
+npm install
+# Set VITE_INDEXER_URL to mock indexer or real indexer
+npm run dev
+
+# Mock indexer (for early development before real indexer is ready)
+cd ../tools/mock-indexer
+npm install
+npm start   # Serves mock GraphQL at http://localhost:4000/graphql
+```
+
+---
+
+## Error Recovery
+
+### Scenario 1: SDK development takes longer than 8 weeks
+
+**Impact:** dev2 cannot test against real chain data in Week 9.
+
+**Mitigation:** dev2 continues with mock indexer indefinitely. The mock indexer faithfully represents the agreed Public State schema. When the SDK is ready, the only change is swapping the indexer endpoint URL -- no code changes needed in the Dashboard or backend.
+
+### Scenario 2: Public State schema needs to change mid-development
 
 **Process:**
-1. dev1 proposes interface change via GitHub issue
-2. Both devs discuss and agree
-3. dev1 updates interface + MockBlockchainService
-4. dev2 updates ConsentService to use new method
-5. Both merge their changes
+1. dev1 proposes the change via GitHub issue.
+2. Both devs assess impact. dev2 checks mock indexer and GraphQL queries. dev1 checks SDK and contract.
+3. If agreed: dev1 updates contract, dev2 updates mock indexer and queries.
+4. Changes are additive whenever possible (new fields, not modified fields) to avoid breaking existing work.
 
-### Scenario 3: Merge Conflict Between dev1 and dev2
+### Scenario 3: Midnight testnet is unstable during integration
 
-**Prevention:**
-- dev1 rebases on main weekly (git rebase main)
-- File ownership is clear (dev1 owns contracts/, dev2 owns frontend/)
-- Shared files (interface, config) have clear change protocol
+**Mitigation:**
+- SDK has mock mode. dev1 can develop and test locally without testnet.
+- dev2's mock indexer is completely independent of testnet.
+- Integration testing waits for testnet stability. This only affects the final end-to-end validation, not day-to-day development velocity.
 
-**If it happens:**
-```bash
-# dev1 rebasing before PR
-git checkout dev1/midnight-integration
-git fetch origin
-git rebase origin/main
+### Scenario 4: Proof server Docker image is large or slow to start
 
-# If conflicts in shared files:
-# 1. Resolve conflicts favoring the interface contract
-# 2. Update MidnightBlockchainService to match
-# 3. Run tests to ensure everything works
-git add .
-git rebase --continue
-```
+**Mitigation:**
+- SDK `initialize()` method starts the proof server asynchronously. First call may be slow; subsequent calls reuse the running container.
+- SDK documentation includes a "warm-up" pattern for production deployments (start proof server on app boot, not on first request).
+- All CI tests use mock mode (no Docker required).
 
 ---
 
 ## Success Criteria
 
-**After 4 Weeks:**
+### After Week 8 (Phase A complete)
 
-✅ dev2 has shipped:
-- Working backend API (all endpoints functional)
-- Dashboard (users can view consents, policies, analytics)
-- SDK (developers can integrate in <10 minutes)
-- All using MockBlockchainService (instant, reliable)
+dev1 has delivered:
+- `ComplianceRegistry.compact` deployed to testnet with all circuits functional (verifyDataset, anchorConsent, anchorBatch).
+- `@tracebase/compliance-sdk` published to NPM with mock mode.
+- SDK can `verifyData()`, `recordConsent()`, and `anchorBatch()` against testnet.
+- Merkle tree ported to TypeScript with full test coverage.
+- Mock mode allows all SDK methods to run without Docker or wallet.
 
-✅ dev1 has delivered:
-- Midnight contract deployed to testnet
-- MidnightBlockchainService fully implemented
-- Integration tests passing on testnet
-- Ready to merge to main
+dev2 has delivered:
+- Dashboard UI complete, rendering data from mock indexer.
+- Backend API slimmed down to: auth, API keys, settings, indexer proxy.
+- Mock indexer faithfully represents the Public State schema.
+- Company onboarding flow (wallet address registration) functional.
 
-✅ System is production-ready with feature flag:
-- `USE_MOCK_BLOCKCHAIN=true` → Ship MVP immediately
-- `USE_MOCK_BLOCKCHAIN=false` → Switch to real blockchain when validated
+### After Week 12 (Phase B complete)
 
-✅ Zero merge conflicts:
-- Clean module boundaries respected
-- Interface contract never broken
-- Both devs productive throughout
+- Real Midnight Indexer running, watching `ComplianceRegistry` contract.
+- Dashboard connected to real indexer. Verification table shows real chain data.
+- Public proof pages work end-to-end: SDK submits proof, indexer picks it up, page displays it.
+- Company can install SDK, run `initialize()`, call `verifyData()`, and see results in Dashboard.
+- Backend no longer contains any blockchain service code (`BlockchainServiceInterface`, `MockBlockchainService`, `MidnightBlockchainService` all removed).
+- `USE_MOCK_BLOCKCHAIN` flag removed from codebase entirely.
+
+### Integration health check
+
+The final end-to-end test validates the complete flow:
+
+```typescript
+// 1. Company installs SDK
+// npm install @tracebase/compliance-sdk
+
+// 2. Company initializes SDK
+import { ComplianceSDK } from '@tracebase/compliance-sdk';
+
+const sdk = new ComplianceSDK({
+  seed: 'test-seed-phrase-here',
+  contractAddress: '0x...',
+  networkId: 'testnet',
+});
+await sdk.initialize();
+
+// 3. Company submits a verification
+const result = await sdk.verifyData({
+  datasetHash: 'abc123',
+  records: [{ id: '1', data: 'sample' }],
+});
+console.log(result.txId);  // Real transaction hash on Midnight
+
+// 4. Dashboard shows the verification
+// Navigate to Dashboard -> Verifications table
+// The record with result.txId appears within 60 seconds
+
+// 5. Public proof page works
+// Navigate to /proof/<consentHash>
+// Page shows transaction hash, block number, timestamp, explorer link
+
+// 6. Cleanup
+await sdk.shutdown();
+```
 
 ---
 
 ## Next Steps
 
-1. **Both devs:** Review and approve this architecture document
-2. **Joint session (1 hour):** Define BlockchainServiceInterface final contract
-3. **dev2:** Start on backend API foundation
-4. **dev1:** Start on Midnight node setup
-5. **Weekly syncs:** Monday 10am to align and unblock
-
-Ready to start? 🚀
+1. **dev1:** Begin evolving `ConsentManager.compact` into `ComplianceRegistry.compact`. Finalize and share the Public State schema for dev2 review.
+2. **dev2:** Build the mock indexer server. Start Dashboard refactor to consume GraphQL data.
+3. **Joint session (1 hour):** Review and lock the Public State schema. Both devs sign off.
+4. **Weekly syncs:** Every Monday to align on schema stability and integration readiness.
