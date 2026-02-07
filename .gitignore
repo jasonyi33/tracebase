@@ -82,3 +82,4 @@ test.db
 # IDE
 .cursor/
 .claude/
+backend/.env
