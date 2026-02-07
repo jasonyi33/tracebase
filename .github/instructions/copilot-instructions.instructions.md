@@ -70,18 +70,16 @@ Follow the Tracebase monorepo architecture with clear separation of concerns:
         database.py   # Supabase client
         migrations/   # Alembic migrations
       /models
-        consent.py    # SQLAlchemy models
-        policy.py
-        company.py
-        api_key.py
+        consent.py    # Pydantic model (ConsentRecord)
       /schemas
         consent.py    # Pydantic schemas
         policy.py
       /services
-        consent_service.py      # Business logic
-        blockchain_service.py   # Midnight integration
-        verification_service.py # Dataset verification
+        consent_service.py      # Business logic (demo mode + Supabase)
+        mock_blockchain_service.py
+        midnight_blockchain_service.py
         merkle_tree.py          # For batch anchoring
+        geolocation_service.py  # Async geolocation lookups
     /tests
       test_consent.py
       test_policies.py

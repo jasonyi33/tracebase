@@ -1,0 +1,52 @@
+# Agent OS Standards Index
+
+backend:
+  api:
+    description: Needs description - run /index-standards
+  api-keys:
+    description: Two-tier API key authentication (publishable/secret) with test/live environments
+  blockchain-anchoring:
+    description: Batch Merkle tree anchoring to Midnight blockchain every 15 minutes
+  ccpa-compliance:
+    description: CCPA Right to Delete and Right to Know endpoints with Do Not Sell preference
+  error-responses:
+    description: Structured error format with codes, tenant isolation via 404 responses
+  migrations:
+    description: Needs description - run /index-standards
+  models:
+    description: Needs description - run /index-standards
+  pagination:
+    description: Cursor-based pagination using created_at timestamps for consistent results
+  public-verification:
+    description: Unauthenticated consent verification endpoint with non-PII data only
+  queries:
+    description: Needs description - run /index-standards
+  rate-limiting:
+    description: Dynamic rate limits by key type (pk=100/min, sk=1000/min, IP=20/min)
+  tenant-isolation:
+    description: Query-level company_id filtering with 404 responses for cross-tenant access
+
+frontend:
+  accessibility:
+    description: Needs description - run /index-standards
+  components:
+    description: Needs description - run /index-standards
+  css:
+    description: Needs description - run /index-standards
+  responsive:
+    description: Needs description - run /index-standards
+
+global:
+  coding-style:
+    description: Needs description - run /index-standards
+  commenting:
+    description: Needs description - run /index-standards
+  conventions:
+    description: Needs description - run /index-standards
+  error-handling:
+    description: Needs description - run /index-standards
+  tech-stack:
+    description: Needs description - run /index-standards
+  validation:
+    description: Needs description - run /index-standards
+

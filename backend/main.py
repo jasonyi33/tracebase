@@ -1,26 +1,18 @@
-from fastapi import FastAPI, Depends, Request, Response
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 import datetime
 import logging
 import sys
-import os
 from contextlib import asynccontextmanager
 
-from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth, geolocation, waitlist
+from app.api.v1.endpoints import consent, policies, verification, ccpa, api_keys, analytics, search, notifications, auth, geolocation, admin, waitlist
 from app.api.v1.endpoints import settings as settings_router
-from app.api.v1.endpoints import geolocation, policies_enhanced
 from app.core.config import settings
 from app.core.sentry import configure_sentry
 from app.db.database import get_supabase
-from app.services.mock_blockchain_service import MockBlockchainService
-# Comment out to avoid circular imports
-# from app.services.midnight_blockchain_service import MidnightBlockchainService
-from app.services.anchoring_job import init_anchoring_job
-
-# Rate limiting imports
-from slowapi import _rate_limit_exceeded_handler
+from app.services.blockchain_factory import validate_blockchain_service_config
 from slowapi.errors import RateLimitExceeded
 from app.core.rate_limit import limiter, custom_rate_limit_handler
 
@@ -42,36 +34,59 @@ async def lifespan(app: FastAPI):
     logger.info("Starting Tracebase API server with multi-regulation support")
 
     try:
-        # Initialize database connection
-        supabase = get_supabase()
+        get_supabase()
         logger.info("Connected to Supabase")
-
-        # Database connection is handled by supabase client
-        logger.info("Database connection available")
-
-        # Initialize blockchain service (mock only for now)
-        # Use direct mock service instead of going through the facade to avoid circular imports
-        blockchain_service = MockBlockchainService()
-        logger.info("Initialized mock blockchain service (development mode)")
-
-        app.state.blockchain_service = blockchain_service        # Note: Anchoring job temporarily disabled for initial setup
-        # Will be implemented in a later phase
-        logger.info("Anchoring job scheduler disabled for initial setup")
     except Exception as e:
         logger.error(f"Error during application startup: {str(e)}")
-        # Continue anyway - we'll handle errors in the API endpoints
 
-    # Yield control to FastAPI
+    # Validate blockchain service configuration
+    try:
+        validate_blockchain_service_config()
+    except Exception as e:
+        logger.warning(f"Blockchain service validation skipped: {e}")
+
+    # Start batch anchoring scheduler if using real blockchain
+    scheduler = None
+    if not settings.USE_MOCK_BLOCKCHAIN:
+        try:
+            from apscheduler.schedulers.asyncio import AsyncIOScheduler
+            from apscheduler.triggers.interval import IntervalTrigger
+            from app.jobs.batch_anchoring_job import BatchAnchoringJob
+
+            scheduler = AsyncIOScheduler()
+            job = BatchAnchoringJob()
+
+            scheduler.add_job(
+                job.execute,
+                trigger=IntervalTrigger(minutes=settings.BATCH_ANCHORING_INTERVAL_MINUTES),
+                id="batch_anchoring",
+                name="Anchor pending consents to blockchain",
+                replace_existing=True,
+            )
+
+            scheduler.start()
+            logger.info(
+                f"✅ Scheduler started — batch anchoring every "
+                f"{settings.BATCH_ANCHORING_INTERVAL_MINUTES} minutes"
+            )
+        except ImportError:
+            logger.warning(
+                "⚠️  APScheduler not installed — batch anchoring scheduler disabled. "
+                "Install with: pip install APScheduler"
+            )
+        except Exception as e:
+            logger.error(f"Failed to start scheduler: {e}")
+    else:
+        logger.info("ℹ️  Batch anchoring scheduler disabled (using mock blockchain)")
+
     yield
 
-    # Shutdown services
+    # Shutdown
+    if scheduler is not None:
+        scheduler.shutdown(wait=False)
+        logger.info("Scheduler shut down")
+
     logger.info("Shutting down Tracebase API server")
-    try:
-        if hasattr(app.state, 'anchoring_job'):
-            app.state.anchoring_job.stop_scheduler()
-            logger.info("Anchoring job scheduler stopped")
-    except Exception as e:
-        logger.error(f"Error during shutdown: {str(e)}")
 
 app = FastAPI(
     title="Tracebase API",
@@ -119,11 +134,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/v1", tags=["auth"])
 app.include_router(consent.router, prefix="/api/v1", tags=["consents"])
 
-# Include both legacy and enhanced policy endpoints
-# Legacy policies endpoint for backward compatibility
 app.include_router(policies.router, prefix="/api/v1", tags=["policies"])
-# Enhanced policies endpoint with multi-regulation support (takes precedence)
-app.include_router(policies_enhanced.router, prefix="/api/v1", tags=["policies-enhanced"])
 
 # New geolocation endpoint for jurisdiction detection
 app.include_router(geolocation.router, prefix="/api/v1", tags=["geolocation"])
@@ -135,7 +146,7 @@ app.include_router(analytics.router, prefix="/api/v1", tags=["analytics"])
 app.include_router(search.router, prefix="/api/v1/search", tags=["search"])
 app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["notifications"])
 app.include_router(settings_router.router, prefix="/api/v1/settings", tags=["settings"])
-app.include_router(geolocation.router, prefix="/api/v1", tags=["geolocation"])
+app.include_router(admin.router, prefix="/api/v1", tags=["admin"])
 app.include_router(waitlist.router, prefix="/api/v1", tags=["waitlist"])
 
 @app.get("/")
@@ -150,20 +161,6 @@ def health_check():
         "features": ["multi-regulation", "geolocation", "validation"],
         "timestamp": datetime.datetime.now().isoformat()
     }
-
-# Endpoint to manually trigger anchoring job (for testing/admin)
-@app.post("/admin/trigger-anchoring", tags=["admin"])
-async def trigger_anchoring():
-    try:
-        if hasattr(app.state, 'anchoring_job'):
-            result = await app.state.anchoring_job.run()
-            return result
-        else:
-            logger.warning("Anchoring job not initialized")
-            return {"success": False, "error": "Anchoring job not initialized"}
-    except Exception as e:
-        logger.error(f"Error triggering anchoring job: {str(e)}")
-        return {"success": False, "error": str(e)}
 
 if __name__ == "__main__":
     # Don't try to import and run uvicorn here

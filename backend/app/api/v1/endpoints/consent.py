@@ -143,8 +143,7 @@ async def create_consent(
         return {
             "consent_id": consent.consent_id,
             "status": consent.status,
-            "created_at": consent.created_at,
-            "proof_hash": consent.proof_hash  # Add proof_hash for blockchain anchoring
+            "created_at": consent.created_at
         }
     except ValueError as e:
         raise HTTPException(

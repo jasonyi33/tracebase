@@ -1,13 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from typing import Optional, List
+from typing import List
 from datetime import datetime, timezone
 import uuid
 import copy
 import threading
-from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse, RegulationType
+from app.schemas.policy import PolicyCreate, PolicyUpdate, PolicyResponse
 from app.services.regulation_validator import RegulationValidator
 from app.core.security import get_secret_key
 from app.core.config import settings
+from app.core.rate_limit import limiter, dynamic_rate_limit
 from starlette import status
 import logging
 
@@ -131,13 +132,15 @@ def get_initial_mock_policies():
     return [copy.deepcopy(p) for p in mock_policies]
 
 @router.post("/policies", response_model=PolicyResponse, status_code=status.HTTP_201_CREATED)
-async def create_policy(policy_data: PolicyCreate):
+@limiter.limit(dynamic_rate_limit)
+async def create_policy(
+    request: Request,
+    policy_data: PolicyCreate,
+    api_key_data: dict = Depends(get_secret_key)
+):
     """
     Create a new consent policy with regulation support.
-
-    In development mode, this creates a mock policy without requiring authentication.
-    In production, this would require a secret API key for authentication.
-    
+    Requires a secret API key. Rate limited per key type.
     Supports GDPR, CCPA/CPRA, LGPD, and PIPEDA regulations with specific metadata validation.
     """
     if not USE_MOCK_STORAGE:
@@ -190,9 +193,10 @@ async def create_policy(policy_data: PolicyCreate):
 
         # add to mock storage
         with _mock_data_lock:
-            policies = get_initial_mock_policies()
-            policies.append(new_policy)
-            
+            # ensure seed data is loaded before appending
+            get_initial_mock_policies()
+            mock_policies.append(new_policy)
+
             # initialize version history for this policy
             mock_policy_versions[new_policy["id"]] = [new_policy.copy()]
 
@@ -214,16 +218,17 @@ async def create_policy(policy_data: PolicyCreate):
         ) from e
 
 @router.get("/policies")
+@limiter.limit(dynamic_rate_limit)
 async def list_policies(
+    request: Request,
     active_only: bool = False,
     limit: int = Query(50, ge=1, le=100),
-    offset: int = Query(0, ge=0)
+    offset: int = Query(0, ge=0),
+    api_key_data: dict = Depends(get_secret_key)
 ):
     """
     List consent policies for a company.
-
-    In development mode, returns mock data without requiring authentication.
-    In production, this would require a secret API key for authentication.
+    Requires a secret API key. Rate limited per key type.
     """
     if not USE_MOCK_STORAGE:
         raise HTTPException(
@@ -261,12 +266,15 @@ async def list_policies(
         ) from e
 
 @router.get("/policies/{policy_id}", response_model=PolicyResponse)
-async def get_policy(policy_id: str):
+@limiter.limit(dynamic_rate_limit)
+async def get_policy(
+    request: Request,
+    policy_id: str,
+    api_key_data: dict = Depends(get_secret_key)
+):
     """
     Get details of a specific consent policy.
-
-    In development mode, returns mock data without requiring authentication.
-    In production, this would require a secret API key for authentication.
+    Requires a secret API key. Rate limited per key type.
     """
     if not USE_MOCK_STORAGE:
         raise HTTPException(
@@ -297,15 +305,16 @@ async def get_policy(policy_id: str):
         ) from e
 
 @router.get("/policies/{policy_id}/versions")
-async def get_policy_versions(policy_id: str):
+@limiter.limit(dynamic_rate_limit)
+async def get_policy_versions(
+    request: Request,
+    policy_id: str,
+    api_key_data: dict = Depends(get_secret_key)
+):
     """
     Get all versions of a specific consent policy.
-    
-    Returns a list of all historical versions of the policy,
-    ordered from oldest to newest.
-    
-    In development mode, returns mock version history.
-    In production, this would require a secret API key for authentication.
+    Returns a list of all historical versions, ordered oldest to newest.
+    Requires a secret API key. Rate limited per key type.
     """
     if not USE_MOCK_STORAGE:
         raise HTTPException(
@@ -344,12 +353,16 @@ async def get_policy_versions(policy_id: str):
         ) from e
 
 @router.put("/policies/{policy_id}", response_model=PolicyResponse)
-async def update_policy(policy_id: str, policy_data: PolicyUpdate):
+@limiter.limit(dynamic_rate_limit)
+async def update_policy(
+    request: Request,
+    policy_id: str,
+    policy_data: PolicyUpdate,
+    api_key_data: dict = Depends(get_secret_key)
+):
     """
     Update an existing consent policy (creates a new version).
-
-    In development mode, updates mock data without requiring authentication.
-    In production, this would require a secret API key for authentication.
+    Requires a secret API key. Rate limited per key type.
     """
     if not USE_MOCK_STORAGE:
         raise HTTPException(
@@ -359,23 +372,18 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
     
     try:
         with _mock_data_lock:
-            policies = get_initial_mock_policies()
-            # Find the policy in mock storage
-            for i, policy in enumerate(policies):
+            get_initial_mock_policies()
+            for i, policy in enumerate(mock_policies):
                 if policy["id"] == policy_id:
-                    # Derive local values with fallbacks to preserve omitted fields
                     new_purposes = policy_data.available_purposes if policy_data.available_purposes is not None else policy["available_purposes"]
                     new_data_types = policy_data.available_data_types if policy_data.available_data_types is not None else policy["available_data_types"]
                     new_retention = policy_data.retention_periods if policy_data.retention_periods is not None else policy["retention_periods"]
-                    
-                    # Determine if major or minor version change
-                    # Major change: available_purposes or available_data_types changed
+
                     is_major_change = (
                         set(new_purposes) != set(policy["available_purposes"]) or
                         set(new_data_types) != set(policy["available_data_types"])
                     )
-                    
-                    # Increment version with validation
+
                     try:
                         version_parts = policy["version"].split(".")
                         if len(version_parts) != 2:
@@ -385,13 +393,9 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
                     except (ValueError, TypeError) as ve:
                         logger.warning(f"Invalid version format: {policy['version']}, resetting to 1.0")
                         major_int, minor_int = 1, 0
-                    
-                    if is_major_change:
-                        new_version = f"{major_int + 1}.0"
-                    else:
-                        new_version = f"{major_int}.{minor_int + 1}"
 
-                    # Update policy using local variables to preserve omitted fields
+                    new_version = f"{major_int + 1}.0" if is_major_change else f"{major_int}.{minor_int + 1}"
+
                     updated_policy = {
                         **policy,
                         "name": policy_data.name,
@@ -402,13 +406,12 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
                         "retention_periods": new_retention,
                         "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
                     }
-                    policies[i] = updated_policy
-                    
-                    # Store this version in history
+                    mock_policies[i] = updated_policy
+
                     if policy_id not in mock_policy_versions:
                         mock_policy_versions[policy_id] = []
                     mock_policy_versions[policy_id].append(updated_policy.copy())
-                    
+
                     logger.info(f"Updated policy: {updated_policy['name']}")
                     return updated_policy
 
@@ -427,12 +430,15 @@ async def update_policy(policy_id: str, policy_data: PolicyUpdate):
         ) from e
 
 @router.delete("/policies/{policy_id}", response_model=PolicyResponse)
-async def deactivate_policy(policy_id: str):
+@limiter.limit(dynamic_rate_limit)
+async def deactivate_policy(
+    request: Request,
+    policy_id: str,
+    api_key_data: dict = Depends(get_secret_key)
+):
     """
     Deactivate a consent policy.
-
-    In development mode, updates mock data without requiring authentication.
-    In production, this would require a secret API key for authentication.
+    Requires a secret API key. Rate limited per key type.
     """
     if not USE_MOCK_STORAGE:
         raise HTTPException(
@@ -442,14 +448,13 @@ async def deactivate_policy(policy_id: str):
     
     try:
         with _mock_data_lock:
-            policies = get_initial_mock_policies()
-            # Find the policy in mock storage
-            for policy in policies:
+            get_initial_mock_policies()
+            for policy in mock_policies:
                 if policy["id"] == policy_id:
                     policy["is_active"] = False
                     policy["updated_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
                     logger.info(f"Deactivated policy: {policy['name']}")
-                    return policy
+                    return policy.copy()
 
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

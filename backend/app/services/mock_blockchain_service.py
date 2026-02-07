@@ -164,6 +164,70 @@ class MockBlockchainService:
         
         # Create hash and return with 0x prefix for blockchain compatibility
         return f"0x{hashlib.sha256(json_str.encode()).hexdigest()}"
+
+    # =========================================================================
+    # Interface-Compliant Methods (BlockchainServiceInterface)
+    # =========================================================================
+
+    async def anchor_consent(
+        self,
+        proof_hash: str,
+        consent_id: str
+    ) -> Dict[str, Any]:
+        """
+        Anchor a single consent proof hash to the blockchain (mock).
+
+        Args:
+            proof_hash: SHA-256 hash of consent data
+            consent_id: Unique consent identifier for tracking
+
+        Returns:
+            Dict with blockchain_tx_id, status, anchored_at, simulated
+        """
+        # Simulate network delay
+        await asyncio.sleep(random.uniform(0.3, 0.8))
+
+        tx_id = self._generate_mock_tx_id()
+        block = self._generate_mock_block()
+
+        # Store for later verification
+        self.anchored_data[proof_hash] = {
+            "tx_id": tx_id,
+            "block": block,
+            "consent_id": consent_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
+        return {
+            "blockchain_tx_id": tx_id,
+            "status": "anchored",
+            "anchored_at": datetime.now(timezone.utc).isoformat(),
+            "merkle_root": f"0x{hashlib.sha256(proof_hash.encode()).hexdigest()}",
+            "merkle_proof": self._create_mock_merkle_proof(proof_hash, "0x0"),
+            "leaf_index": 0,
+            "simulated": True,
+        }
+
+    async def verify_proof(
+        self,
+        proof_hash: str,
+        merkle_proof: List[str],
+        merkle_root: str
+    ) -> bool:
+        """
+        Verify that a consent proof hash was included in a Merkle tree batch (mock).
+        Delegates to existing verify_merkle_proof().
+        """
+        return await self.verify_merkle_proof(proof_hash, merkle_root, merkle_proof)
+
+    async def get_transaction(self, tx_id: str) -> Dict[str, Any]:
+        """
+        Retrieve transaction details from the blockchain (mock).
+        Delegates to existing get_transaction_status().
+        """
+        result = await self.get_transaction_status(tx_id)
+        result["simulated"] = True
+        return result
         
     async def get_pending_consents(self, db_session=None) -> List[ConsentRecord]:
         """

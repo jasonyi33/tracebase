@@ -144,35 +144,6 @@ export class WalletService {
   }
 
   /**
-   * Get wallet state in simplified format
-   */
-  async getWalletState(): Promise<WalletState | null> {
-    if (!this.wallet) return null;
-
-    try {
-      const state = await this.wallet.state();
-      return this.transformWalletState(state);
-    } catch (error) {
-      console.error('Error getting wallet state:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Transform connector wallet state to simplified format
-   */
-  private transformWalletState(walletState: DAppConnectorWalletState): WalletState {
-    return {
-      address: walletState.coinPublicKey || null,
-      publicKey: walletState.coinPublicKey || null,
-      chainId: 'midnight-testnet',
-      balances: [],
-      isConnected: !!walletState.coinPublicKey,
-      isLocked: false,
-    };
-  }
-
-  /**
    * Subscribe to connection status changes
    */
   onConnectionChange(callback: (connected: boolean) => void): () => void {
@@ -209,9 +180,17 @@ export class WalletService {
     if (this.statePollingInterval) return;
 
     this.statePollingInterval = setInterval(async () => {
-      const state = await this.getWalletState();
+      const state = await this.getState();
       if (state) {
-        this.notifyStateListeners(state);
+        const walletState: WalletState = {
+          address: state.coinPublicKey || null,
+          publicKey: state.coinPublicKey || null,
+          chainId: 'midnight-testnet',
+          balances: [],
+          isConnected: true,
+          isLocked: false,
+        };
+        this.notifyStateListeners(walletState);
       }
     }, 5000); // Poll every 5 seconds
   }
@@ -237,30 +216,9 @@ export class WalletService {
    * Notify state listeners
    */
   private notifyStateListeners(state: WalletState | null): void {
-    this.stateListeners.forEach((listener) => {
-      try {
-        listener(state);
-      } catch (error) {
-        console.error('Error in state listener:', error);
-      }
-    });
-  }
-
-  /**
-   * Clean up resources
-   */
-  destroy(): void {
-    this.stopStatePolling();
-    this.connectionListeners.clear();
-    this.stateListeners.clear();
-    this.wallet = null;
-    this.serviceUris = null;
-    this.api = null;
+    this.stateListeners.forEach((listener) => listener(state));
   }
 }
 
 // Singleton instance
 export const walletService = new WalletService();
-
-// Export WalletState type
-export type { WalletState };

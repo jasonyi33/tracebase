@@ -17,6 +17,7 @@ class ConsentRecord:
         proof_hash: Optional[str] = None,
         blockchain_tx_id: Optional[str] = None,
         merkle_path: Optional[List[str]] = None,
+        merkle_root: Optional[str] = None,
         consent_id: Optional[str] = None,
         created_at: Optional[datetime] = None,
         anchored_at: Optional[datetime] = None,
@@ -38,6 +39,7 @@ class ConsentRecord:
         self.proof_hash = proof_hash
         self.blockchain_tx_id = blockchain_tx_id
         self.merkle_path = merkle_path
+        self.merkle_root = merkle_root
         self.created_at = created_at or datetime.utcnow()
         self.anchored_at = anchored_at
         self.revoked = revoked
@@ -64,6 +66,7 @@ class ConsentRecord:
             "proof_hash": self.proof_hash,
             "blockchain_tx_id": self.blockchain_tx_id,
             "merkle_path": self.merkle_path,
+            "merkle_root": self.merkle_root,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "anchored_at": self.anchored_at.isoformat() if self.anchored_at else None,
             "revoked": self.revoked,

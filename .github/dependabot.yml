@@ -92,20 +92,6 @@ updates:
           - "jest*"
           - "@jest/*"
 
-  # Root npm dependencies (if any)
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-    open-pull-requests-limit: 5
-    labels:
-      - "dependencies"
-      - "root"
-    commit-message:
-      prefix: "chore(root)"
-
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"

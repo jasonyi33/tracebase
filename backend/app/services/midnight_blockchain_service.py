@@ -507,6 +507,77 @@ class MidnightBlockchainService:
     # Legacy/Compatibility Methods
     # =========================================================================
 
+    # =========================================================================
+    # Interface-Compliant Methods (BlockchainServiceInterface)
+    # =========================================================================
+
+    async def anchor_consent(
+        self,
+        proof_hash: str,
+        consent_id: str
+    ) -> Dict[str, Any]:
+        """
+        Anchor a single consent proof to blockchain.
+
+        Implementation: Create batch of size 1 and delegate to anchor_batch().
+
+        Args:
+            proof_hash: SHA-256 hash of consent data
+            consent_id: Unique consent identifier for tracking
+
+        Returns:
+            Dict with blockchain_tx_id, status, anchored_at, merkle_root, merkle_proof, leaf_index, simulated
+        """
+        logger.info(f"Anchoring single consent {consent_id} with proof hash {proof_hash[:16]}...")
+
+        result = await self.anchor_batch([proof_hash])
+
+        # Extract single consent result from batch
+        return {
+            "blockchain_tx_id": result["tx_id"],
+            "status": "anchored",
+            "anchored_at": result["anchored_at"],
+            "merkle_root": result["merkle_root"],
+            "merkle_proof": [],  # Single item batch has no sibling path
+            "leaf_index": 0,
+            "simulated": False,
+        }
+
+    async def verify_proof(
+        self,
+        proof_hash: str,
+        merkle_proof: List[str],
+        merkle_root: str
+    ) -> bool:
+        """
+        Verify that a consent proof hash was included in a Merkle tree batch.
+        Delegates to existing verify_merkle_proof().
+
+        Args:
+            proof_hash: SHA-256 hash to verify
+            merkle_proof: Path from leaf to root
+            merkle_root: Root hash anchored on blockchain
+
+        Returns:
+            True if proof is valid, False otherwise
+        """
+        return await self.verify_merkle_proof(proof_hash, merkle_root, merkle_proof)
+
+    async def get_transaction(self, tx_id: str) -> Dict[str, Any]:
+        """
+        Retrieve transaction details from the blockchain.
+        Delegates to existing get_transaction_status().
+
+        Args:
+            tx_id: Blockchain transaction ID
+
+        Returns:
+            Dict with tx_id, block_number, status, simulated etc.
+        """
+        result = await self.get_transaction_status(tx_id)
+        result["simulated"] = False
+        return result
+
     def generate_proof_hash(self, consent_data: Dict[str, Any]) -> str:
         """
         Generate a hash for consent data that will be anchored to blockchain.

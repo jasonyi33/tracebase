@@ -1,3 +1,4 @@
+
 ---
 title: Interact with deployed contract
 description: Build a command-line interface to interact with a deployed Hello World contract on Midnight Testnet.

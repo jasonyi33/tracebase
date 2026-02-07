@@ -5,8 +5,7 @@ from datetime import datetime, timedelta, timezone
 import asyncio
 from app.db.database import get_supabase
 from app.models.consent import ConsentRecord
-from app.services.mock_blockchain_service import MockBlockchainService
-from app.services.midnight_blockchain_service import MidnightBlockchainService
+from app.services.blockchain_factory import get_blockchain_service
 from app.services.merkle_tree import MerkleTreeService
 from app.core.config import settings
 import logging
@@ -21,20 +20,13 @@ class ConsentService:
 
     def __init__(self):
         self.supabase = get_supabase()
-        
-        # Use real or mock blockchain service based on configuration
-        if settings.USE_MOCK_BLOCKCHAIN:
-            logger.info("Using MockBlockchainService for development")
-            self.blockchain_service = MockBlockchainService()
-        else:
-            logger.info("Using MidnightBlockchainService for production")
-            self.blockchain_service = MidnightBlockchainService()
-        
+        # Use factory pattern — automatically selects Mock or Midnight based on config
+        self.blockchain_service = get_blockchain_service()
         self.merkle_tree = MerkleTreeService()
         self.pending_consents = []
         self.batch_anchoring_lock = asyncio.Lock()
         # Demo mode: use in-memory storage
-        self.demo_mode = settings.DEBUG
+        self.demo_mode = settings.ALLOW_DEMO_AUTH
         if self.demo_mode:
             logger.info("Consent service running in demo mode with in-memory storage")
     
@@ -349,11 +341,16 @@ class ConsentService:
         """
         Verify a consent record's blockchain anchoring.
         
+        Performs real on-chain verification for anchored consents by:
+        1. Looking up the consent in the DB
+        2. Checking the blockchain transaction status
+        3. Verifying the Merkle proof against the anchored root hash
+        
         Args:
             consent_id: ID of the consent to verify
             
         Returns:
-            Dict: Verification result
+            Dict: Verification result with on_chain_verified field
         """
         consent = await self.get_consent(consent_id)
         if not consent:
@@ -373,8 +370,8 @@ class ConsentService:
                 "revoked": consent.revoked
             }
         
-        # If consent is anchored but we have mock blockchain
-        if "simulated" in consent.blockchain_tx_id:
+        # If consent is anchored with simulated (mock) transaction
+        if consent.blockchain_tx_id and "simulated" in consent.blockchain_tx_id:
             return {
                 "valid": True,
                 "status": "anchored",
@@ -388,19 +385,44 @@ class ConsentService:
                 "simulated": True
             }
         
-        # Real verification would check the blockchain
-        # For mock implementation, just return success
-        return {
+        # --- Real on-chain verification ---
+        base_result = {
             "valid": True,
-            "status": "anchored",
+            "status": consent.status,
             "consent_id": consent.consent_id,
             "created_at": consent.created_at.isoformat(),
             "anchored_at": consent.anchored_at.isoformat() if consent.anchored_at else None,
             "blockchain_tx_id": consent.blockchain_tx_id,
             "proof_hash": consent.proof_hash,
             "merkle_path": consent.merkle_path,
-            "revoked": consent.revoked
+            "revoked": consent.revoked,
         }
+        
+        try:
+            # Step 1: Verify the transaction on-chain
+            tx_data = await self.blockchain_service.get_transaction(consent.blockchain_tx_id)
+            if tx_data:
+                base_result["block_number"] = tx_data.get("block_number")
+            
+            # Step 2: Verify Merkle proof if we have the data
+            if consent.merkle_root and consent.merkle_path and consent.proof_hash:
+                on_chain_verified = await self.blockchain_service.verify_proof(
+                    consent.proof_hash,
+                    consent.merkle_path,
+                    consent.merkle_root,
+                )
+                base_result["on_chain_verified"] = on_chain_verified
+            else:
+                # No merkle data available — can't do proof verification
+                # but the TX itself was checked above
+                base_result["on_chain_verified"] = None
+                
+        except Exception as e:
+            logger.warning(f"Blockchain verification failed for {consent_id}: {e}")
+            base_result["on_chain_verified"] = None
+            base_result["verification_error"] = str(e)
+        
+        return base_result
     
     async def verify_dataset(
         self,

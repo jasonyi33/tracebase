@@ -39,13 +39,22 @@ export const useWalletStore = create<WalletStore>((set, _get) => ({
       await walletService.connect();
       
       // Get initial wallet state
-      const state = await walletService.getWalletState();
+      const state = await walletService.getState();
       
       if (state) {
+        const walletState: WalletState = {
+          address: state.coinPublicKey || null,
+          publicKey: state.coinPublicKey || null,
+          chainId: 'midnight-testnet',
+          balances: [],
+          isConnected: true,
+          isLocked: false,
+        };
+
         set({ 
           isConnected: true, 
           isConnecting: false, 
-          walletState: state,
+          walletState,
           error: null 
         });
 
@@ -82,9 +91,17 @@ export const useWalletStore = create<WalletStore>((set, _get) => ({
 
   refreshState: async () => {
     try {
-      const state = await walletService.getWalletState();
+      const state = await walletService.getState();
       if (state) {
-        set({ walletState: state });
+        const walletState: WalletState = {
+          address: state.coinPublicKey || null,
+          publicKey: state.coinPublicKey || null,
+          chainId: 'midnight-testnet',
+          balances: [],
+          isConnected: true,
+          isLocked: false,
+        };
+        set({ walletState });
       }
     } catch (error) {
       console.error('Failed to refresh wallet state:', error);
