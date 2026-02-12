@@ -1,36 +1,36 @@
-import type { 
-  DAppConnectorAPI, 
-  DAppConnectorWalletAPI, 
-  ServiceUriConfig, 
-  DAppConnectorWalletState 
-} from '@midnight-ntwrk/dapp-connector-api';
-import semver from 'semver';
+import type {
+  DAppConnectorAPI,
+  DAppConnectorWalletAPI,
+  ServiceUriConfig,
+  DAppConnectorWalletState,
+} from '@midnight-ntwrk/dapp-connector-api'
+import semver from 'semver'
 
 interface WalletState {
-  address: string | null;
-  publicKey: string | null;
-  chainId: string;
-  balances: any[];
-  isConnected: boolean;
-  isLocked: boolean;
+  address: string | null
+  publicKey: string | null
+  chainId: string
+  balances: any[]
+  isConnected: boolean
+  isLocked: boolean
 }
 
 export class WalletService {
-  private api: DAppConnectorAPI | null = null;
-  private wallet: DAppConnectorWalletAPI | null = null;
-  private serviceUris: ServiceUriConfig | null = null;
-  private connectionListeners: Set<(connected: boolean) => void> = new Set();
-  private stateListeners: Set<(state: WalletState | null) => void> = new Set();
-  private statePollingInterval?: NodeJS.Timeout;
-  
+  private api: DAppConnectorAPI | null = null
+  private wallet: DAppConnectorWalletAPI | null = null
+  private serviceUris: ServiceUriConfig | null = null
+  private connectionListeners: Set<(connected: boolean) => void> = new Set()
+  private stateListeners: Set<(state: WalletState | null) => void> = new Set()
+  private statePollingInterval?: ReturnType<typeof setInterval>
+
   // Version compatibility
-  private readonly compatibleConnectorAPIVersion = '1.x';
+  private readonly compatibleConnectorAPIVersion = '1.x'
 
   constructor() {
-    this.detectWallet();
+    this.detectWallet()
     // Poll for wallet availability if not immediately detected
     if (!this.api) {
-      this.pollForWallet();
+      this.pollForWallet()
     }
   }
 
@@ -38,10 +38,10 @@ export class WalletService {
    * Detect if Midnight Lace wallet is available
    */
   private detectWallet(): boolean {
-    if (typeof window === 'undefined') return false;
-    
-    this.api = (window as any).midnight?.mnLace || null;
-    return !!this.api;
+    if (typeof window === 'undefined') return false
+
+    this.api = (window as any).midnight?.mnLace || null
+    return !!this.api
   }
 
   /**
@@ -50,71 +50,81 @@ export class WalletService {
   private pollForWallet(): void {
     const pollInterval = setInterval(() => {
       if (this.detectWallet()) {
-        clearInterval(pollInterval);
-        console.log('Midnight Lace wallet detected after polling');
+        clearInterval(pollInterval)
+        console.log('Midnight Lace wallet detected after polling')
       }
-    }, 5000); // Check every 5 seconds
+    }, 5000) // Check every 5 seconds
 
     // Stop polling after 30 seconds
-    setTimeout(() => clearInterval(pollInterval), 30000);
+    setTimeout(() => clearInterval(pollInterval), 30000)
   }
 
   /**
    * Check if wallet extension is detected
    */
   isWalletDetected(): boolean {
-    return !!this.api;
+    return !!this.api
   }
 
   /**
    * Check if wallet is currently connected
    */
   async isConnected(): Promise<boolean> {
-    if (!this.api || !this.wallet) return false;
-    
+    if (!this.api || !this.wallet) return false
+
     try {
-      return await this.api.isEnabled();
+      return await this.api.isEnabled()
     } catch (error) {
-      console.error('Error checking wallet connection:', error);
-      return false;
+      console.error('Error checking wallet connection:', error)
+      return false
     }
   }
 
   /**
    * Connect to the wallet using the official API flow
    */
-  async connect(): Promise<{ wallet: DAppConnectorWalletAPI; uris: ServiceUriConfig }> {
+  async connect(): Promise<{
+    wallet: DAppConnectorWalletAPI
+    uris: ServiceUriConfig
+  }> {
     if (!this.api) {
-      throw new Error('Midnight Lace wallet not detected. Please install the extension.');
+      throw new Error(
+        'Midnight Lace wallet not detected. Please install the extension.'
+      )
     }
 
     try {
       // Check version compatibility
-      if (!semver.satisfies(this.api.apiVersion, this.compatibleConnectorAPIVersion)) {
+      if (
+        !semver.satisfies(
+          this.api.apiVersion,
+          this.compatibleConnectorAPIVersion
+        )
+      ) {
         throw new Error(
           `Incompatible wallet version. Expected ${this.compatibleConnectorAPIVersion}, got ${this.api.apiVersion}`
-        );
+        )
       }
 
       // Follow the official connection flow
-      await this.api.isEnabled();
-      const wallet = await this.api.enable();
-      const uris = await this.api.serviceUriConfig();
+      await this.api.isEnabled()
+      const wallet = await this.api.enable()
+      const uris = await this.api.serviceUriConfig()
 
       // Store references
-      this.wallet = wallet;
-      this.serviceUris = uris;
+      this.wallet = wallet
+      this.serviceUris = uris
 
       // Notify listeners
-      this.notifyConnectionListeners(true);
+      this.notifyConnectionListeners(true)
 
       // Start polling for state changes
-      this.startStatePolling();
+      this.startStatePolling()
 
-      return { wallet, uris };
+      return { wallet, uris }
     } catch (error) {
-      console.error('Wallet connection error:', error);
-      throw error;
+      console.error('Wallet connection error:', error)
+      throw error
     }
   }
 
@@ -122,24 +132,24 @@ export class WalletService {
    * Disconnect from wallet
    */
   async disconnect(): Promise<void> {
-    this.wallet = null;
-    this.serviceUris = null;
-    this.stopStatePolling();
-    this.notifyConnectionListeners(false);
-    this.notifyStateListeners(null);
+    this.wallet = null
+    this.serviceUris = null
+    this.stopStatePolling()
+    this.notifyConnectionListeners(false)
+    this.notifyStateListeners(null)
   }
 
   /**
    * Get current wallet state
    */
   async getState(): Promise<DAppConnectorWalletState | null> {
-    if (!this.wallet) return null;
+    if (!this.wallet) return null
 
     try {
-      return await this.wallet.state();
+      return await this.wallet.state()
     } catch (error) {
-      console.error('Error getting wallet state:', error);
-      return null;
+      console.error('Error getting wallet state:', error)
+      return null
     }
   }
 
@@ -147,40 +157,40 @@ export class WalletService {
    * Subscribe to connection status changes
    */
   onConnectionChange(callback: (connected: boolean) => void): () => void {
-    this.connectionListeners.add(callback);
-    return () => this.connectionListeners.delete(callback);
+    this.connectionListeners.add(callback)
+    return () => this.connectionListeners.delete(callback)
   }
 
   /**
    * Subscribe to wallet state changes
    */
   onStateChange(callback: (state: WalletState | null) => void): () => void {
-    this.stateListeners.add(callback);
-    return () => this.stateListeners.delete(callback);
+    this.stateListeners.add(callback)
+    return () => this.stateListeners.delete(callback)
   }
 
   /**
    * Get service URIs
    */
   getServiceUris(): ServiceUriConfig | null {
-    return this.serviceUris;
+    return this.serviceUris
   }
 
   /**
    * Get wallet API reference
    */
   getWallet(): DAppConnectorWalletAPI | null {
-    return this.wallet;
+    return this.wallet
   }
 
   /**
    * Start polling for wallet state changes
    */
   private startStatePolling(): void {
-    if (this.statePollingInterval) return;
+    if (this.statePollingInterval) return
 
     this.statePollingInterval = setInterval(async () => {
-      const state = await this.getState();
+      const state = await this.getState()
       if (state) {
         const walletState: WalletState = {
           address: state.coinPublicKey || null,
@@ -189,10 +199,10 @@ export class WalletService {
           balances: [],
           isConnected: true,
           isLocked: false,
-        };
-        this.notifyStateListeners(walletState);
+        }
+        this.notifyStateListeners(walletState)
       }
-    }, 5000); // Poll every 5 seconds
+    }, 5000) // Poll every 5 seconds
   }
 
   /**
@@ -200,8 +210,8 @@ export class WalletService {
    */
   private stopStatePolling(): void {
     if (this.statePollingInterval) {
-      clearInterval(this.statePollingInterval);
-      this.statePollingInterval = undefined;
+      clearInterval(this.statePollingInterval)
+      this.statePollingInterval = undefined
     }
   }
 
@@ -209,16 +219,16 @@ export class WalletService {
    * Notify connection listeners
    */
   private notifyConnectionListeners(connected: boolean): void {
-    this.connectionListeners.forEach((listener) => listener(connected));
+    this.connectionListeners.forEach(listener => listener(connected))
   }
 
   /**
    * Notify state listeners
    */
   private notifyStateListeners(state: WalletState | null): void {
-    this.stateListeners.forEach((listener) => listener(state));
+    this.stateListeners.forEach(listener => listener(state))
   }
 }
 
 // Singleton instance
-export const walletService = new WalletService();
+export const walletService = new WalletService()
