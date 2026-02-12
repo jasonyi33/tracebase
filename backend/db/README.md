@@ -204,4 +204,4 @@ you can use these ids in your backend tests and sdk examples.
 - [supabase documentation](https://supabase.com/docs)
 - [postgres row level security](https://supabase.com/docs/guides/auth/row-level-security)
 - [connection pooling](https://supabase.com/docs/guides/database/connecting-to-postgres#connection-pooler)
-- [tracebase deployment guide](../docs/DEPLOYMENT.md)
+- [tracebase deployment guide](../../docs/archive/DEPLOYMENT.md)

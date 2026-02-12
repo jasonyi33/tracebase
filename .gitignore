@@ -81,5 +81,12 @@ test.db
 
 # IDE
 .cursor/
-.claude/
+.claude/*
+!.claude/commands/
+!.claude/commands/**
+!.claude/agents/
+!.claude/agents/**
+!.claude/hooks/
+!.claude/hooks/**
+!.claude/settings.json
 backend/.env
