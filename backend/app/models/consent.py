@@ -1,6 +1,8 @@
 from datetime import datetime
 from uuid import uuid4
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
+from urllib.parse import urlparse
+
 
 class ConsentRecord:
     def __init__(
@@ -25,6 +27,13 @@ class ConsentRecord:
         revoked_at: Optional[datetime] = None,
         revocation_reason: Optional[str] = None,
         expires_at: Optional[datetime] = None,
+        # Per-record provenance fields for asset-level consent tracking
+        source_url: Optional[str] = None,
+        source_domain: Optional[str] = None,
+        asset_id: Optional[str] = None,
+        asset_type: Optional[str] = None,
+        asset_metadata: Optional[Dict[str, Any]] = None,
+        content_hash: Optional[str] = None,
     ):
         self.consent_id = consent_id or str(uuid4())
         self.user_id = user_id
@@ -46,6 +55,28 @@ class ConsentRecord:
         self.revoked_at = revoked_at
         self.revocation_reason = revocation_reason
         self.expires_at = expires_at
+        # Per-record provenance fields
+        self.source_url = source_url
+        self.source_domain = source_domain or self._extract_domain(source_url)
+        self.asset_id = asset_id
+        self.asset_type = asset_type
+        self.asset_metadata = asset_metadata
+        self.content_hash = content_hash
+
+    @staticmethod
+    def _extract_domain(url: Optional[str]) -> Optional[str]:
+        """Extract domain from URL for opt-out matching."""
+        if not url:
+            return None
+        try:
+            parsed = urlparse(url)
+            domain = parsed.netloc or parsed.path.split("/")[0]
+            # Remove www. prefix for consistent matching
+            if domain.startswith("www."):
+                domain = domain[4:]
+            return domain.lower() if domain else None
+        except Exception:
+            return None
     
     @classmethod
     def from_dict(cls, data: dict) -> "ConsentRecord":
@@ -73,4 +104,11 @@ class ConsentRecord:
             "revoked_at": self.revoked_at.isoformat() if self.revoked_at else None,
             "revocation_reason": self.revocation_reason,
             "expires_at": self.expires_at.isoformat() if self.expires_at else None,
+            # Per-record provenance fields
+            "source_url": self.source_url,
+            "source_domain": self.source_domain,
+            "asset_id": self.asset_id,
+            "asset_type": self.asset_type,
+            "asset_metadata": self.asset_metadata,
+            "content_hash": self.content_hash,
         }
