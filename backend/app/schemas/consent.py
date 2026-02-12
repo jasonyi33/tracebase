@@ -42,6 +42,61 @@ class ConsentMechanism(str, Enum):
     OPT_OUT_HONORED = "opt_out_honored"
     PARENTAL_CONSENT = "parental_consent"
 
+
+class AssetTypeEnum:
+    """Types of assets that can have consent attached."""
+    IMAGE = "image"
+    TEXT = "text"
+    AUDIO = "audio"
+    VIDEO = "video"
+    DATASET = "dataset"
+    DOCUMENT = "document"
+    CODE = "code"
+    OTHER = "other"
+
+
+class AssetMetadata(BaseModel):
+    """Metadata for asset-level consent tracking (C2PA compatible)."""
+    source_url: Optional[str] = Field(
+        None,
+        description="Original URL where the data/asset was collected"
+    )
+    asset_id: Optional[str] = Field(
+        None,
+        description="Unique identifier for the asset this consent covers"
+    )
+    asset_type: Optional[str] = Field(
+        None,
+        description="Type of asset (image, text, audio, video, dataset, etc.)"
+    )
+    content_hash: Optional[str] = Field(
+        None,
+        description="SHA-256 hash of the asset content for verification"
+    )
+    custom_metadata: Optional[Dict[str, Any]] = Field(
+        None,
+        description="Custom metadata fields for the asset"
+    )
+
+    @field_validator("asset_type")
+    @classmethod
+    def validate_asset_type(cls, v):
+        if v is None:
+            return v
+        valid_types = [
+            AssetTypeEnum.IMAGE,
+            AssetTypeEnum.TEXT,
+            AssetTypeEnum.AUDIO,
+            AssetTypeEnum.VIDEO,
+            AssetTypeEnum.DATASET,
+            AssetTypeEnum.DOCUMENT,
+            AssetTypeEnum.CODE,
+            AssetTypeEnum.OTHER,
+        ]
+        if v not in valid_types:
+            raise ValueError(f"Invalid asset type: {v}. Valid values: {valid_types}")
+        return v
+
 class ConsentBase(BaseModel):
     user_id: str = Field(..., min_length=1, description="Company's user identifier")
     policy_id: UUID = Field(..., description="UUID of the consent policy")
@@ -96,6 +151,28 @@ class ConsentBase(BaseModel):
     limit_sensitive_use_status: Optional[bool] = Field(
         None,
         description="Limit Use of Sensitive PI status (CPRA)"
+    )
+
+    # Per-record provenance fields for asset-level consent
+    source_url: Optional[str] = Field(
+        None,
+        description="Original URL where the data/asset was collected"
+    )
+    asset_id: Optional[str] = Field(
+        None,
+        description="Unique identifier for the asset this consent covers"
+    )
+    asset_type: Optional[str] = Field(
+        None,
+        description="Type of asset (image, text, audio, video, dataset, etc.)"
+    )
+    asset_metadata: Optional[Dict[str, Any]] = Field(
+        None,
+        description="Custom metadata for the asset (C2PA compatible)"
+    )
+    content_hash: Optional[str] = Field(
+        None,
+        description="SHA-256 hash of the asset content for verification"
     )
 
     @field_validator("purposes")
@@ -187,6 +264,14 @@ class ConsentDetail(ConsentResponse):
     global_privacy_control_honored: bool = False
     do_not_sell_status: Optional[bool] = None
     limit_sensitive_use_status: Optional[bool] = None
+
+    # Per-record provenance fields
+    source_url: Optional[str] = None
+    source_domain: Optional[str] = None
+    asset_id: Optional[str] = None
+    asset_type: Optional[str] = None
+    asset_metadata: Optional[Dict[str, Any]] = None
+    content_hash: Optional[str] = None
 
 class ConsentRevoke(BaseModel):
     reason: Optional[str] = Field(None, description="Reason for revocation")

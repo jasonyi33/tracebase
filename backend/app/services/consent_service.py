@@ -62,7 +62,13 @@ class ConsentService:
                 blockchain_tx_id=None,
                 created_at=datetime.now(timezone.utc),
                 anchored_at=None,
-                revoked=False
+                revoked=False,
+                # Per-record provenance fields
+                source_url=consent_data.get("source_url"),
+                asset_id=consent_data.get("asset_id"),
+                asset_type=consent_data.get("asset_type"),
+                asset_metadata=consent_data.get("asset_metadata"),
+                content_hash=consent_data.get("content_hash"),
             )
             return consent_record
 
@@ -90,7 +96,13 @@ class ConsentService:
             status="pending_anchor",
             proof_hash=None,  # Will be set below
             created_at=datetime.now(timezone.utc),
-            expires_at=expires_at
+            expires_at=expires_at,
+            # Per-record provenance fields
+            source_url=consent_data.get("source_url"),
+            asset_id=consent_data.get("asset_id"),
+            asset_type=consent_data.get("asset_type"),
+            asset_metadata=consent_data.get("asset_metadata"),
+            content_hash=consent_data.get("content_hash"),
         )
         
         # Generate the proof hash
@@ -654,13 +666,240 @@ class ConsentService:
         # In production, this would actually anchor to blockchain
         # Here we just wait to simulate network delay
         await asyncio.sleep(1.0)
-        
+
         # Update the consent record with the revocation info
         update_data = {
             "revocation_blockchain_tx_id": f"simulated_tx_{uuid.uuid4()}"
         }
-        
+
         self.supabase.table("consent_records") \
             .update(update_data) \
             .eq("consent_id", consent_id) \
             .execute()
+
+    async def get_consent_by_asset(
+        self,
+        asset_id: str,
+        company_id: str,
+        include_revoked: bool = False,
+    ) -> Optional[ConsentRecord]:
+        """
+        Get consent record by asset ID.
+
+        Args:
+            asset_id: The unique asset identifier
+            company_id: Company ID
+            include_revoked: Whether to include revoked consents
+
+        Returns:
+            ConsentRecord if found, None otherwise
+        """
+        if self.demo_mode:
+            logger.info(f"Demo mode: searching for consent with asset_id {asset_id}")
+            return None
+
+        query = (
+            self.supabase.table("consent_records")
+            .select("*")
+            .eq("company_id", company_id)
+            .eq("asset_id", asset_id)
+        )
+
+        if not include_revoked:
+            query = query.eq("revoked", False)
+
+        result = query.limit(1).execute()
+
+        if not result.data:
+            return None
+
+        return ConsentRecord.from_dict(result.data[0])
+
+    async def get_consent_by_content_hash(
+        self,
+        content_hash: str,
+        company_id: str,
+        include_revoked: bool = False,
+    ) -> Optional[ConsentRecord]:
+        """
+        Get consent record by content hash.
+
+        Args:
+            content_hash: SHA-256 hash of the content
+            company_id: Company ID
+            include_revoked: Whether to include revoked consents
+
+        Returns:
+            ConsentRecord if found, None otherwise
+        """
+        if self.demo_mode:
+            logger.info(f"Demo mode: searching for consent with content_hash {content_hash}")
+            return None
+
+        query = (
+            self.supabase.table("consent_records")
+            .select("*")
+            .eq("company_id", company_id)
+            .eq("content_hash", content_hash)
+        )
+
+        if not include_revoked:
+            query = query.eq("revoked", False)
+
+        result = query.limit(1).execute()
+
+        if not result.data:
+            return None
+
+        return ConsentRecord.from_dict(result.data[0])
+
+    async def list_consents_by_domain(
+        self,
+        source_domain: str,
+        company_id: str,
+        include_revoked: bool = False,
+        limit: int = 100,
+    ) -> List[ConsentRecord]:
+        """
+        List consent records by source domain.
+
+        Args:
+            source_domain: Domain to filter by
+            company_id: Company ID
+            include_revoked: Whether to include revoked consents
+            limit: Maximum records to return
+
+        Returns:
+            List of matching ConsentRecords
+        """
+        if self.demo_mode:
+            logger.info(f"Demo mode: searching for consents with source_domain {source_domain}")
+            return []
+
+        query = (
+            self.supabase.table("consent_records")
+            .select("*")
+            .eq("company_id", company_id)
+            .eq("source_domain", source_domain.lower())
+        )
+
+        if not include_revoked:
+            query = query.eq("revoked", False)
+
+        result = query.limit(limit).execute()
+
+        if not result.data:
+            return []
+
+        return [ConsentRecord.from_dict(item) for item in result.data]
+
+    async def verify_asset_consent(
+        self,
+        asset_id: str,
+        required_purposes: List[str],
+        required_data_types: List[str],
+        company_id: str,
+    ) -> Dict[str, Any]:
+        """
+        Verify consent exists for a specific asset.
+
+        Args:
+            asset_id: The asset to verify consent for
+            required_purposes: Required purposes
+            required_data_types: Required data types
+            company_id: Company ID
+
+        Returns:
+            Dict with verification results
+        """
+        consent = await self.get_consent_by_asset(asset_id, company_id)
+
+        if not consent:
+            return {
+                "verified": False,
+                "asset_id": asset_id,
+                "reason": "no_consent_found",
+            }
+
+        # Check if consent is expired
+        if consent.expires_at and consent.expires_at < datetime.now(timezone.utc):
+            return {
+                "verified": False,
+                "asset_id": asset_id,
+                "consent_id": consent.consent_id,
+                "reason": "consent_expired",
+                "expired_at": consent.expires_at.isoformat(),
+            }
+
+        # Check if required purposes are covered
+        missing_purposes = [p for p in required_purposes if p not in consent.purposes]
+        missing_data_types = [dt for dt in required_data_types if dt not in consent.data_types]
+
+        if missing_purposes or missing_data_types:
+            return {
+                "verified": False,
+                "asset_id": asset_id,
+                "consent_id": consent.consent_id,
+                "reason": "insufficient_consent",
+                "missing_purposes": missing_purposes,
+                "missing_data_types": missing_data_types,
+            }
+
+        return {
+            "verified": True,
+            "asset_id": asset_id,
+            "consent_id": consent.consent_id,
+            "status": consent.status,
+            "purposes": consent.purposes,
+            "data_types": consent.data_types,
+            "blockchain_tx_id": consent.blockchain_tx_id,
+            "content_hash": consent.content_hash,
+            "source_url": consent.source_url,
+        }
+
+    async def batch_verify_assets(
+        self,
+        asset_ids: List[str],
+        required_purposes: List[str],
+        required_data_types: List[str],
+        company_id: str,
+    ) -> Dict[str, Any]:
+        """
+        Verify consent for multiple assets.
+
+        Args:
+            asset_ids: List of asset IDs to verify
+            required_purposes: Required purposes
+            required_data_types: Required data types
+            company_id: Company ID
+
+        Returns:
+            Dict with batch verification results
+        """
+        results = {
+            "total": len(asset_ids),
+            "verified_count": 0,
+            "failed_count": 0,
+            "verified_assets": [],
+            "failed_assets": [],
+            "details": {},
+        }
+
+        for asset_id in asset_ids:
+            verification = await self.verify_asset_consent(
+                asset_id=asset_id,
+                required_purposes=required_purposes,
+                required_data_types=required_data_types,
+                company_id=company_id,
+            )
+
+            results["details"][asset_id] = verification
+
+            if verification["verified"]:
+                results["verified_count"] += 1
+                results["verified_assets"].append(asset_id)
+            else:
+                results["failed_count"] += 1
+                results["failed_assets"].append(asset_id)
+
+        return results
