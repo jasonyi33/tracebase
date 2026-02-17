@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'
 
 /* HIDDEN: Footer links data - uncomment to restore
 const footerLinks = {
@@ -38,17 +38,26 @@ const NewFooter = () => {
           {/* Brand column */}
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
-                <span className="text-white font-bold text-xl">T</span>
+              <div className="w-10 h-10 flex items-center justify-center">
+                <img src="/logo.png" alt="Tracebase" className="w-10 h-10" />
               </div>
-                <span className="text-xl font-bold text-white tracking-tight">Tracebase</span>
+              <span className="text-xl font-bold text-white tracking-tight">
+                Tracebase
+              </span>
             </Link>
-              <p className="text-white/60 text-sm leading-relaxed mb-6" style={{ fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif' }}>
-                blockchain-verified consent management for AI companies. build trust with cryptographic proof.
-              </p>
+            <p
+              className="text-white/60 text-sm leading-relaxed mb-6"
+              style={{
+                fontFamily:
+                  'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+              }}
+            >
+              blockchain-verified consent management for AI companies. build
+              trust with cryptographic proof.
+            </p>
           </div>
 
-{/* HIDDEN: Social links and all footer navigation - uncomment to restore
+          {/* HIDDEN: Social links and all footer navigation - uncomment to restore
             <div className="flex items-center gap-4">
               <a
                 href="https://twitter.com/tracebase"
@@ -160,7 +169,13 @@ const NewFooter = () => {
 
         {/* Bottom bar - NO BORDER DIVIDER */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-white/40 text-sm" style={{ fontFamily: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif' }}>
+          <p
+            className="text-white/40 text-sm"
+            style={{
+              fontFamily:
+                'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+            }}
+          >
             © {new Date().getFullYear()} Tracebase. all rights reserved.
           </p>
           <div className="flex items-center gap-6 text-sm text-white/40">
@@ -172,7 +187,7 @@ const NewFooter = () => {
         </div>
       </div>
     </footer>
-  );
-};
+  )
+}
 
-export default NewFooter;
+export default NewFooter

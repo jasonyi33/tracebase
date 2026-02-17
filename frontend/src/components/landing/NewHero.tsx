@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 
 const NewHero = () => {
   return (
@@ -8,24 +8,35 @@ const NewHero = () => {
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-[#0a0a0f]/80">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
-              <span className="text-white font-bold text-xl">T</span>
+            <div className="w-10 h-10 flex items-center justify-center">
+              <img src="/logo.png" alt="Tracebase" className="w-10 h-10" />
             </div>
-            <span className="text-xl font-bold text-white tracking-tight">Tracebase</span>
+            <span className="text-xl font-bold text-white tracking-tight">
+              Tracebase
+            </span>
           </div>
-          
+
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-white/70 hover:text-white transition-colors text-sm font-medium">
+            <a
+              href="#features"
+              className="text-white/70 hover:text-white transition-colors text-sm font-medium"
+            >
               Features
             </a>
-            <a href="#how-it-works" className="text-white/70 hover:text-white transition-colors text-sm font-medium">
+            <a
+              href="#how-it-works"
+              className="text-white/70 hover:text-white transition-colors text-sm font-medium"
+            >
               How it Works
             </a>
-            <a href="#pricing" className="text-white/70 hover:text-white transition-colors text-sm font-medium">
+            <a
+              href="#pricing"
+              className="text-white/70 hover:text-white transition-colors text-sm font-medium"
+            >
               Pricing
             </a>
-            <a 
-              href="https://docs.tracebase.io" 
+            <a
+              href="https://docs.tracebase.io"
               className="text-white/70 hover:text-white transition-colors text-sm font-medium"
               target="_blank"
               rel="noopener noreferrer"
@@ -76,8 +87,9 @@ const NewHero = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-6xl md:text-7xl lg:text-8xl font-bold text-white leading-[1.1] tracking-tight"
             style={{
-              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
-              letterSpacing: '-0.04em'
+              fontFamily:
+                '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+              letterSpacing: '-0.04em',
             }}
           >
             Build trust with
@@ -94,7 +106,9 @@ const NewHero = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-xl md:text-2xl text-white/70 leading-relaxed tracking-tight max-w-3xl mx-auto"
           >
-            The first consent management platform built for AI companies. Collect granular consent, anchor it to the blockchain, and prove compliance to partners and regulators.
+            The first consent management platform built for AI companies.
+            Collect granular consent, anchor it to the blockchain, and prove
+            compliance to partners and regulators.
           </motion.p>
 
           {/* CTA buttons */}
@@ -107,13 +121,26 @@ const NewHero = () => {
             <Link
               to="/login"
               className="group relative overflow-hidden w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold tracking-tight text-lg border border-violet-500/30 hover:shadow-2xl hover:shadow-violet-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
-              style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}
+              style={{
+                fontFamily:
+                  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+              }}
             >
               <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
               <div className="relative flex items-center justify-center gap-2">
                 <span>Start Building Free</span>
-                <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                <svg
+                  className="w-5 h-5 group-hover:translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 7l5 5m0 0l-5 5m5-5H6"
+                  />
                 </svg>
               </div>
             </Link>
@@ -121,14 +148,27 @@ const NewHero = () => {
             <a
               href="https://docs.tracebase.io"
               className="group w-full sm:w-auto px-8 py-4 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:border-violet-500/40 text-white font-semibold tracking-tight text-lg backdrop-blur-xl hover:shadow-lg hover:shadow-violet-500/10 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
-              style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif' }}
+              style={{
+                fontFamily:
+                  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+              }}
               target="_blank"
               rel="noopener noreferrer"
             >
               <div className="relative flex items-center justify-center gap-2">
                 <span>Read the Docs</span>
-                <svg className="w-5 h-5 group-hover:rotate-45 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                <svg
+                  className="w-5 h-5 group-hover:rotate-45 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  />
                 </svg>
               </div>
             </a>
@@ -142,21 +182,29 @@ const NewHero = () => {
             className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-16 max-w-3xl mx-auto mt-16"
           >
             <div>
-              <div className="text-4xl font-bold text-white mb-2 tracking-tight" style={{
-                fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
-                letterSpacing: '-0.02em'
-              }}>
-                {"<200ms"}
+              <div
+                className="text-4xl font-bold text-white mb-2 tracking-tight"
+                style={{
+                  fontFamily:
+                    '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                {'<200ms'}
               </div>
               <div className="text-sm text-white/60 tracking-tight">
                 API Response Time
               </div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-white mb-2 tracking-tight" style={{
-                fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
-                letterSpacing: '-0.02em'
-              }}>
+              <div
+                className="text-4xl font-bold text-white mb-2 tracking-tight"
+                style={{
+                  fontFamily:
+                    '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+                  letterSpacing: '-0.02em',
+                }}
+              >
                 100%
               </div>
               <div className="text-sm text-white/60 tracking-tight">
@@ -164,11 +212,15 @@ const NewHero = () => {
               </div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-white mb-2 tracking-tight" style={{
-                fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
-                letterSpacing: '-0.02em'
-              }}>
-                {"<10min"}
+              <div
+                className="text-4xl font-bold text-white mb-2 tracking-tight"
+                style={{
+                  fontFamily:
+                    '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                {'<10min'}
               </div>
               <div className="text-sm text-white/60 tracking-tight">
                 Integration Time
@@ -197,7 +249,7 @@ const NewHero = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default NewHero;
+export default NewHero
