@@ -62,7 +62,7 @@
     "rollup-plugin-serve": "^3.0.0",
     "rollup-plugin-typescript2": "^0.36.0",
     "ts-jest": "^29.4.6",
-    "typedoc": "^0.28.16",
+    "typedoc": "^0.28.17",
     "typescript": "^5.2.2"
   },
   "dependencies": {
