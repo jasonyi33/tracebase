@@ -70,12 +70,13 @@ const MetadataRow = ({
   const [isNew, setIsNew] = useState(true)
   const scrambledValue = useHashScramble(
     field.value,
-    field.isHash ? isNew : false
+    field.isHash ? isNew : false,
+    750
   )
 
   useEffect(() => {
     setIsNew(true)
-    const timer = setTimeout(() => setIsNew(false), 600)
+    const timer = setTimeout(() => setIsNew(false), 900)
     return () => clearTimeout(timer)
   }, [stageIndex])
 
@@ -84,7 +85,7 @@ const MetadataRow = ({
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      transition={{ delay: index * 0.12, duration: 0.3 }}
+      transition={{ delay: index * 0.18, duration: 0.45 }}
       className="flex flex-col gap-1 py-2.5 border-b border-white/[0.06] last:border-0"
     >
       <p className="text-xs text-white/50 uppercase tracking-wider">

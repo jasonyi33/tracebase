@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from unittest.mock import patch, Mock
 from main import app
+from app.core.security import get_api_key
 
 
 @pytest.fixture
@@ -32,6 +33,14 @@ def mock_api_key_data():
     }
 
 
+@pytest.fixture
+def auth_override(mock_api_key_data):
+    """Override FastAPI get_api_key dependency for authenticated requests"""
+    app.dependency_overrides[get_api_key] = lambda: mock_api_key_data
+    yield
+    app.dependency_overrides.pop(get_api_key, None)
+
+
 class TestCCPAUserDataEndpoint:
     """Integration tests for CCPA Right to Know endpoint"""
 
@@ -39,212 +48,185 @@ class TestCCPAUserDataEndpoint:
         """Test that endpoint requires API key"""
         response = client.get("/api/v1/ccpa/user-data/test_user_123")
 
-        assert response.status_code == 403
+        assert response.status_code == 401
         assert "detail" in response.json()
 
-    def test_ccpa_user_data_success_demo_mode(self, client, mock_api_key, mock_api_key_data):
+    def test_ccpa_user_data_success_demo_mode(self, client, auth_override):
         """Test successful data export in demo mode"""
-        with patch('app.core.security.get_api_key', return_value=mock_api_key_data):
-            response = client.get(
-                "/api/v1/ccpa/user-data/test_user_123",
-                headers={"Authorization": f"Bearer {mock_api_key}"}
-            )
+        response = client.get("/api/v1/ccpa/user-data/test_user_123")
 
-            assert response.status_code == 200
+        assert response.status_code == 200
 
-            data = response.json()
+        data = response.json()
 
-            # Verify structure
-            assert "request_date" in data
-            assert "user_id" in data
-            assert data["user_id"] == "test_user_123"
-            assert "user_id_hash" in data
-            assert "company_id" in data
-            assert data["company_id"] == "test_company"
-            assert "data_summary" in data
-            assert "consent_events" in data
-            assert "policies" in data
-            assert "rights_information" in data
+        # Verify structure
+        assert "request_date" in data
+        assert "user_id" in data
+        assert data["user_id"] == "test_user_123"
+        assert "user_id_hash" in data
+        assert "company_id" in data
+        assert data["company_id"] == "test_company"
+        assert "data_summary" in data
+        assert "consent_events" in data
+        assert "policies" in data
+        assert "rights_information" in data
 
-            # Verify data summary structure
-            assert "total_consents" in data["data_summary"]
-            assert "active_consents" in data["data_summary"]
-            assert "revoked_consents" in data["data_summary"]
-            assert "policies_involved" in data["data_summary"]
+        # Verify data summary structure
+        assert "total_consents" in data["data_summary"]
+        assert "active_consents" in data["data_summary"]
+        assert "revoked_consents" in data["data_summary"]
+        assert "policies_involved" in data["data_summary"]
 
-            # Verify rights information
-            assert "right_to_delete" in data["rights_information"]
-            assert "right_to_opt_out" in data["rights_information"]
-            assert "POST /api/v1/ccpa/deletion-request" in data["rights_information"]["right_to_delete"]
-            assert "POST /api/v1/ccpa/do-not-sell" in data["rights_information"]["right_to_opt_out"]
+        # Verify rights information
+        assert "right_to_delete" in data["rights_information"]
+        assert "right_to_opt_out" in data["rights_information"]
+        assert "POST /api/v1/ccpa/deletion-request" in data["rights_information"]["right_to_delete"]
+        assert "POST /api/v1/ccpa/do-not-sell" in data["rights_information"]["right_to_opt_out"]
 
-    def test_ccpa_user_data_with_include_policies_false(self, client, mock_api_key, mock_api_key_data):
+    def test_ccpa_user_data_with_include_policies_false(self, client, auth_override):
         """Test data export without policy details"""
-        with patch('app.core.security.get_api_key', return_value=mock_api_key_data):
-            response = client.get(
-                "/api/v1/ccpa/user-data/test_user_123?include_policies=false",
-                headers={"Authorization": f"Bearer {mock_api_key}"}
-            )
+        response = client.get("/api/v1/ccpa/user-data/test_user_123?include_policies=false")
 
-            assert response.status_code == 200
+        assert response.status_code == 200
 
-            data = response.json()
+        data = response.json()
 
-            # Policies should be empty
-            assert data["policies"] == []
+        # Policies should be empty
+        assert data["policies"] == []
 
-            # Other data should still be present
-            assert len(data["consent_events"]) > 0
-            assert "data_summary" in data
+        # Other data should still be present
+        assert len(data["consent_events"]) > 0
+        assert "data_summary" in data
 
-    def test_ccpa_user_data_with_include_policies_true(self, client, mock_api_key, mock_api_key_data):
+    def test_ccpa_user_data_with_include_policies_true(self, client, auth_override):
         """Test data export with policy details"""
-        with patch('app.core.security.get_api_key', return_value=mock_api_key_data):
-            response = client.get(
-                "/api/v1/ccpa/user-data/test_user_123?include_policies=true",
-                headers={"Authorization": f"Bearer {mock_api_key}"}
-            )
+        response = client.get("/api/v1/ccpa/user-data/test_user_123?include_policies=true")
 
-            assert response.status_code == 200
+        assert response.status_code == 200
 
-            data = response.json()
+        data = response.json()
 
-            # Policies should be included
-            assert len(data["policies"]) > 0
-            assert "policy_id" in data["policies"][0]
-            assert "name" in data["policies"][0]
-            assert "regulation_type" in data["policies"][0]
+        # Policies should be included
+        assert len(data["policies"]) > 0
+        assert "policy_id" in data["policies"][0]
+        assert "name" in data["policies"][0]
+        assert "regulation_type" in data["policies"][0]
 
-    def test_ccpa_user_data_consent_events_structure(self, client, mock_api_key, mock_api_key_data):
+    def test_ccpa_user_data_consent_events_structure(self, client, auth_override):
         """Test consent events have correct structure"""
-        with patch('app.core.security.get_api_key', return_value=mock_api_key_data):
-            response = client.get(
-                "/api/v1/ccpa/user-data/test_user_123",
-                headers={"Authorization": f"Bearer {mock_api_key}"}
-            )
+        response = client.get("/api/v1/ccpa/user-data/test_user_123")
 
-            assert response.status_code == 200
+        assert response.status_code == 200
 
-            data = response.json()
-            consent_events = data["consent_events"]
+        data = response.json()
+        consent_events = data["consent_events"]
 
-            assert len(consent_events) > 0
+        assert len(consent_events) > 0
 
-            # Check first event structure
-            event = consent_events[0]
-            assert "consent_id" in event
-            assert "policy_id" in event
-            assert "policy_name" in event
-            assert "policy_version" in event
-            assert "regulation_type" in event
-            assert "purposes" in event
-            assert isinstance(event["purposes"], list)
-            assert "data_types" in event
-            assert isinstance(event["data_types"], list)
-            assert "retention_period" in event
-            assert "status" in event
-            assert "created_at" in event
-            assert "proof_hash" in event
-            assert "revoked" in event
-            assert isinstance(event["revoked"], bool)
+        # Check first event structure
+        event = consent_events[0]
+        assert "consent_id" in event
+        assert "policy_id" in event
+        assert "policy_name" in event
+        assert "policy_version" in event
+        assert "regulation_type" in event
+        assert "purposes" in event
+        assert isinstance(event["purposes"], list)
+        assert "data_types" in event
+        assert isinstance(event["data_types"], list)
+        assert "retention_period" in event
+        assert "status" in event
+        assert "created_at" in event
+        assert "proof_hash" in event
+        assert "revoked" in event
+        assert isinstance(event["revoked"], bool)
 
-    def test_ccpa_user_data_no_consents_returns_404(self, client, mock_api_key, mock_api_key_data):
+    def test_ccpa_user_data_no_consents_returns_404(self, client, mock_api_key_data):
         """Test 404 when user has no consents (database mode)"""
-        with patch('app.core.security.get_api_key', return_value=mock_api_key_data), \
-             patch('app.services.ccpa_service.settings') as mock_settings, \
-             patch('app.services.ccpa_service.get_supabase') as mock_supabase:
+        app.dependency_overrides[get_api_key] = lambda: mock_api_key_data
+        try:
+            with patch('app.services.ccpa_service.settings') as mock_settings, \
+                 patch('app.services.ccpa_service.get_supabase') as mock_supabase:
 
-            mock_settings.DEBUG = False  # Force database mode
+                mock_settings.DEBUG = False  # Force database mode
 
-            # Mock empty consent result
-            mock_supabase_instance = Mock()
-            mock_supabase.return_value = mock_supabase_instance
-            mock_consent_result = Mock()
-            mock_consent_result.data = []
-            mock_supabase_instance.table.return_value.select.return_value.eq.return_value.eq.return_value.order.return_value.execute.return_value = mock_consent_result
+                # Mock empty consent result
+                mock_supabase_instance = Mock()
+                mock_supabase.return_value = mock_supabase_instance
+                mock_consent_result = Mock()
+                mock_consent_result.data = []
+                mock_supabase_instance.table.return_value.select.return_value.eq.return_value.eq.return_value.order.return_value.execute.return_value = mock_consent_result
 
-            response = client.get(
-                "/api/v1/ccpa/user-data/nonexistent_user",
-                headers={"Authorization": f"Bearer {mock_api_key}"}
-            )
+                response = client.get("/api/v1/ccpa/user-data/nonexistent_user")
 
-            assert response.status_code == 404
-            assert "detail" in response.json()
-            assert "No consent records found" in response.json()["detail"]
+                assert response.status_code == 404
+                assert "detail" in response.json()
+                assert "No consent records found" in response.json()["detail"]
+        finally:
+            app.dependency_overrides.pop(get_api_key, None)
 
-    def test_ccpa_user_data_different_user_ids(self, client, mock_api_key, mock_api_key_data):
+    def test_ccpa_user_data_different_user_ids(self, client, auth_override):
         """Test export for different user IDs"""
-        with patch('app.core.security.get_api_key', return_value=mock_api_key_data):
-            # First user
-            response1 = client.get(
-                "/api/v1/ccpa/user-data/user_abc",
-                headers={"Authorization": f"Bearer {mock_api_key}"}
-            )
+        # First user
+        response1 = client.get("/api/v1/ccpa/user-data/user_abc")
 
-            # Second user
-            response2 = client.get(
-                "/api/v1/ccpa/user-data/user_xyz",
-                headers={"Authorization": f"Bearer {mock_api_key}"}
-            )
+        # Second user
+        response2 = client.get("/api/v1/ccpa/user-data/user_xyz")
 
-            assert response1.status_code == 200
-            assert response2.status_code == 200
+        assert response1.status_code == 200
+        assert response2.status_code == 200
 
-            data1 = response1.json()
-            data2 = response2.json()
+        data1 = response1.json()
+        data2 = response2.json()
 
-            # User IDs should be different
-            assert data1["user_id"] == "user_abc"
-            assert data2["user_id"] == "user_xyz"
+        # User IDs should be different
+        assert data1["user_id"] == "user_abc"
+        assert data2["user_id"] == "user_xyz"
 
-            # User ID hashes should be different
-            assert data1["user_id_hash"] != data2["user_id_hash"]
+        # User ID hashes should be different
+        assert data1["user_id_hash"] != data2["user_id_hash"]
 
-    def test_ccpa_user_data_response_schema_validation(self, client, mock_api_key, mock_api_key_data):
+    def test_ccpa_user_data_response_schema_validation(self, client, auth_override):
         """Test that response matches CCPAUserDataExport schema"""
-        with patch('app.core.security.get_api_key', return_value=mock_api_key_data):
-            response = client.get(
-                "/api/v1/ccpa/user-data/test_user",
-                headers={"Authorization": f"Bearer {mock_api_key}"}
-            )
+        response = client.get("/api/v1/ccpa/user-data/test_user")
 
-            assert response.status_code == 200
+        assert response.status_code == 200
 
-            data = response.json()
+        data = response.json()
 
-            # Top-level fields
-            required_fields = [
-                "request_date",
-                "user_id",
-                "user_id_hash",
-                "company_id",
-                "data_summary",
-                "consent_events",
-                "policies",
-                "rights_information"
-            ]
+        # Top-level fields
+        required_fields = [
+            "request_date",
+            "user_id",
+            "user_id_hash",
+            "company_id",
+            "data_summary",
+            "consent_events",
+            "policies",
+            "rights_information"
+        ]
 
-            for field in required_fields:
-                assert field in data, f"Missing required field: {field}"
+        for field in required_fields:
+            assert field in data, f"Missing required field: {field}"
 
-            # Data summary fields
-            summary_fields = ["total_consents", "active_consents", "revoked_consents", "policies_involved"]
-            for field in summary_fields:
-                assert field in data["data_summary"]
-                assert isinstance(data["data_summary"][field], int)
+        # Data summary fields
+        summary_fields = ["total_consents", "active_consents", "revoked_consents", "policies_involved"]
+        for field in summary_fields:
+            assert field in data["data_summary"]
+            assert isinstance(data["data_summary"][field], int)
 
-            # Rights information fields
-            rights_fields = [
-                "right_to_delete",
-                "right_to_opt_out",
-                "right_to_non_discrimination",
-                "verification_process",
-                "response_timeline",
-                "contact_info"
-            ]
-            for field in rights_fields:
-                assert field in data["rights_information"]
-                assert isinstance(data["rights_information"][field], str)
+        # Rights information fields
+        rights_fields = [
+            "right_to_delete",
+            "right_to_opt_out",
+            "right_to_non_discrimination",
+            "verification_process",
+            "response_timeline",
+            "contact_info"
+        ]
+        for field in rights_fields:
+            assert field in data["rights_information"]
+            assert isinstance(data["rights_information"][field], str)
 
 
 class TestCCPADoNotSellEndpoint:
@@ -257,25 +239,27 @@ class TestCCPADoNotSellEndpoint:
             json={"user_id": "test_user"}
         )
 
-        assert response.status_code == 403
+        assert response.status_code == 401
 
-    def test_do_not_sell_with_valid_api_key(self, client, mock_api_key, mock_api_key_data):
+    def test_do_not_sell_with_valid_api_key(self, client, mock_api_key_data):
         """Test Do Not Sell with valid authentication"""
-        with patch('app.core.security.get_api_key', return_value=mock_api_key_data), \
-             patch('app.services.consent_service.ConsentService.batch_revoke_user_consents',
-                   return_value={"revoked_count": 3}):
+        app.dependency_overrides[get_api_key] = lambda: mock_api_key_data
+        try:
+            with patch('app.services.consent_service.ConsentService.batch_revoke_user_consents',
+                       return_value={"revoked_count": 3}):
 
-            response = client.post(
-                "/api/v1/ccpa/do-not-sell",
-                headers={"Authorization": f"Bearer {mock_api_key}"},
-                json={"user_id": "test_user"}
-            )
+                response = client.post(
+                    "/api/v1/ccpa/do-not-sell",
+                    json={"user_id": "test_user"}
+                )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["success"] is True
-            assert "revoked_consents" in data
-            assert data["revoked_consents"] == 3
+                assert response.status_code == 200
+                data = response.json()
+                assert data["success"] is True
+                assert "revoked_consents" in data
+                assert data["revoked_consents"] == 3
+        finally:
+            app.dependency_overrides.pop(get_api_key, None)
 
 
 class TestCCPADeletionEndpoint:
@@ -288,25 +272,27 @@ class TestCCPADeletionEndpoint:
             json={"user_id": "test_user"}
         )
 
-        assert response.status_code == 403
+        assert response.status_code == 401
 
-    def test_deletion_with_valid_api_key(self, client, mock_api_key, mock_api_key_data):
+    def test_deletion_with_valid_api_key(self, client, mock_api_key_data):
         """Test Deletion with valid authentication"""
-        with patch('app.core.security.get_api_key', return_value=mock_api_key_data), \
-             patch('app.services.consent_service.ConsentService.batch_revoke_user_consents',
-                   return_value={"revoked_count": 5}):
+        app.dependency_overrides[get_api_key] = lambda: mock_api_key_data
+        try:
+            with patch('app.services.consent_service.ConsentService.batch_revoke_user_consents',
+                       return_value={"revoked_count": 5}):
 
-            response = client.post(
-                "/api/v1/ccpa/deletion-request",
-                headers={"Authorization": f"Bearer {mock_api_key}"},
-                json={"user_id": "test_user"}
-            )
+                response = client.post(
+                    "/api/v1/ccpa/deletion-request",
+                    json={"user_id": "test_user"}
+                )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["success"] is True
-            assert "revoked_consents" in data
-            assert data["revoked_consents"] == 5
+                assert response.status_code == 200
+                data = response.json()
+                assert data["success"] is True
+                assert "revoked_consents" in data
+                assert data["revoked_consents"] == 5
+        finally:
+            app.dependency_overrides.pop(get_api_key, None)
 
 
 if __name__ == "__main__":

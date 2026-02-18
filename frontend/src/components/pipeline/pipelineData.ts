@@ -26,7 +26,7 @@ export const STAGES: PipelineStage[] = [
     bgClass: 'bg-violet-500/20',
     borderClass: 'border-violet-500/30',
     glowClass: 'shadow-violet-500/20',
-    duration: 6000,
+    duration: 9000,
     statusLabel: 'pending_anchor',
     metadata: [
       { key: 'consent_id', value: 'cns_8f3a2b1c4d5e6f7a', isHash: true },
@@ -47,7 +47,7 @@ export const STAGES: PipelineStage[] = [
     bgClass: 'bg-cyan-500/20',
     borderClass: 'border-cyan-500/30',
     glowClass: 'shadow-cyan-500/20',
-    duration: 6000,
+    duration: 9000,
     statusLabel: 'anchored',
     metadata: [
       {
@@ -77,7 +77,7 @@ export const STAGES: PipelineStage[] = [
     bgClass: 'bg-emerald-500/20',
     borderClass: 'border-emerald-500/30',
     glowClass: 'shadow-emerald-500/20',
-    duration: 6000,
+    duration: 9000,
     statusLabel: 'spent',
     metadata: [
       { key: 'model_id', value: 'mdl_gpt4mini_v2.1' },
@@ -103,7 +103,7 @@ export const STAGES: PipelineStage[] = [
     bgClass: 'bg-amber-500/20',
     borderClass: 'border-amber-500/30',
     glowClass: 'shadow-amber-500/20',
-    duration: 6000,
+    duration: 9000,
     statusLabel: 'certified',
     metadata: [
       {
@@ -129,7 +129,7 @@ export const STAGES: PipelineStage[] = [
     bgClass: 'bg-green-500/20',
     borderClass: 'border-green-500/30',
     glowClass: 'shadow-green-500/20',
-    duration: 6000,
+    duration: 9000,
     statusLabel: 'verified',
     metadata: [
       { key: 'verification_url', value: 'tracebase.io/verify/cert_2026Q1' },

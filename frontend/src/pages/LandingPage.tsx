@@ -1,18 +1,22 @@
-import { lazy, Suspense } from 'react';
-import MidnightStarsBackground from '../components/landing/MidnightStarsBackground';
+import { lazy, Suspense } from 'react'
+import MidnightStarsBackground from '../components/landing/MidnightStarsBackground'
 // HIDDEN: import SocialProof from '../components/landing/SocialProof';
-import FinalCTA from '../components/landing/FinalCTA';
-import NewFooter from '../components/landing/NewFooter';
-import ScrollProgressIndicator from '../components/common/ScrollProgressIndicator';
-import { ScrollProvider } from '../contexts/ScrollContext';
+import FinalCTA from '../components/landing/FinalCTA'
+import NewFooter from '../components/landing/NewFooter'
+import ScrollProgressIndicator from '../components/common/ScrollProgressIndicator'
+import { ScrollProvider } from '../contexts/ScrollContext'
 
 // Lazy load heavy components for better performance
-const ProductHero = lazy(() => import('../components/landing/ProductHero'));
-const ComparisonSection = lazy(() => import('../components/landing/ComparisonSection'));
-const InteractiveCodeEditor = lazy(() => import('../components/landing/InteractiveCodeEditor'));
+const ProductHero = lazy(() => import('../components/landing/ProductHero'))
+const ComparisonSection = lazy(
+  () => import('../components/landing/ComparisonSection')
+)
+// HIDDEN: const InteractiveCodeEditor = lazy(() => import('../components/landing/InteractiveCodeEditor'));
 
 // Advanced technical components for enhanced complexity
-const DetailedHowItWorks = lazy(() => import('../components/landing/DetailedHowItWorks'));
+const DetailedHowItWorks = lazy(
+  () => import('../components/landing/DetailedHowItWorks')
+)
 // HIDDEN: const InfrastructureVisualization = lazy(() => import('../components/landing/InfrastructureVisualization'));
 
 // Loading fallback component
@@ -23,25 +27,30 @@ const LoadingSection = () => (
       <p className="text-white/50 text-sm">Loading...</p>
     </div>
   </div>
-);
+)
 
 const LandingPage = () => {
-  const params = new URLSearchParams(window.location.search);
-  const safeMode = params.get('safe') === '1';
+  const params = new URLSearchParams(window.location.search)
+  const safeMode = params.get('safe') === '1'
 
   if (safeMode) {
     return (
       <div className="min-h-screen w-full flex flex-col items-center justify-center text-center p-8">
         <h1 className="text-3xl md:text-5xl font-bold text-white">Tracebase</h1>
         <p className="mt-4 text-gray-300 max-w-xl">
-          Safe mode is active. Heavy visuals are disabled to help diagnose a blank page.
+          Safe mode is active. Heavy visuals are disabled to help diagnose a
+          blank page.
         </p>
         <div className="mt-8 grid gap-4">
-          <a href="/?safe=0" className="text-violet-300 underline">Return to full experience</a>
-          <a href="/dashboard" className="text-violet-300 underline">Go to dashboard</a>
+          <a href="/?safe=0" className="text-violet-300 underline">
+            Return to full experience
+          </a>
+          <a href="/dashboard" className="text-violet-300 underline">
+            Go to dashboard
+          </a>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -69,18 +78,19 @@ const LandingPage = () => {
             <ComparisonSection />
           </Suspense>
 
-{/* HIDDEN: Infrastructure Section - uncomment to restore
+          {/* HIDDEN: Infrastructure Section - uncomment to restore
           <Suspense fallback={<LoadingSection />}>
             <InfrastructureVisualization />
           </Suspense>
 */}
 
-          {/* Interactive Code Editor Section */}
+          {/* HIDDEN: Interactive Code Editor Section - uncomment to restore
           <Suspense fallback={<LoadingSection />}>
             <InteractiveCodeEditor />
           </Suspense>
+*/}
 
-{/* HIDDEN: Social Proof Section (includes "Trusted by leading AI companies" and "What developers are saying") - uncomment to restore
+          {/* HIDDEN: Social Proof Section (includes "Trusted by leading AI companies" and "What developers are saying") - uncomment to restore
           <SocialProof />
 */}
 
@@ -92,7 +102,7 @@ const LandingPage = () => {
         </div>
       </div>
     </ScrollProvider>
-  );
-};
+  )
+}
 
-export default LandingPage;
+export default LandingPage

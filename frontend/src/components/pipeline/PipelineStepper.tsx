@@ -78,7 +78,7 @@ const PipelineStepper = ({
                 animate={isActive ? { scale: [1, 1.1, 1] } : {}}
                 transition={
                   isActive
-                    ? { duration: 2, repeat: Infinity, ease: 'easeInOut' }
+                    ? { duration: 3, repeat: Infinity, ease: 'easeInOut' }
                     : {}
                 }
               >
@@ -119,7 +119,7 @@ const PipelineStepper = ({
                   className={`h-full ${isCompleted ? colors.line : 'bg-transparent'}`}
                   initial={{ width: '0%' }}
                   animate={{ width: isCompleted ? '100%' : '0%' }}
-                  transition={{ duration: 0.5, ease: 'easeOut' }}
+                  transition={{ duration: 0.75, ease: 'easeOut' }}
                 />
               </div>
             )}

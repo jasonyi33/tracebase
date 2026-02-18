@@ -9,12 +9,30 @@ Tests cover critical paths without exhaustive testing of all scenarios.
 import pytest
 from fastapi.testclient import TestClient
 from main import app
+from app.core.security import get_secret_key, get_api_key
 import uuid
 
 client = TestClient(app)
 
 # Mock company ID for testing
 MOCK_COMPANY_ID = "12345678-1234-1234-1234-123456789012"
+
+# Auth override data
+MOCK_SECRET_KEY_DATA = {
+    "company_id": MOCK_COMPANY_ID,
+    "key_type": "secret",
+    "environment": "test"
+}
+
+
+@pytest.fixture(autouse=True)
+def override_auth():
+    """Override auth dependencies for all tests in this module"""
+    app.dependency_overrides[get_secret_key] = lambda: MOCK_SECRET_KEY_DATA
+    app.dependency_overrides[get_api_key] = lambda: MOCK_SECRET_KEY_DATA
+    yield
+    app.dependency_overrides.pop(get_secret_key, None)
+    app.dependency_overrides.pop(get_api_key, None)
 
 
 class TestPolicyEndpoints:

@@ -11,7 +11,7 @@ const ConsentStage = () => (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.75 }}
       className="w-72 bg-gradient-to-br from-slate-800/80 to-slate-900/80 rounded-2xl border border-violet-500/30 p-5 shadow-2xl shadow-violet-500/10"
     >
       <div className="flex items-center gap-2 mb-4">
@@ -44,13 +44,13 @@ const ConsentStage = () => (
         <motion.div
           initial={{ backgroundColor: 'rgba(100,100,100,0.3)' }}
           animate={{ backgroundColor: 'rgba(139,92,246,0.6)' }}
-          transition={{ delay: 0.8, duration: 0.3 }}
+          transition={{ delay: 1.2, duration: 0.45 }}
           className="w-10 h-6 rounded-full relative"
         >
           <motion.div
             initial={{ x: 2 }}
             animate={{ x: 18 }}
-            transition={{ delay: 0.8, duration: 0.3 }}
+            transition={{ delay: 1.2, duration: 0.45 }}
             className="absolute top-1 w-4 h-4 rounded-full bg-white"
           />
         </motion.div>
@@ -60,7 +60,7 @@ const ConsentStage = () => (
       <motion.button
         initial={{ scale: 1 }}
         animate={{ scale: [1, 0.95, 1] }}
-        transition={{ delay: 1.5, duration: 0.2 }}
+        transition={{ delay: 2.25, duration: 0.3 }}
         className="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white text-sm font-medium"
       >
         Accept &amp; Continue
@@ -71,7 +71,7 @@ const ConsentStage = () => (
     <motion.div
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: 2, duration: 0.4 }}
+      transition={{ delay: 3, duration: 0.6 }}
       className="flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20"
     >
       <div className="w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
@@ -95,7 +95,7 @@ const AnchorStage = () => (
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.75 }}
         className="px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20"
       >
         <code className="text-xs font-mono text-cyan-300">0x4e8f...1a3b</code>
@@ -105,7 +105,7 @@ const AnchorStage = () => (
       <motion.div
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
-        transition={{ delay: 0.5, duration: 0.3 }}
+        transition={{ delay: 0.75, duration: 0.45 }}
         className="w-0.5 h-8 bg-gradient-to-b from-cyan-400 to-cyan-600 origin-top"
       />
 
@@ -113,7 +113,7 @@ const AnchorStage = () => (
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1, duration: 0.5 }}
+        transition={{ delay: 1.5, duration: 0.75 }}
         className="relative w-48 h-28 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 flex flex-col items-center justify-center shadow-2xl shadow-cyan-500/10"
       >
         <svg
@@ -138,7 +138,7 @@ const AnchorStage = () => (
       <motion.div
         initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
         animate={{ opacity: 1, scale: 1, rotate: 0 }}
-        transition={{ delay: 2, duration: 0.4, type: 'spring' }}
+        transition={{ delay: 3, duration: 0.6, type: 'spring' }}
         className="flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/20 border border-cyan-500/30"
       >
         <svg
@@ -168,7 +168,7 @@ const TrainingStage = () => (
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: 0.6 }}
         className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center"
       >
         <svg
@@ -190,7 +190,7 @@ const TrainingStage = () => (
       <motion.div
         initial={{ scaleX: 0, opacity: 0 }}
         animate={{ scaleX: 1, opacity: 1 }}
-        transition={{ delay: 0.5, duration: 0.5 }}
+        transition={{ delay: 0.75, duration: 0.75 }}
         className="flex items-center origin-left"
       >
         <div className="w-16 h-0.5 bg-gradient-to-r from-emerald-400 to-emerald-600" />
@@ -201,7 +201,7 @@ const TrainingStage = () => (
       <motion.div
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 1, duration: 0.4 }}
+        transition={{ delay: 1.5, duration: 0.6 }}
         className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex flex-col items-center justify-center"
       >
         <svg
@@ -227,7 +227,7 @@ const TrainingStage = () => (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1.5, duration: 0.4 }}
+      transition={{ delay: 2.25, duration: 0.6 }}
       className="flex flex-col items-center gap-3 mt-4"
     >
       <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
@@ -238,7 +238,7 @@ const TrainingStage = () => (
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2.2, duration: 0.3 }}
+        transition={{ delay: 3.3, duration: 0.45 }}
         className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10"
       >
         <code className="text-xs font-mono text-white/60">
@@ -266,7 +266,7 @@ const CertificationStage = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 1.8, duration: 0.4 }}
+          transition={{ delay: 2.7, duration: 0.6 }}
           className="w-24 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center mb-1"
         >
           <span className="text-xs font-mono text-amber-400 font-bold">
@@ -278,7 +278,7 @@ const CertificationStage = () => {
         <motion.div
           initial={{ scaleY: 0 }}
           animate={{ scaleY: 1 }}
-          transition={{ delay: 1.4, duration: 0.2 }}
+          transition={{ delay: 2.1, duration: 0.3 }}
           className="w-0.5 h-4 bg-amber-500/40 origin-top"
         />
 
@@ -289,7 +289,7 @@ const CertificationStage = () => {
               <motion.div
                 initial={{ opacity: 0, scale: 0.5 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 1 + i * 0.2, duration: 0.3 }}
+                transition={{ delay: 1.5 + i * 0.3, duration: 0.45 }}
                 className="w-16 h-8 rounded-lg bg-amber-500/15 border border-amber-500/20 flex items-center justify-center"
               >
                 <span className="text-[10px] font-mono text-amber-300">
@@ -304,7 +304,7 @@ const CertificationStage = () => {
         <motion.div
           initial={{ scaleY: 0 }}
           animate={{ scaleY: 1 }}
-          transition={{ delay: 0.6, duration: 0.2 }}
+          transition={{ delay: 0.9, duration: 0.3 }}
           className="flex gap-12 my-1"
         >
           <div className="w-0.5 h-4 bg-amber-500/30 mx-auto" />
@@ -318,7 +318,7 @@ const CertificationStage = () => {
               key={label}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 + i * 0.15, duration: 0.3 }}
+              transition={{ delay: 0.3 + i * 0.225, duration: 0.45 }}
               className="w-14 h-8 rounded-lg bg-amber-500/10 border border-amber-500/15 flex items-center justify-center"
             >
               <span className="text-[10px] font-mono text-amber-200">
@@ -333,7 +333,7 @@ const CertificationStage = () => {
       <motion.div
         initial={{ opacity: 0, scale: 0, rotate: -180 }}
         animate={{ opacity: 1, scale: 1, rotate: 0 }}
-        transition={{ delay: 2.5, duration: 0.6, type: 'spring' }}
+        transition={{ delay: 3.75, duration: 0.9, type: 'spring' }}
         className="mt-4 flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-500/20 border-2 border-amber-500/40"
       >
         <svg
@@ -363,7 +363,7 @@ const VerificationStage = () => (
     <motion.div
       initial={{ opacity: 0, scale: 0.5 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.6, type: 'spring' }}
+      transition={{ duration: 0.9, type: 'spring' }}
       className="relative"
     >
       <svg className="w-24 h-28 text-green-400" viewBox="0 0 24 28" fill="none">
@@ -374,7 +374,7 @@ const VerificationStage = () => (
           fill="rgba(34,197,94,0.1)"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: 1.2 }}
+          transition={{ duration: 1.8 }}
         />
         <motion.path
           d="M8 14l3 3 5-5"
@@ -384,7 +384,7 @@ const VerificationStage = () => (
           strokeLinejoin="round"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ delay: 1.2, duration: 0.5 }}
+          transition={{ delay: 1.8, duration: 0.75 }}
         />
       </svg>
     </motion.div>
@@ -393,7 +393,7 @@ const VerificationStage = () => (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1.8, duration: 0.4 }}
+      transition={{ delay: 2.7, duration: 0.6 }}
       className="w-24 h-24 bg-white rounded-lg p-2 shadow-lg shadow-green-500/10"
     >
       {/* Stylized QR pattern */}
@@ -418,7 +418,7 @@ const VerificationStage = () => (
               animate={{
                 opacity: isCorner ? 1 : Math.random() > 0.4 ? 1 : 0.15,
               }}
-              transition={{ delay: 1.8 + i * 0.02 }}
+              transition={{ delay: 2.7 + i * 0.03 }}
               className={`rounded-[1px] ${isCorner ? 'bg-slate-900' : 'bg-slate-700'}`}
             />
           )
@@ -430,7 +430,7 @@ const VerificationStage = () => (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 2.5, duration: 0.4 }}
+      transition={{ delay: 3.75, duration: 0.6 }}
       className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-green-500/20 border border-green-500/30"
     >
       <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
