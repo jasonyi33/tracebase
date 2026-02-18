@@ -23,6 +23,10 @@ class MockBlockchainService:
     def __init__(self):
         self.anchored_data = {}
         self.block_height = 1000000  # Start with arbitrary block height
+        # Commitment-nullifier state
+        self.commitments: Dict[str, bool] = {}
+        self.nullifiers: Dict[str, bool] = {}
+        self.nullifier_to_model: Dict[str, str] = {}
     
     def _generate_mock_tx_id(self) -> str:
         """Generate a fake transaction ID that looks like a blockchain TX ID"""
@@ -325,6 +329,112 @@ class MockBlockchainService:
             if db_session:
                 db_session.rollback()
             return {"success": False, "error": str(e)}
+
+    # =========================================================================
+    # Commitment-Nullifier Methods
+    # =========================================================================
+
+    def _compute_commitment(
+        self, dataset_hash: str, user_id: int, salt: str
+    ) -> str:
+        """
+        Compute commitment = SHA-256(dataset_hash || user_id_le32 || salt).
+        Mirrors the on-chain persistentCommit serialization (canonical form).
+        """
+        import struct
+        data = (
+            bytes.fromhex(dataset_hash)
+            + struct.pack("<I", user_id)
+            + bytes.fromhex(salt)
+        )
+        return hashlib.sha256(data).hexdigest()
+
+    def _compute_nullifier(self, commitment: str, model_id: str) -> str:
+        """
+        Compute nullifier = SHA-256(commitment || model_id).
+        Mirrors the on-chain persistentHash serialization.
+        """
+        data = bytes.fromhex(commitment) + bytes.fromhex(model_id)
+        return hashlib.sha256(data).hexdigest()
+
+    async def create_commitment(
+        self, dataset_hash: str, user_id: int, salt: str
+    ) -> Dict[str, Any]:
+        """
+        Create a commitment to a dataset-user pair (mock).
+
+        Args:
+            dataset_hash: 32-byte hex hash of the dataset
+            user_id: uint32 user identifier
+            salt: 32-byte hex random salt (kept private)
+
+        Returns:
+            Dict with commitment hash and transaction details
+        """
+        commitment = self._compute_commitment(dataset_hash, user_id, salt)
+        self.commitments[commitment] = True
+
+        tx_id = self._generate_mock_tx_id()
+        block = self._generate_mock_block()
+
+        return {
+            "commitment": commitment,
+            "blockchain_tx_id": tx_id,
+            "block_number": block["height"],
+            "simulated": True,
+        }
+
+    async def spend_commitment(
+        self,
+        commitment: str,
+        model_id: str,
+        dataset_hash: str,
+        user_id: int,
+        salt: str,
+    ) -> Dict[str, Any]:
+        """
+        Spend a commitment by linking it to a model, producing a nullifier (mock).
+
+        Args:
+            commitment: 32-byte hex commitment to spend
+            model_id: 32-byte hex model identifier
+            dataset_hash: 32-byte hex dataset hash (for witness verification)
+            user_id: uint32 user identifier (for witness verification)
+            salt: 32-byte hex salt (for witness verification)
+
+        Returns:
+            Dict with nullifier hash and transaction details
+
+        Raises:
+            ValueError: if witness doesn't match, commitment unknown, or double-spend
+        """
+        # Verify witness
+        expected = self._compute_commitment(dataset_hash, user_id, salt)
+        if expected != commitment:
+            raise ValueError("Invalid commitment witness")
+
+        # Check commitment exists
+        if commitment not in self.commitments:
+            raise ValueError("Unknown commitment")
+
+        # Compute nullifier and check for double-spend
+        nullifier = self._compute_nullifier(commitment, model_id)
+        if nullifier in self.nullifiers:
+            raise ValueError("Commitment already spent for this model")
+
+        # Record nullifier
+        self.nullifiers[nullifier] = True
+        self.nullifier_to_model[nullifier] = model_id
+
+        tx_id = self._generate_mock_tx_id()
+        block = self._generate_mock_block()
+
+        return {
+            "nullifier": nullifier,
+            "blockchain_tx_id": tx_id,
+            "block_number": block["height"],
+            "simulated": True,
+        }
 
 # Import needed for the sleep function
 import asyncio
