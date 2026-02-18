@@ -1,125 +1,138 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import apiClient from '../../api/client';
+import { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
+import apiClient from '../../api/client'
+import { logger } from '../../utils/logger'
 
 interface SearchResult {
-  type: 'consent' | 'policy' | 'user';
-  id: string;
-  title: string;
-  subtitle: string;
-  link: string;
+  type: 'consent' | 'policy' | 'user'
+  id: string
+  title: string
+  subtitle: string
+  link: string
 }
 
 interface SearchDropdownProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen: boolean
+  onClose: () => void
 }
 
 const SearchDropdown = ({ isOpen, onClose }: SearchDropdownProps) => {
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const navigate = useNavigate();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<SearchResult[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [selectedIndex, setSelectedIndex] = useState(0)
+  const navigate = useNavigate()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (isOpen && inputRef.current) {
-      inputRef.current.focus();
+      inputRef.current.focus()
     }
-  }, [isOpen]);
+  }, [isOpen])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        onClose();
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        onClose()
       }
-    };
+    }
 
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside)
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOpen, onClose]);
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isOpen, onClose])
 
   useEffect(() => {
     const searchDebounced = setTimeout(async () => {
       if (query.trim().length < 2) {
-        setResults([]);
-        return;
+        setResults([])
+        return
       }
 
-      setIsLoading(true);
+      setIsLoading(true)
       try {
         // Search consents
-        const consentsResponse = await apiClient.searchConsents(query);
-        const consentResults: SearchResult[] = consentsResponse.data.map((consent: any) => ({
-          type: 'consent' as const,
-          id: consent.consent_id,
-          title: `Consent ${consent.consent_id.slice(0, 8)}`,
-          subtitle: `User: ${consent.user_id_hash.slice(0, 16)}... • ${new Date(consent.created_at).toLocaleDateString()}`,
-          link: `/dashboard/consents/${consent.consent_id}`,
-        }));
+        const consentsResponse = await apiClient.searchConsents(query)
+        const consentResults: SearchResult[] = consentsResponse.data.map(
+          (consent: any) => ({
+            type: 'consent' as const,
+            id: consent.consent_id,
+            title: `Consent ${consent.consent_id.slice(0, 8)}`,
+            subtitle: `User: ${consent.user_id_hash.slice(0, 16)}... • ${new Date(consent.created_at).toLocaleDateString()}`,
+            link: `/dashboard/consents/${consent.consent_id}`,
+          })
+        )
 
         // Search policies
-        const policiesResponse = await apiClient.searchPolicies(query);
-        const policyResults: SearchResult[] = policiesResponse.data.map((policy: any) => ({
-          type: 'policy' as const,
-          id: policy.policy_id,
-          title: policy.name,
-          subtitle: `Version ${policy.version} • ${policy.available_purposes.length} purposes`,
-          link: `/dashboard/policies/${policy.policy_id}`,
-        }));
+        const policiesResponse = await apiClient.searchPolicies(query)
+        const policyResults: SearchResult[] = policiesResponse.data.map(
+          (policy: any) => ({
+            type: 'policy' as const,
+            id: policy.policy_id,
+            title: policy.name,
+            subtitle: `Version ${policy.version} • ${policy.available_purposes.length} purposes`,
+            link: `/dashboard/policies/${policy.policy_id}`,
+          })
+        )
 
-        setResults([...policyResults, ...consentResults].slice(0, 10));
+        setResults([...policyResults, ...consentResults].slice(0, 10))
       } catch (error) {
-        console.error('Search failed:', error);
-        setResults([]);
+        logger.error('Search failed:', error)
+        setResults([])
       } finally {
-        setIsLoading(false);
+        setIsLoading(false)
       }
-    }, 300);
+    }, 300)
 
-    return () => clearTimeout(searchDebounced);
-  }, [query]);
+    return () => clearTimeout(searchDebounced)
+  }, [query])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setSelectedIndex((prev) => Math.min(prev + 1, Math.max(0, results.length - 1)));
+      e.preventDefault()
+      setSelectedIndex(prev =>
+        Math.min(prev + 1, Math.max(0, results.length - 1))
+      )
     } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIndex((prev) => Math.max(prev - 1, 0));
+      e.preventDefault()
+      setSelectedIndex(prev => Math.max(prev - 1, 0))
     } else if (e.key === 'Enter') {
-      e.preventDefault();
+      e.preventDefault()
       if (results[selectedIndex]) {
-        navigate(results[selectedIndex].link);
-        onClose();
+        navigate(results[selectedIndex].link)
+        onClose()
       }
     } else if (e.key === 'Escape') {
-      onClose();
+      onClose()
     }
-  };
+  }
 
   const handleResultClick = (result: SearchResult) => {
-    navigate(result.link);
-    onClose();
-  };
+    navigate(result.link)
+    onClose()
+  }
 
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   return (
-    <div ref={dropdownRef} className="absolute top-full left-0 right-0 mt-2 bg-dark-300 border border-violet-600/20 rounded-lg shadow-xl z-50 max-h-96 overflow-y-auto">
+    <div
+      ref={dropdownRef}
+      className="absolute top-full left-0 right-0 mt-2 bg-dark-300 border border-violet-600/20 rounded-lg shadow-xl z-50 max-h-96 overflow-y-auto"
+    >
       <div className="p-2">
         <input
           ref={inputRef}
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={e => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Search consents, policies..."
           className="w-full py-2 px-4 rounded-lg bg-dark-400/50 border border-violet-600/20 text-white/90
@@ -149,15 +162,37 @@ const SearchDropdown = ({ isOpen, onClose }: SearchDropdownProps) => {
                 ${index === selectedIndex ? 'bg-dark-200' : ''}`}
             >
               <div className="flex items-center gap-3">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center
-                  ${result.type === 'consent' ? 'bg-violet-500/20' : 'bg-blue-500/20'}`}>
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center
+                  ${result.type === 'consent' ? 'bg-violet-500/20' : 'bg-blue-500/20'}`}
+                >
                   {result.type === 'consent' ? (
-                    <svg className="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg
+                      className="w-4 h-4 text-violet-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                   ) : (
-                    <svg className="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <svg
+                      className="w-4 h-4 text-blue-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
                     </svg>
                   )}
                 </div>
@@ -181,7 +216,7 @@ const SearchDropdown = ({ isOpen, onClose }: SearchDropdownProps) => {
         </div>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default SearchDropdown;
+export default SearchDropdown

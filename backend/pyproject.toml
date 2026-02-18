@@ -34,10 +34,8 @@ dependencies = [
     "supabase==2.28.0",
     "python-dotenv==1.0.0",
     "python-multipart==0.0.22",
-    "merkletools==1.0.3",
     "psycopg2-binary==2.9.9",
     "slowapi==0.1.9",
-    "redis==7.1.1",
 ]
 
 [project.optional-dependencies]
@@ -101,7 +99,6 @@ known_third_party = [
     "jose",
     "passlib",
     "supabase",
-    "redis",
 ]
 
 [tool.mypy]

@@ -9,6 +9,10 @@ from unittest.mock import MagicMock, patch, AsyncMock
 # Add the parent directory to sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
+# Set required env vars before any app imports trigger Settings() validation
+os.environ.setdefault("SECRET_KEY", "test-secret-key-for-ci-only")
+os.environ.setdefault("USE_MOCK_BLOCKCHAIN", "true")
+
 # Mock Supabase BEFORE importing main or any app modules
 @pytest.fixture(scope="session", autouse=True)
 def mock_supabase_client():

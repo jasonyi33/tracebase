@@ -1,18 +1,20 @@
-import { useState } from 'react';
-import { useWalletStore } from '../../store/walletStore';
-import Button from '../common/Button';
+import { useState } from 'react'
+import { useWalletStore } from '../../store/walletStore'
+import Button from '../common/Button'
+import { logger } from '../../utils/logger'
 
 export function WalletConnect() {
-  const { isConnected, isConnecting, connect, disconnect, walletState, error } = useWalletStore();
-  const [showDetails, setShowDetails] = useState(false);
+  const { isConnected, isConnecting, connect, disconnect, walletState, error } =
+    useWalletStore()
+  const [showDetails, setShowDetails] = useState(false)
 
   const handleConnect = async () => {
     try {
-      await connect();
+      await connect()
     } catch (error) {
-      console.error('Failed to connect wallet:', error);
+      logger.error('Failed to connect wallet:', error)
     }
-  };
+  }
 
   if (isConnected && walletState) {
     return (
@@ -24,7 +26,8 @@ export function WalletConnect() {
         >
           <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
           <span className="hidden sm:inline">
-            {walletState.address?.slice(0, 6)}...{walletState.address?.slice(-4)}
+            {walletState.address?.slice(0, 6)}...
+            {walletState.address?.slice(-4)}
           </span>
           <span className="sm:hidden">Connected</span>
         </Button>
@@ -42,14 +45,18 @@ export function WalletConnect() {
 
               <div className="space-y-3">
                 <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase">Address</label>
+                  <label className="text-xs font-medium text-gray-500 uppercase">
+                    Address
+                  </label>
                   <p className="text-sm font-mono text-gray-900 mt-1 break-all">
                     {walletState.address}
                   </p>
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase">Network</label>
+                  <label className="text-xs font-medium text-gray-500 uppercase">
+                    Network
+                  </label>
                   <p className="text-sm text-gray-900 mt-1">
                     {walletState.chainId}
                   </p>
@@ -59,8 +66,8 @@ export function WalletConnect() {
               <div className="pt-3 border-t border-gray-200">
                 <Button
                   onClick={async () => {
-                    await disconnect();
-                    setShowDetails(false);
+                    await disconnect()
+                    setShowDetails(false)
                   }}
                   variant="outline"
                   className="w-full text-red-600 border-red-200 hover:bg-red-50"
@@ -80,7 +87,7 @@ export function WalletConnect() {
           />
         )}
       </div>
-    );
+    )
   }
 
   if (error) {
@@ -95,7 +102,7 @@ export function WalletConnect() {
           Try Again
         </Button>
       </div>
-    );
+    )
   }
 
   return (
@@ -128,5 +135,5 @@ export function WalletConnect() {
         </>
       )}
     </Button>
-  );
+  )
 }

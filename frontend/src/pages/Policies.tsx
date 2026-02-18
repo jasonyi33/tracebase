@@ -1,23 +1,38 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FileText, Plus, Search, Filter, CheckCircle, Clock, AlertCircle, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { usePolicies } from '../hooks/usePolicies';
-import type { ConsentPolicy } from '../types';
-import { policySchema, getZodErrors } from '../utils/validation';
-import { MigrationBanner } from '../components/policies/MigrationBanner';
-import { MigrationWizard } from '../components/policies/MigrationWizard';
+import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  FileText,
+  Plus,
+  Search,
+  Filter,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  ChevronRight,
+} from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { usePolicies } from '../hooks/usePolicies'
+import type { ConsentPolicy } from '../types'
+import { logger } from '../utils/logger'
+import { policySchema, getZodErrors } from '../utils/validation'
+import { MigrationBanner } from '../components/policies/MigrationBanner'
+import { MigrationWizard } from '../components/policies/MigrationWizard'
 
 const PoliciesPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { policies, isLoading, error, createPolicy, updatePolicy } = usePolicies();
+  const navigate = useNavigate()
+  const { policies, isLoading, error, createPolicy, updatePolicy } =
+    usePolicies()
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive'>('all');
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [selectedPolicy, setSelectedPolicy] = useState<ConsentPolicy | null>(null);
-  const [showDetailsModal, setShowDetailsModal] = useState(false);
-  const [showMigrationWizard, setShowMigrationWizard] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('')
+  const [filterStatus, setFilterStatus] = useState<
+    'all' | 'active' | 'inactive'
+  >('all')
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [selectedPolicy, setSelectedPolicy] = useState<ConsentPolicy | null>(
+    null
+  )
+  const [showDetailsModal, setShowDetailsModal] = useState(false)
+  const [showMigrationWizard, setShowMigrationWizard] = useState(false)
 
   // Form state for creating policy
   const [formData, setFormData] = useState({
@@ -26,40 +41,55 @@ const PoliciesPage: React.FC = () => {
     purposes: [] as string[],
     data_types: [] as string[],
     retention_period: '1_year' as string,
-  });
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  })
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const availablePurposes = ['ml_training', 'analytics', 'product_improvement', 'marketing', 'data_sharing'];
-  const availableDataTypes = ['chat_messages', 'voice_recordings', 'user_profile', 'usage_data', 'location_data'];
-  const retentionPeriods = ['1_year', '2_years', '5_years', 'indefinite'];
+  const availablePurposes = [
+    'ml_training',
+    'analytics',
+    'product_improvement',
+    'marketing',
+    'data_sharing',
+  ]
+  const availableDataTypes = [
+    'chat_messages',
+    'voice_recordings',
+    'user_profile',
+    'usage_data',
+    'location_data',
+  ]
+  const retentionPeriods = ['1_year', '2_years', '5_years', 'indefinite']
 
   // Get unmigrated policies (those with regulation_type='UNSPECIFIED' or missing regulation_type)
   const unmigratedPolicies = policies.filter(
-    policy => !policy.regulation_type || policy.regulation_type === 'UNSPECIFIED'
-  );
+    policy =>
+      !policy.regulation_type || policy.regulation_type === 'UNSPECIFIED'
+  )
 
   // Filter policies
   const filteredPolicies = policies.filter(policy => {
     const matchesSearch =
       policy.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      policy.description.toLowerCase().includes(searchQuery.toLowerCase());
+      policy.description.toLowerCase().includes(searchQuery.toLowerCase())
 
     const matchesStatus =
-      filterStatus === 'all' ? true :
-      filterStatus === 'active' ? policy.is_active :
-      !policy.is_active;
+      filterStatus === 'all'
+        ? true
+        : filterStatus === 'active'
+          ? policy.is_active
+          : !policy.is_active
 
-    return matchesSearch && matchesStatus;
-  });
+    return matchesSearch && matchesStatus
+  })
 
   const handlePolicyClick = (policy: ConsentPolicy) => {
-    setSelectedPolicy(policy);
-    setShowDetailsModal(true);
-  };
+    setSelectedPolicy(policy)
+    setShowDetailsModal(true)
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
 
     // Validate with Zod
     const validationResult = policySchema.safeParse({
@@ -69,14 +99,14 @@ const PoliciesPage: React.FC = () => {
       available_purposes: formData.purposes,
       available_data_types: formData.data_types,
       retention_periods: [formData.retention_period],
-    });
+    })
 
     if (!validationResult.success) {
-      setFormErrors(getZodErrors(validationResult.error));
-      return;
+      setFormErrors(getZodErrors(validationResult.error))
+      return
     }
 
-    setIsSubmitting(true);
+    setIsSubmitting(true)
 
     try {
       await createPolicy.mutateAsync({
@@ -85,7 +115,7 @@ const PoliciesPage: React.FC = () => {
         available_purposes: formData.purposes as any,
         available_data_types: formData.data_types as any,
         retention_periods: [formData.retention_period] as any, // Backend expects array
-      });
+      })
 
       // Reset form and close modal
       setFormData({
@@ -94,40 +124,40 @@ const PoliciesPage: React.FC = () => {
         purposes: [],
         data_types: [],
         retention_period: '1_year',
-      });
-      setFormErrors({});
-      setShowCreateModal(false);
+      })
+      setFormErrors({})
+      setShowCreateModal(false)
     } catch (error) {
-      console.error('Error creating policy:', error);
-      setFormErrors({ submit: 'Failed to create policy. Please try again.' });
+      logger.error('Error creating policy:', error)
+      setFormErrors({ submit: 'Failed to create policy. Please try again.' })
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   const togglePurpose = (purpose: string) => {
     setFormData(prev => ({
       ...prev,
       purposes: prev.purposes.includes(purpose)
         ? prev.purposes.filter(p => p !== purpose)
-        : [...prev.purposes, purpose]
-    }));
+        : [...prev.purposes, purpose],
+    }))
     if (formErrors.available_purposes) {
-      setFormErrors(prev => ({ ...prev, available_purposes: '' }));
+      setFormErrors(prev => ({ ...prev, available_purposes: '' }))
     }
-  };
+  }
 
   const toggleDataType = (dataType: string) => {
     setFormData(prev => ({
       ...prev,
       data_types: prev.data_types.includes(dataType)
         ? prev.data_types.filter(d => d !== dataType)
-        : [...prev.data_types, dataType]
-    }));
+        : [...prev.data_types, dataType],
+    }))
     if (formErrors.available_data_types) {
-      setFormErrors(prev => ({ ...prev, available_data_types: '' }));
+      setFormErrors(prev => ({ ...prev, available_data_types: '' }))
     }
-  };
+  }
 
   const resetForm = () => {
     setFormData({
@@ -136,52 +166,65 @@ const PoliciesPage: React.FC = () => {
       purposes: [],
       data_types: [],
       retention_period: '1_year',
-    });
-    setFormErrors({});
-    setShowCreateModal(false);
-  };
+    })
+    setFormErrors({})
+    setShowCreateModal(false)
+  }
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
-    });
-  };
+      day: 'numeric',
+    })
+  }
 
   const getPurposeColor = (purpose: string) => {
     const colors: Record<string, string> = {
-      'ml_training': 'from-purple-500/20 to-violet-500/20 border-purple-500/30 text-purple-400',
-      'analytics': 'from-blue-500/20 to-cyan-500/20 border-blue-500/30 text-blue-400',
-      'product_improvement': 'from-green-500/20 to-emerald-500/20 border-green-500/30 text-green-400',
-      'marketing': 'from-orange-500/20 to-yellow-500/20 border-orange-500/30 text-orange-400',
-      'data_sharing': 'from-pink-500/20 to-rose-500/20 border-pink-500/30 text-pink-400'
-    };
-    return colors[purpose] || 'from-gray-500/20 to-gray-500/20 border-gray-500/30 text-gray-400';
-  };
+      ml_training:
+        'from-purple-500/20 to-violet-500/20 border-purple-500/30 text-purple-400',
+      analytics:
+        'from-blue-500/20 to-cyan-500/20 border-blue-500/30 text-blue-400',
+      product_improvement:
+        'from-green-500/20 to-emerald-500/20 border-green-500/30 text-green-400',
+      marketing:
+        'from-orange-500/20 to-yellow-500/20 border-orange-500/30 text-orange-400',
+      data_sharing:
+        'from-pink-500/20 to-rose-500/20 border-pink-500/30 text-pink-400',
+    }
+    return (
+      colors[purpose] ||
+      'from-gray-500/20 to-gray-500/20 border-gray-500/30 text-gray-400'
+    )
+  }
 
-  const handleMigratePolicy = async (policyId: string, migrationData: Partial<ConsentPolicy>) => {
+  const handleMigratePolicy = async (
+    policyId: string,
+    migrationData: Partial<ConsentPolicy>
+  ) => {
     // Call the update policy mutation with migration data
     await updatePolicy.mutateAsync({
       policyId: policyId,
-      data: migrationData
-    });
-  };
+      data: migrationData,
+    })
+  }
 
   const handleMigrationComplete = () => {
-    setShowMigrationWizard(false);
+    setShowMigrationWizard(false)
     // Policies will automatically refresh via usePolicies hook
-  };
+  }
 
   if (isLoading) {
     return (
       <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-violet-500/30 border-t-violet-500 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-white/70 text-lg tracking-tight">Loading policies...</p>
+          <p className="text-white/70 text-lg tracking-tight">
+            Loading policies...
+          </p>
         </div>
       </div>
-    );
+    )
   }
 
   if (error) {
@@ -189,11 +232,15 @@ const PoliciesPage: React.FC = () => {
       <div className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden flex items-center justify-center">
         <div className="text-center max-w-md">
           <AlertCircle className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <p className="text-white/70 text-lg tracking-tight mb-2">Error loading policies</p>
-          <p className="text-white/50 text-sm tracking-tight">{error.toString()}</p>
+          <p className="text-white/70 text-lg tracking-tight mb-2">
+            Error loading policies
+          </p>
+          <p className="text-white/50 text-sm tracking-tight">
+            {error.toString()}
+          </p>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -201,9 +248,18 @@ const PoliciesPage: React.FC = () => {
       {/* Animated background blobs */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute top-20 left-10 w-72 h-72 bg-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-40 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }}></div>
+        <div
+          className="absolute top-40 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"
+          style={{ animationDelay: '1s' }}
+        ></div>
+        <div
+          className="absolute bottom-20 left-1/3 w-80 h-80 bg-violet-500/10 rounded-full blur-3xl animate-pulse"
+          style={{ animationDelay: '2s' }}
+        ></div>
+        <div
+          className="absolute top-1/2 right-1/4 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse"
+          style={{ animationDelay: '1.5s' }}
+        ></div>
       </div>
 
       {/* Hero Section */}
@@ -215,13 +271,22 @@ const PoliciesPage: React.FC = () => {
           </span>
           <div className="h-px w-16 bg-gradient-to-r from-transparent via-violet-400/70 to-transparent animate-pulse"></div>
         </div>
-        <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.04em' }}>
+        <h1
+          className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95]"
+          style={{
+            fontFamily:
+              '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+            fontWeight: 700,
+            letterSpacing: '-0.04em',
+          }}
+        >
           <span className="animate-gradient bg-gradient-to-r from-violet-400 via-indigo-400 to-blue-400 bg-[length:200%_auto] bg-clip-text text-transparent block">
             Policy Management
           </span>
         </h1>
         <p className="text-white/70 text-lg max-w-4xl mx-auto leading-relaxed tracking-tight">
-          Define and manage consent policies with granular permissions and compliance rules.
+          Define and manage consent policies with granular permissions and
+          compliance rules.
         </p>
       </div>
 
@@ -249,8 +314,12 @@ const PoliciesPage: React.FC = () => {
             </div>
 
             <div className="relative z-10">
-              <p className="text-sm text-white/60 uppercase tracking-wider mb-2 font-medium tracking-tight">Total Policies</p>
-              <p className="text-5xl font-bold text-white tracking-tight">{policies.length}</p>
+              <p className="text-sm text-white/60 uppercase tracking-wider mb-2 font-medium tracking-tight">
+                Total Policies
+              </p>
+              <p className="text-5xl font-bold text-white tracking-tight">
+                {policies.length}
+              </p>
             </div>
           </div>
 
@@ -266,8 +335,12 @@ const PoliciesPage: React.FC = () => {
             </div>
 
             <div className="relative z-10">
-              <p className="text-sm text-white/60 uppercase tracking-wider mb-2 font-medium tracking-tight">Active Policies</p>
-              <p className="text-5xl font-bold text-white tracking-tight">{policies.filter(p => p.is_active).length}</p>
+              <p className="text-sm text-white/60 uppercase tracking-wider mb-2 font-medium tracking-tight">
+                Active Policies
+              </p>
+              <p className="text-5xl font-bold text-white tracking-tight">
+                {policies.filter(p => p.is_active).length}
+              </p>
             </div>
           </div>
 
@@ -283,11 +356,16 @@ const PoliciesPage: React.FC = () => {
             </div>
 
             <div className="relative z-10">
-              <p className="text-sm text-white/60 uppercase tracking-wider mb-2 font-medium tracking-tight">Latest Version</p>
+              <p className="text-sm text-white/60 uppercase tracking-wider mb-2 font-medium tracking-tight">
+                Latest Version
+              </p>
               <p className="text-5xl font-bold text-white tracking-tight">
-                v{policies.length > 0
-                  ? policies.reduce((latest, p) =>
-                      (p.version > latest ? p.version : latest), '1.0')
+                v
+                {policies.length > 0
+                  ? policies.reduce(
+                      (latest, p) => (p.version > latest ? p.version : latest),
+                      '1.0'
+                    )
                   : '1.0'}
               </p>
             </div>
@@ -303,7 +381,7 @@ const PoliciesPage: React.FC = () => {
               type="text"
               placeholder="Search policies by name or description..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={e => setSearchQuery(e.target.value)}
               className="w-full pl-12 pr-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all tracking-tight"
             />
           </div>
@@ -313,7 +391,7 @@ const PoliciesPage: React.FC = () => {
             <Filter className="w-5 h-5 text-white/60" />
             <select
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value as any)}
+              onChange={e => setFilterStatus(e.target.value as any)}
               className="px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all tracking-tight"
             >
               <option value="all">All Policies</option>
@@ -353,7 +431,7 @@ const PoliciesPage: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {filteredPolicies.map((policy) => (
+            {filteredPolicies.map(policy => (
               <motion.div
                 key={policy.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -373,8 +451,12 @@ const PoliciesPage: React.FC = () => {
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-xl font-medium tracking-tight text-white uppercase">{policy.name}</h3>
-                        <span className="text-sm text-white/50 tracking-tight">v{policy.version}</span>
+                        <h3 className="text-xl font-medium tracking-tight text-white uppercase">
+                          {policy.name}
+                        </h3>
+                        <span className="text-sm text-white/50 tracking-tight">
+                          v{policy.version}
+                        </span>
                         {policy.is_active ? (
                           <span className="flex items-center gap-1 px-3 py-1 bg-emerald-500/20 border border-emerald-500/30 rounded-full text-xs font-medium tracking-tight uppercase text-emerald-400">
                             <CheckCircle className="w-3 h-3" />
@@ -387,16 +469,20 @@ const PoliciesPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-white/60 tracking-tight mb-4">{policy.description}</p>
+                      <p className="text-sm text-white/60 tracking-tight mb-4">
+                        {policy.description}
+                      </p>
                     </div>
                     <ChevronRight className="w-5 h-5 text-white/40 group-hover:text-white/60 group-hover:translate-x-1 transition-all" />
                   </div>
 
                   <div className="flex flex-wrap gap-4">
                     <div className="flex-1 min-w-[200px]">
-                      <p className="text-xs text-white/50 uppercase tracking-wider mb-2 font-medium tracking-tight">Purposes</p>
+                      <p className="text-xs text-white/50 uppercase tracking-wider mb-2 font-medium tracking-tight">
+                        Purposes
+                      </p>
                       <div className="flex flex-wrap gap-2">
-                        {policy.available_purposes.map((purpose) => (
+                        {policy.available_purposes.map(purpose => (
                           <span
                             key={purpose}
                             className={`px-3 py-1 text-xs rounded-full font-medium tracking-tight uppercase bg-gradient-to-br border ${getPurposeColor(purpose)}`}
@@ -408,9 +494,11 @@ const PoliciesPage: React.FC = () => {
                     </div>
 
                     <div className="flex-1 min-w-[200px]">
-                      <p className="text-xs text-white/50 uppercase tracking-wider mb-2 font-medium tracking-tight">Data Types</p>
+                      <p className="text-xs text-white/50 uppercase tracking-wider mb-2 font-medium tracking-tight">
+                        Data Types
+                      </p>
                       <div className="flex flex-wrap gap-2">
-                        {policy.available_data_types.map((dataType) => (
+                        {policy.available_data_types.map(dataType => (
                           <span
                             key={dataType}
                             className="px-3 py-1 text-xs rounded-full font-medium tracking-tight uppercase bg-gradient-to-br from-gray-500/20 to-gray-500/20 border border-gray-500/30 text-gray-300"
@@ -422,8 +510,12 @@ const PoliciesPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <p className="text-xs text-white/50 uppercase tracking-wider mb-2 font-medium tracking-tight">Created</p>
-                      <p className="text-sm text-white/70 tracking-tight">{formatDate(policy.created_at)}</p>
+                      <p className="text-xs text-white/50 uppercase tracking-wider mb-2 font-medium tracking-tight">
+                        Created
+                      </p>
+                      <p className="text-sm text-white/70 tracking-tight">
+                        {formatDate(policy.created_at)}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -458,10 +550,14 @@ const PoliciesPage: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               className="bg-gradient-to-br from-gray-900 to-black border border-violet-500/30 rounded-3xl p-8 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
+              onClick={e => e.stopPropagation()}
             >
-              <h2 className="text-2xl font-bold text-white mb-6 tracking-tight">Policy Details</h2>
-              <p className="text-white/70 tracking-tight">Policy details modal - Coming soon!</p>
+              <h2 className="text-2xl font-bold text-white mb-6 tracking-tight">
+                Policy Details
+              </h2>
+              <p className="text-white/70 tracking-tight">
+                Policy details modal - Coming soon!
+              </p>
               <button
                 onClick={() => setShowDetailsModal(false)}
                 className="mt-6 px-6 py-3 bg-white/5 hover:bg-white/10 rounded-xl transition-colors text-white font-medium tracking-tight uppercase"
@@ -488,17 +584,29 @@ const PoliciesPage: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               className="bg-gradient-to-br from-gray-900 to-black border border-violet-500/30 rounded-3xl p-8 max-w-3xl w-full shadow-2xl max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
+              onClick={e => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-white tracking-tight">Create New Policy</h2>
+                <h2 className="text-2xl font-bold text-white tracking-tight">
+                  Create New Policy
+                </h2>
                 <button
                   onClick={resetForm}
                   className="text-white/40 hover:text-white/70 transition-colors"
                   disabled={isSubmitting}
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <svg
+                    className="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
                 </button>
               </div>
@@ -512,18 +620,23 @@ const PoliciesPage: React.FC = () => {
                   <input
                     type="text"
                     value={formData.name}
-                    onChange={(e) => {
-                      setFormData(prev => ({ ...prev, name: e.target.value }));
-                      if (formErrors.name) setFormErrors(prev => ({ ...prev, name: '' }));
+                    onChange={e => {
+                      setFormData(prev => ({ ...prev, name: e.target.value }))
+                      if (formErrors.name)
+                        setFormErrors(prev => ({ ...prev, name: '' }))
                     }}
                     placeholder="Enter policy name"
                     className={`w-full px-4 py-3 bg-white/[0.02] border ${
-                      formErrors.name ? 'border-red-500/40' : 'border-white/[0.08]'
+                      formErrors.name
+                        ? 'border-red-500/40'
+                        : 'border-white/[0.08]'
                     } rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all tracking-tight`}
                     disabled={isSubmitting}
                   />
                   {formErrors.name && (
-                    <p className="mt-1 text-xs text-red-400 tracking-tight">{formErrors.name}</p>
+                    <p className="mt-1 text-xs text-red-400 tracking-tight">
+                      {formErrors.name}
+                    </p>
                   )}
                 </div>
 
@@ -534,29 +647,40 @@ const PoliciesPage: React.FC = () => {
                   </label>
                   <textarea
                     value={formData.description}
-                    onChange={(e) => {
-                      setFormData(prev => ({ ...prev, description: e.target.value }));
-                      if (formErrors.description) setFormErrors(prev => ({ ...prev, description: '' }));
+                    onChange={e => {
+                      setFormData(prev => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
+                      if (formErrors.description)
+                        setFormErrors(prev => ({ ...prev, description: '' }))
                     }}
                     placeholder="Enter policy description"
                     rows={4}
                     className={`w-full px-4 py-3 bg-white/[0.02] border ${
-                      formErrors.description ? 'border-red-500/40' : 'border-white/[0.08]'
+                      formErrors.description
+                        ? 'border-red-500/40'
+                        : 'border-white/[0.08]'
                     } rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all tracking-tight resize-none`}
                     disabled={isSubmitting}
                   />
                   {formErrors.description && (
-                    <p className="mt-1 text-xs text-red-400 tracking-tight">{formErrors.description}</p>
+                    <p className="mt-1 text-xs text-red-400 tracking-tight">
+                      {formErrors.description}
+                    </p>
                   )}
                 </div>
 
                 {/* Purposes */}
                 <div>
                   <label className="block text-sm font-medium text-white/70 uppercase tracking-wider mb-3 tracking-tight">
-                    Purposes * <span className="text-white/50 text-xs normal-case">(Select at least one)</span>
+                    Purposes *{' '}
+                    <span className="text-white/50 text-xs normal-case">
+                      (Select at least one)
+                    </span>
                   </label>
                   <div className="grid grid-cols-2 gap-3">
-                    {availablePurposes.map((purpose) => (
+                    {availablePurposes.map(purpose => (
                       <button
                         key={purpose}
                         type="button"
@@ -573,17 +697,22 @@ const PoliciesPage: React.FC = () => {
                     ))}
                   </div>
                   {formErrors.available_purposes && (
-                    <p className="mt-2 text-xs text-red-400 tracking-tight">{formErrors.available_purposes}</p>
+                    <p className="mt-2 text-xs text-red-400 tracking-tight">
+                      {formErrors.available_purposes}
+                    </p>
                   )}
                 </div>
 
                 {/* Data Types */}
                 <div>
                   <label className="block text-sm font-medium text-white/70 uppercase tracking-wider mb-3 tracking-tight">
-                    Data Types * <span className="text-white/50 text-xs normal-case">(Select at least one)</span>
+                    Data Types *{' '}
+                    <span className="text-white/50 text-xs normal-case">
+                      (Select at least one)
+                    </span>
                   </label>
                   <div className="grid grid-cols-2 gap-3">
-                    {availableDataTypes.map((dataType) => (
+                    {availableDataTypes.map(dataType => (
                       <button
                         key={dataType}
                         type="button"
@@ -600,7 +729,9 @@ const PoliciesPage: React.FC = () => {
                     ))}
                   </div>
                   {formErrors.available_data_types && (
-                    <p className="mt-2 text-xs text-red-400 tracking-tight">{formErrors.available_data_types}</p>
+                    <p className="mt-2 text-xs text-red-400 tracking-tight">
+                      {formErrors.available_data_types}
+                    </p>
                   )}
                 </div>
 
@@ -611,13 +742,24 @@ const PoliciesPage: React.FC = () => {
                   </label>
                   <select
                     value={formData.retention_period}
-                    onChange={(e) => setFormData(prev => ({ ...prev, retention_period: e.target.value }))}
+                    onChange={e =>
+                      setFormData(prev => ({
+                        ...prev,
+                        retention_period: e.target.value,
+                      }))
+                    }
                     className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all tracking-tight"
                     disabled={isSubmitting}
                   >
-                    {retentionPeriods.map((period) => (
-                      <option key={period} value={period} className="bg-gray-900">
-                        {period.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                    {retentionPeriods.map(period => (
+                      <option
+                        key={period}
+                        value={period}
+                        className="bg-gray-900"
+                      >
+                        {period
+                          .replace(/_/g, ' ')
+                          .replace(/\b\w/g, c => c.toUpperCase())}
                       </option>
                     ))}
                   </select>
@@ -626,7 +768,9 @@ const PoliciesPage: React.FC = () => {
                 {/* Submit Error */}
                 {formErrors.submit && (
                   <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
-                    <p className="text-sm text-red-400 tracking-tight">{formErrors.submit}</p>
+                    <p className="text-sm text-red-400 tracking-tight">
+                      {formErrors.submit}
+                    </p>
                   </div>
                 )}
 
@@ -664,7 +808,7 @@ const PoliciesPage: React.FC = () => {
         )}
       </AnimatePresence>
     </div>
-  );
-};
+  )
+}
 
-export default PoliciesPage;
+export default PoliciesPage

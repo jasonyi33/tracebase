@@ -1,27 +1,28 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import apiClient from '../api/client';
+import { create } from 'zustand'
+import { persist, createJSONStorage } from 'zustand/middleware'
+import apiClient from '../api/client'
+import { logger } from '../utils/logger'
 
 interface User {
-  id: string;
-  email: string;
-  company_id: string;
-  role: 'admin' | 'member';
+  id: string
+  email: string
+  company_id: string
+  role: 'admin' | 'member'
 }
 
 interface AuthState {
-  user: User | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  error: string | null;
-  token: string | null;
-  _hasHydrated: boolean;
-  setHasHydrated: (state: boolean) => void;
-  login: (email: string, password: string) => Promise<void>;
-  loginDemo: () => void;
-  logout: () => Promise<void>;
-  checkAuth: () => Promise<boolean>;
-  clearError: () => void;
+  user: User | null
+  isAuthenticated: boolean
+  isLoading: boolean
+  error: string | null
+  token: string | null
+  _hasHydrated: boolean
+  setHasHydrated: (state: boolean) => void
+  login: (email: string, password: string) => Promise<void>
+  loginDemo: () => void
+  logout: () => Promise<void>
+  checkAuth: () => Promise<boolean>
+  clearError: () => void
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -35,16 +36,16 @@ export const useAuthStore = create<AuthState>()(
       _hasHydrated: false,
 
       setHasHydrated: (state: boolean) => {
-        set({ _hasHydrated: state });
+        set({ _hasHydrated: state })
       },
 
       login: async (email: string, password: string) => {
-        set({ isLoading: true, error: null });
+        set({ isLoading: true, error: null })
 
         try {
-          const { token, user } = await apiClient.login(email, password);
+          const { token, user } = await apiClient.login(email, password)
 
-          apiClient.setAuthToken(token);
+          apiClient.setAuthToken(token)
 
           set({
             isLoading: false,
@@ -52,49 +53,51 @@ export const useAuthStore = create<AuthState>()(
             user,
             token,
             error: null,
-          });
+          })
         } catch (error: any) {
-          console.error('Login error:', error);
+          logger.error('Login error:', error)
           set({
             isLoading: false,
             isAuthenticated: false,
             user: null,
             token: null,
-            error: error.message || 'Failed to login. Please check your credentials.',
-          });
-          throw error;
+            error:
+              error.message ||
+              'Failed to login. Please check your credentials.',
+          })
+          throw error
         }
       },
 
       loginDemo: () => {
-      const token = `demo-token-${Date.now()}`;
+        const token = `demo-token-${Date.now()}`
 
-      set({
-        isAuthenticated: true,
-        token,
-        user: {
-          email: 'demo@tracebase.io',
-          id: 'demo-user-id',
-          company_id: 'demo-company-id',
-          role: 'admin'
-        }
-      });
+        set({
+          isAuthenticated: true,
+          token,
+          user: {
+            email: 'demo@tracebase.io',
+            id: 'demo-user-id',
+            company_id: 'demo-company-id',
+            role: 'admin',
+          },
+        })
 
-      // Set token in API client
-      apiClient.setAuthToken(token);
-    },
+        // Set token in API client
+        apiClient.setAuthToken(token)
+      },
 
       logout: async () => {
-        set({ isLoading: true });
+        set({ isLoading: true })
 
         try {
-          await apiClient.logout();
+          await apiClient.logout()
         } catch (error) {
-          console.error('Logout error:', error);
+          logger.error('Logout error:', error)
           // Continue with local logout even if API call fails
         }
 
-        apiClient.clearAuthToken();
+        apiClient.clearAuthToken()
 
         set({
           isLoading: false,
@@ -102,31 +105,31 @@ export const useAuthStore = create<AuthState>()(
           user: null,
           token: null,
           error: null,
-        });
+        })
       },
 
       checkAuth: async () => {
-        const { token, isAuthenticated } = get();
+        const { token, isAuthenticated } = get()
 
         // If we already have auth state, return it
         if (token && isAuthenticated) {
-          return true;
+          return true
         }
 
-        set({ isLoading: true });
+        set({ isLoading: true })
 
         try {
           // Get user profile to validate token
-          const user = await apiClient.getProfile();
+          const user = await apiClient.getProfile()
 
           set({
             isLoading: false,
             isAuthenticated: true,
             user,
             error: null,
-          });
+          })
 
-          return true;
+          return true
         } catch (error) {
           set({
             isLoading: false,
@@ -134,21 +137,21 @@ export const useAuthStore = create<AuthState>()(
             user: null,
             token: null,
             error: null, // Don't show error on automatic auth check
-          });
+          })
 
-          return false;
+          return false
         }
       },
 
       clearError: () => {
-        set({ error: null });
+        set({ error: null })
       },
     }),
     {
       name: 'tracebase-auth',
       storage: createJSONStorage(() => localStorage),
       // Only persist these fields
-      partialize: (state) => ({
+      partialize: state => ({
         token: state.token,
         user: state.user,
         isAuthenticated: state.isAuthenticated,
@@ -157,25 +160,25 @@ export const useAuthStore = create<AuthState>()(
         // Return a function that will be called after rehydration
         return (state, error) => {
           if (error) {
-            console.error('[AuthStore] Rehydration error:', error);
+            logger.error('[AuthStore] Rehydration error:', error)
           }
-          
+
           // Get live store instance to call actions
-          const store = useAuthStore.getState();
-          
+          const store = useAuthStore.getState()
+
           // Always mark hydration complete
-          store.setHasHydrated(true);
-          
+          store.setHasHydrated(true)
+
           // Restore token in API client if it exists in the rehydrated state
           if (state?.token) {
-            apiClient.setAuthToken(state.token);
+            apiClient.setAuthToken(state.token)
           } else {
-            console.warn('[AuthStore] Rehydration completed but no token found');
+            logger.warn('[AuthStore] Rehydration completed but no token found')
           }
-        };
+        }
       },
     }
   )
-);
+)
 
-export default useAuthStore;
+export default useAuthStore

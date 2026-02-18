@@ -1,21 +1,29 @@
-import React, { useState } from 'react';
-import { X, Shield, Loader2, CheckCircle, AlertCircle, ChevronDown } from 'lucide-react';
-import { contractService } from '../../services/contractService';
-import { useWalletStore } from '../../store/walletStore';
-import { usePolicies } from '../../hooks/usePolicies';
+import React, { useState } from 'react'
+import {
+  X,
+  Shield,
+  Loader2,
+  CheckCircle,
+  AlertCircle,
+  ChevronDown,
+} from 'lucide-react'
+import { contractService } from '../../services/contractService'
+import { useWalletStore } from '../../store/walletStore'
+import { usePolicies } from '../../hooks/usePolicies'
+import { logger } from '../../utils/logger'
 
 interface CreateConsentModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess: () => void;
+  isOpen: boolean
+  onClose: () => void
+  onSuccess: () => void
 }
 
 interface FormData {
-  userId: string;
-  policyId: string;
-  purposes: string[];
-  dataTypes: string[];
-  retentionPeriod: string;
+  userId: string
+  policyId: string
+  purposes: string[]
+  dataTypes: string[]
+  retentionPeriod: string
 }
 
 const PURPOSES_OPTIONS = [
@@ -24,7 +32,7 @@ const PURPOSES_OPTIONS = [
   { value: 'product_improvement', label: 'Product Improvement' },
   { value: 'marketing', label: 'Marketing' },
   { value: 'research', label: 'Research' },
-];
+]
 
 const DATA_TYPES_OPTIONS = [
   { value: 'chat_messages', label: 'Chat Messages' },
@@ -32,7 +40,7 @@ const DATA_TYPES_OPTIONS = [
   { value: 'behavioral_data', label: 'Behavioral Data' },
   { value: 'usage_statistics', label: 'Usage Statistics' },
   { value: 'generated_content', label: 'Generated Content' },
-];
+]
 
 const RETENTION_PERIODS = [
   { value: '30_days', label: '30 Days' },
@@ -40,34 +48,36 @@ const RETENTION_PERIODS = [
   { value: '1_year', label: '1 Year' },
   { value: '2_years', label: '2 Years' },
   { value: '5_years', label: '5 Years' },
-];
+]
 
 export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
 }) => {
-  const { walletState } = useWalletStore();
-  const { policies } = usePolicies();
-  const [step, setStep] = useState<'form' | 'processing' | 'success' | 'error'>('form');
-  const [error, setError] = useState<string>('');
-  const [txId, setTxId] = useState<string>('');
-  
+  const { walletState } = useWalletStore()
+  const { policies } = usePolicies()
+  const [step, setStep] = useState<'form' | 'processing' | 'success' | 'error'>(
+    'form'
+  )
+  const [error, setError] = useState<string>('')
+  const [txId, setTxId] = useState<string>('')
+
   const [formData, setFormData] = useState<FormData>({
     userId: '',
     policyId: '',
     purposes: [],
     dataTypes: [],
     retentionPeriod: '2_years',
-  });
+  })
 
   // Get active policies only
-  const activePolicies = policies.filter(p => p.is_active);
+  const activePolicies = policies.filter(p => p.is_active)
 
   // When a policy is selected, auto-populate purposes and data types
   const handlePolicyChange = (policyId: string) => {
-    const selectedPolicy = policies.find(p => p.id === policyId);
-    
+    const selectedPolicy = policies.find(p => p.id === policyId)
+
     setFormData(prev => ({
       ...prev,
       policyId,
@@ -75,8 +85,8 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
       purposes: selectedPolicy?.available_purposes || [],
       dataTypes: selectedPolicy?.available_data_types || [],
       retentionPeriod: selectedPolicy?.retention_periods?.[0] || '2_years',
-    }));
-  };
+    }))
+  }
 
   const handlePurposeToggle = (purpose: string) => {
     setFormData(prev => ({
@@ -84,8 +94,8 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
       purposes: prev.purposes.includes(purpose)
         ? prev.purposes.filter(p => p !== purpose)
         : [...prev.purposes, purpose],
-    }));
-  };
+    }))
+  }
 
   const handleDataTypeToggle = (dataType: string) => {
     setFormData(prev => ({
@@ -93,39 +103,40 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
       dataTypes: prev.dataTypes.includes(dataType)
         ? prev.dataTypes.filter(d => d !== dataType)
         : [...prev.dataTypes, dataType],
-    }));
-  };
+    }))
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
+    e.preventDefault()
+
     if (!walletState?.address) {
-      setError('Please connect your wallet first');
-      return;
+      setError('Please connect your wallet first')
+      return
     }
 
     if (formData.purposes.length === 0) {
-      setError('Please select at least one purpose');
-      return;
+      setError('Please select at least one purpose')
+      return
     }
 
     if (formData.dataTypes.length === 0) {
-      setError('Please select at least one data type');
-      return;
+      setError('Please select at least one data type')
+      return
     }
 
-    setStep('processing');
-    setError('');
+    setStep('processing')
+    setError('')
 
     try {
       // Step 1: Call backend API to create consent and get proof hash
-      console.log('📝 Creating consent record in backend...');
-      const response = await fetch('/api/v1/consent', {  // Fixed: removed 's' to match backend
+      logger.log('📝 Creating consent record in backend...')
+      const response = await fetch('/api/v1/consent', {
+        // Fixed: removed 's' to match backend
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           // Note: In production, this would use the actual API key
-          'Authorization': 'Bearer test_secret_key',
+          Authorization: 'Bearer test_secret_key',
         },
         body: JSON.stringify({
           user_id: formData.userId,
@@ -134,83 +145,83 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
           data_types: formData.dataTypes,
           retention_period: formData.retentionPeriod,
         }),
-      });
+      })
 
       if (!response.ok) {
-        let errorMessage = 'Failed to create consent';
+        let errorMessage = 'Failed to create consent'
         try {
-          const errorData = await response.json();
-          errorMessage = errorData.detail || errorMessage;
+          const errorData = await response.json()
+          errorMessage = errorData.detail || errorMessage
         } catch (jsonError) {
           // If JSON parsing fails, use response status text
-          errorMessage = `${response.status} ${response.statusText}`;
+          errorMessage = `${response.status} ${response.statusText}`
         }
-        throw new Error(errorMessage);
+        throw new Error(errorMessage)
       }
 
-      const consent = await response.json();
-      console.log('✅ Consent created:', consent);
+      const consent = await response.json()
+      logger.log('✅ Consent created:', consent)
 
       // Step 2: Record the hash on blockchain via wallet
-      console.log('⛓️  Recording consent on blockchain...');
+      logger.log('⛓️  Recording consent on blockchain...')
       const txResult = await contractService.recordConsent(
         consent.consent_id,
         consent.proof_hash
-      );
+      )
 
       if (!txResult.success) {
-        throw new Error(txResult.error || 'Blockchain transaction failed');
+        throw new Error(txResult.error || 'Blockchain transaction failed')
       }
 
-      console.log('✅ Blockchain transaction successful:', txResult);
-      setTxId(txResult.transactionId || 'unknown');
+      logger.log('✅ Blockchain transaction successful:', txResult)
+      setTxId(txResult.transactionId || 'unknown')
 
       // Step 3: Update backend with blockchain transaction ID
       if (txResult.transactionId && txResult.transactionId !== 'unknown') {
-        console.log('💾 Updating backend with transaction ID...');
-        await fetch(`/api/v1/consent/${consent.consent_id}/anchor`, {  // Fixed: removed 's'
+        logger.log('💾 Updating backend with transaction ID...')
+        await fetch(`/api/v1/consent/${consent.consent_id}/anchor`, {
+          // Fixed: removed 's'
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer test_secret_key',
+            Authorization: 'Bearer test_secret_key',
           },
           body: JSON.stringify({
             blockchain_tx_id: txResult.transactionId,
             status: 'anchored',
           }),
-        });
+        })
       }
 
-      setStep('success');
-      
+      setStep('success')
+
       // Auto-close after 2 seconds
       setTimeout(() => {
-        onSuccess();
-        handleClose();
-      }, 2000);
-
+        onSuccess()
+        handleClose()
+      }, 2000)
     } catch (err: any) {
-      console.error('❌ Failed to create consent:', err);
-      setError(err.message || 'Failed to create consent');
-      setStep('error');
+      logger.error('❌ Failed to create consent:', err)
+      setError(err.message || 'Failed to create consent')
+      setStep('error')
     }
-  };
+  }
 
   const handleClose = () => {
-    setStep('form');
-    setError('');
-    setTxId('');
+    setStep('form')
+    setError('')
+    setTxId('')
     setFormData({
       userId: '',
       policyId: '',
       purposes: [],
       dataTypes: [],
       retentionPeriod: '2_years',
-    });
-    onClose();
-  };
+    })
+    onClose()
+  }
 
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
@@ -221,7 +232,9 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
             <div className="p-2 bg-purple-500/10 rounded-lg">
               <Shield className="w-5 h-5 text-purple-400" />
             </div>
-            <h2 className="text-xl font-semibold text-white">Record New Consent</h2>
+            <h2 className="text-xl font-semibold text-white">
+              Record New Consent
+            </h2>
           </div>
           <button
             onClick={handleClose}
@@ -244,7 +257,9 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
                 <input
                   type="text"
                   value={formData.userId}
-                  onChange={(e) => setFormData({ ...formData, userId: e.target.value })}
+                  onChange={e =>
+                    setFormData({ ...formData, userId: e.target.value })
+                  }
                   className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   placeholder="e.g., user_123"
                   required
@@ -262,12 +277,12 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
                 <div className="relative">
                   <select
                     value={formData.policyId}
-                    onChange={(e) => handlePolicyChange(e.target.value)}
+                    onChange={e => handlePolicyChange(e.target.value)}
                     className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent cursor-pointer"
                     required
                   >
                     <option value="">Select a policy...</option>
-                    {activePolicies.map((policy) => (
+                    {activePolicies.map(policy => (
                       <option key={policy.id} value={policy.id}>
                         {policy.name} (v{policy.version})
                       </option>
@@ -280,7 +295,10 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
                 {formData.policyId ? (
                   <div className="mt-2 p-3 bg-purple-500/10 border border-purple-500/20 rounded-lg">
                     <p className="text-xs text-purple-300">
-                      {policies.find(p => p.id === formData.policyId)?.description}
+                      {
+                        policies.find(p => p.id === formData.policyId)
+                          ?.description
+                      }
                     </p>
                   </div>
                 ) : (
@@ -290,7 +308,9 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
                       <span>Choose a consent policy. </span>
                       <button
                         type="button"
-                        onClick={() => window.open('/dashboard/policies', '_blank')}
+                        onClick={() =>
+                          window.open('/dashboard/policies', '_blank')
+                        }
                         className="text-purple-400 hover:text-purple-300 underline"
                       >
                         Create a new policy
@@ -307,7 +327,7 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
                   Purposes
                 </label>
                 <div className="grid grid-cols-2 gap-2">
-                  {PURPOSES_OPTIONS.map((purpose) => (
+                  {PURPOSES_OPTIONS.map(purpose => (
                     <button
                       key={purpose.value}
                       type="button"
@@ -330,7 +350,7 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
                   Data Types
                 </label>
                 <div className="grid grid-cols-2 gap-2">
-                  {DATA_TYPES_OPTIONS.map((dataType) => (
+                  {DATA_TYPES_OPTIONS.map(dataType => (
                     <button
                       key={dataType.value}
                       type="button"
@@ -354,10 +374,15 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
                 </label>
                 <select
                   value={formData.retentionPeriod}
-                  onChange={(e) => setFormData({ ...formData, retentionPeriod: e.target.value })}
+                  onChange={e =>
+                    setFormData({
+                      ...formData,
+                      retentionPeriod: e.target.value,
+                    })
+                  }
                   className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                 >
-                  {RETENTION_PERIODS.map((period) => (
+                  {RETENTION_PERIODS.map(period => (
                     <option key={period.value} value={period.value}>
                       {period.label}
                     </option>
@@ -446,5 +471,5 @@ export const CreateConsentModal: React.FC<CreateConsentModalProps> = ({
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

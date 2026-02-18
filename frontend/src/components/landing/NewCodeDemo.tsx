@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { motion } from 'framer-motion'
+import { useState } from 'react'
 
 const codeExamples = [
   {
@@ -29,7 +29,7 @@ function App() {
   }, []);
 
   return <YourApp />;
-}`
+}`,
   },
   {
     id: 'node',
@@ -52,7 +52,7 @@ const consent = await tb.recordConsent({
 });
 
 console.log('Consent ID:', consent.consentId);
-console.log('Proof URL:', consent.proofUrl);`
+console.log('Proof URL:', consent.proofUrl);`,
   },
   {
     id: 'python',
@@ -73,7 +73,7 @@ consent = tb.record_consent(
 )
 
 print(f"Consent ID: {consent.consent_id}")
-print(f"Proof URL: {consent.proof_url}")`
+print(f"Proof URL: {consent.proof_url}")`,
   },
   {
     id: 'verify',
@@ -91,13 +91,14 @@ curl https://api.tracebase.io/v1/verify/{consent_id}
   "proof_url": "https://proof.tracebase.io/550e8400...",
   "purposes": ["ml_training", "analytics"],
   "data_types": ["chat_messages"]
-}`
-  }
-];
+}`,
+  },
+]
 
 const NewCodeDemo = () => {
-  const [activeTab, setActiveTab] = useState('react');
-  const activeExample = codeExamples.find(ex => ex.id === activeTab) || codeExamples[0];
+  const [activeTab, setActiveTab] = useState('react')
+  const activeExample =
+    codeExamples.find(ex => ex.id === activeTab) || codeExamples[0]
 
   return (
     <section className="relative py-32 px-6">
@@ -117,10 +118,14 @@ const NewCodeDemo = () => {
               </span>
             </div>
           </div>
-          <h2 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight tracking-tight" style={{
-            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
-            letterSpacing: '-0.03em'
-          }}>
+          <h2
+            className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight tracking-tight"
+            style={{
+              fontFamily:
+                '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
+              letterSpacing: '-0.03em',
+            }}
+          >
             Integration that
             <br />
             <span className="bg-gradient-to-r from-blue-400 via-violet-400 to-purple-400 bg-clip-text text-transparent">
@@ -128,7 +133,8 @@ const NewCodeDemo = () => {
             </span>
           </h2>
           <p className="text-xl text-white/70 max-w-3xl mx-auto leading-relaxed">
-            Clean API, comprehensive SDKs for all major languages, and documentation that actually helps.
+            Clean API, comprehensive SDKs for all major languages, and
+            documentation that actually helps.
           </p>
         </motion.div>
 
@@ -142,7 +148,7 @@ const NewCodeDemo = () => {
         >
           {/* Tab Navigation */}
           <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-2">
-            {codeExamples.map((example) => (
+            {codeExamples.map(example => (
               <button
                 key={example.id}
                 onClick={() => setActiveTab(example.id)}
@@ -172,16 +178,35 @@ const NewCodeDemo = () => {
                 <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
                 <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
                 <span className="ml-3 text-sm text-white/40 font-mono">
-                  {activeExample.id}.{activeExample.language === 'python' ? 'py' : activeExample.language === 'bash' ? 'sh' : activeExample.language === 'javascript' ? 'js' : 'tsx'}
+                  {activeExample.id}.
+                  {activeExample.language === 'python'
+                    ? 'py'
+                    : activeExample.language === 'bash'
+                      ? 'sh'
+                      : activeExample.language === 'javascript'
+                        ? 'js'
+                        : 'tsx'}
                 </span>
               </div>
-              
+
               <button
-                onClick={() => navigator.clipboard.writeText(activeExample.code)}
+                onClick={() =>
+                  navigator.clipboard.writeText(activeExample.code)
+                }
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] text-white/60 hover:text-white text-sm transition-all duration-200"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                  />
                 </svg>
                 <span>Copy</span>
               </button>
@@ -190,9 +215,15 @@ const NewCodeDemo = () => {
             {/* Code content with syntax highlighting simulation */}
             <div className="p-8 overflow-x-auto">
               <pre className="text-sm md:text-base font-mono leading-relaxed">
-                <code className="text-white/80" dangerouslySetInnerHTML={{
-                  __html: highlightCode(activeExample.code, activeExample.language)
-                }}></code>
+                <code
+                  className="text-white/80"
+                  dangerouslySetInnerHTML={{
+                    __html: highlightCode(
+                      activeExample.code,
+                      activeExample.language
+                    ),
+                  }}
+                ></code>
               </pre>
             </div>
 
@@ -210,9 +241,12 @@ const NewCodeDemo = () => {
               className="p-6 rounded-xl bg-white/[0.02] border border-white/[0.08]"
             >
               <div className="text-2xl mb-3">⚡</div>
-              <h4 className="text-lg font-semibold text-white mb-2">Fast Integration</h4>
+              <h4 className="text-lg font-semibold text-white mb-2">
+                Fast Integration
+              </h4>
               <p className="text-white/60 text-sm">
-                Add consent management in less than 10 minutes with our plug-and-play SDK.
+                Add consent management in less than 10 minutes with our
+                plug-and-play SDK.
               </p>
             </motion.div>
 
@@ -224,9 +258,12 @@ const NewCodeDemo = () => {
               className="p-6 rounded-xl bg-white/[0.02] border border-white/[0.08]"
             >
               <div className="text-2xl mb-3">📦</div>
-              <h4 className="text-lg font-semibold text-white mb-2">Offline Queue</h4>
+              <h4 className="text-lg font-semibold text-white mb-2">
+                Offline Queue
+              </h4>
               <p className="text-white/60 text-sm">
-                Built-in offline support with IndexedDB. Never lose consent data, even with poor connectivity.
+                Built-in offline support with IndexedDB. Never lose consent
+                data, even with poor connectivity.
               </p>
             </motion.div>
 
@@ -238,9 +275,12 @@ const NewCodeDemo = () => {
               className="p-6 rounded-xl bg-white/[0.02] border border-white/[0.08]"
             >
               <div className="text-2xl mb-3">📚</div>
-              <h4 className="text-lg font-semibold text-white mb-2">Great Docs</h4>
+              <h4 className="text-lg font-semibold text-white mb-2">
+                Great Docs
+              </h4>
               <p className="text-white/60 text-sm">
-                Comprehensive documentation with examples, guides, and API references.
+                Comprehensive documentation with examples, guides, and API
+                references.
               </p>
             </motion.div>
           </div>
@@ -250,32 +290,76 @@ const NewCodeDemo = () => {
         </motion.div>
       </div>
     </section>
-  );
-};
+  )
+}
+
+// Escape HTML entities to prevent XSS
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+}
 
 // Simple syntax highlighting function
 function highlightCode(code: string, _language: string): string {
-  // Keywords
-  const keywords = ['import', 'from', 'const', 'let', 'var', 'function', 'async', 'await', 'return', 'if', 'else', 'for', 'while', 'new', 'class', 'extends', 'export', 'default', 'require', 'def', 'print', 'curl'];
-  
-  let highlighted = code;
-  
+  const keywords = [
+    'import',
+    'from',
+    'const',
+    'let',
+    'var',
+    'function',
+    'async',
+    'await',
+    'return',
+    'if',
+    'else',
+    'for',
+    'while',
+    'new',
+    'class',
+    'extends',
+    'export',
+    'default',
+    'require',
+    'def',
+    'print',
+    'curl',
+  ]
+
+  let highlighted = escapeHtml(code)
+
   // Highlight keywords
   keywords.forEach(keyword => {
-    const regex = new RegExp(`\\b${keyword}\\b`, 'g');
-    highlighted = highlighted.replace(regex, `<span style="color: #a78bfa">${keyword}</span>`);
-  });
-  
+    const regex = new RegExp(`\\b${keyword}\\b`, 'g')
+    highlighted = highlighted.replace(
+      regex,
+      `<span style="color: #a78bfa">${keyword}</span>`
+    )
+  })
+
   // Highlight strings
-  highlighted = highlighted.replace(/(["'`])(?:(?=(\\?))\2.)*?\1/g, '<span style="color: #86efac">$&</span>');
-  
+  highlighted = highlighted.replace(
+    /(["&#039;`])(?:(?=(\\?))\2.)*?\1/g,
+    '<span style="color: #86efac">$&</span>'
+  )
+
   // Highlight comments
-  highlighted = highlighted.replace(/(\/\/.*$|#.*$)/gm, '<span style="color: #6b7280">$1</span>');
-  
+  highlighted = highlighted.replace(
+    /(\/\/.*$|#.*$)/gm,
+    '<span style="color: #6b7280">$1</span>'
+  )
+
   // Highlight numbers
-  highlighted = highlighted.replace(/\b(\d+)\b/g, '<span style="color: #fbbf24">$1</span>');
-  
-  return highlighted;
+  highlighted = highlighted.replace(
+    /\b(\d+)\b/g,
+    '<span style="color: #fbbf24">$1</span>'
+  )
+
+  return highlighted
 }
 
-export default NewCodeDemo;
+export default NewCodeDemo

@@ -1,46 +1,61 @@
-import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Info, AlertCircle } from 'lucide-react';
-import { usePolicies } from '../../hooks/usePolicies';
+import React, { useState } from 'react'
+import { ChevronDown, ChevronUp, Info, AlertCircle } from 'lucide-react'
+import { usePolicies } from '../../hooks/usePolicies'
+import { logger } from '../../utils/logger'
 
-type RegulationType = 'GDPR' | 'CCPA' | 'LGPD' | 'PIPEDA';
+type RegulationType = 'GDPR' | 'CCPA' | 'LGPD' | 'PIPEDA'
 
 interface PolicyFormProps {
-  regulationType: RegulationType;
-  initialData?: Partial<PolicyFormData>;
-  onComplete: (policyId: string) => void;
-  onCancel: () => void;
+  regulationType: RegulationType
+  initialData?: Partial<PolicyFormData>
+  onComplete: (policyId: string) => void
+  onCancel: () => void
 }
 
 interface PolicyFormData {
-  name: string;
-  description: string;
-  regulation_type: RegulationType;
-  purposes: string[];
-  data_types: string[];
-  retention_period: string;
-  privacy_notice_url: string;
-  privacy_contact_email: string;
+  name: string
+  description: string
+  regulation_type: RegulationType
+  purposes: string[]
+  data_types: string[]
+  retention_period: string
+  privacy_notice_url: string
+  privacy_contact_email: string
 
   // Common regulation fields
-  legal_basis?: string;
-  minimum_consent_age?: number;
-  is_sensitive_data?: boolean;
-  applicable_jurisdictions?: string[];
+  legal_basis?: string
+  minimum_consent_age?: number
+  is_sensitive_data?: boolean
+  applicable_jurisdictions?: string[]
 
   // JSONB metadata
-  gdpr_metadata?: any;
-  ccpa_metadata?: any;
-  lgpd_metadata?: any;
-  pipeda_metadata?: any;
+  gdpr_metadata?: any
+  ccpa_metadata?: any
+  lgpd_metadata?: any
+  pipeda_metadata?: any
+}
+
+interface RegulationFieldsProps {
+  formData: PolicyFormData
+  updateField: (
+    field: keyof PolicyFormData,
+    value: PolicyFormData[keyof PolicyFormData]
+  ) => void
+  updateMetadata: (
+    regulation: string,
+    field: string,
+    value: string | boolean | string[]
+  ) => void
+  errors: Record<string, string>
 }
 
 const PolicyForm: React.FC<PolicyFormProps> = ({
   regulationType,
   initialData,
   onComplete,
-  onCancel
+  onCancel,
 }) => {
-  const { createPolicy } = usePolicies();
+  const { createPolicy } = usePolicies()
 
   const [formData, setFormData] = useState<PolicyFormData>({
     name: '',
@@ -53,12 +68,12 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
     privacy_contact_email: '',
     minimum_consent_age: getDefaultConsentAge(regulationType),
     applicable_jurisdictions: getDefaultJurisdictions(regulationType),
-    ...initialData
-  });
+    ...initialData,
+  })
 
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Purpose options (same across all regulations)
   const purposeOptions = [
@@ -68,8 +83,8 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
     { value: 'marketing', label: 'Marketing Communications' },
     { value: 'advertising', label: 'Advertising' },
     { value: 'research', label: 'Research & Development' },
-    { value: 'security', label: 'Security & Fraud Prevention' }
-  ];
+    { value: 'security', label: 'Security & Fraud Prevention' },
+  ]
 
   // Data type options
   const dataTypeOptions = [
@@ -78,91 +93,101 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
     { value: 'usage_data', label: 'Usage & Interaction Data' },
     { value: 'location_data', label: 'Location Data' },
     { value: 'device_info', label: 'Device Information' },
-    { value: 'behavioral_data', label: 'Behavioral Data' }
-  ];
+    { value: 'behavioral_data', label: 'Behavioral Data' },
+  ]
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
 
     // Validate
-    const validationErrors = validateForm(formData, regulationType);
+    const validationErrors = validateForm(formData, regulationType)
     if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
+      setErrors(validationErrors)
+      return
     }
 
-    setIsSubmitting(true);
+    setIsSubmitting(true)
     try {
-      const result = await createPolicy.mutateAsync(formData);
-      onComplete(result.id);
+      const result = await createPolicy.mutateAsync(formData)
+      onComplete(result.id)
     } catch (error: any) {
-      console.error('Error creating policy:', error);
+      logger.error('Error creating policy:', error)
       // Check if it's a validation error from the API
       if (error?.response?.status === 400) {
-        const apiErrors: Record<string, string> = {};
+        const apiErrors: Record<string, string> = {}
         if (error.response.data?.details?.errors) {
           error.response.data.details.errors.forEach((err: any) => {
-            apiErrors[err.field] = err.message;
-          });
+            apiErrors[err.field] = err.message
+          })
         }
-        setErrors(apiErrors);
+        setErrors(apiErrors)
       } else {
-        setErrors({ submit: 'Failed to create policy. Please try again.' });
+        setErrors({ submit: 'Failed to create policy. Please try again.' })
       }
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   const togglePurpose = (purpose: string) => {
     setFormData(prev => ({
       ...prev,
       purposes: prev.purposes.includes(purpose)
         ? prev.purposes.filter(p => p !== purpose)
-        : [...prev.purposes, purpose]
-    }));
+        : [...prev.purposes, purpose],
+    }))
     if (errors.purposes) {
-      setErrors(prev => ({ ...prev, purposes: '' }));
+      setErrors(prev => ({ ...prev, purposes: '' }))
     }
-  };
+  }
 
   const toggleDataType = (dataType: string) => {
     setFormData(prev => ({
       ...prev,
       data_types: prev.data_types.includes(dataType)
         ? prev.data_types.filter(d => d !== dataType)
-        : [...prev.data_types, dataType]
-    }));
+        : [...prev.data_types, dataType],
+    }))
     if (errors.data_types) {
-      setErrors(prev => ({ ...prev, data_types: '' }));
+      setErrors(prev => ({ ...prev, data_types: '' }))
     }
-  };
+  }
 
   const updateField = (field: keyof PolicyFormData, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => ({ ...prev, [field]: value }))
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors(prev => ({ ...prev, [field]: '' }))
     }
-  };
+  }
 
   const updateMetadata = (regulation: string, field: string, value: any) => {
-    const metadataKey = `${regulation.toLowerCase()}_metadata` as keyof PolicyFormData;
+    const metadataKey =
+      `${regulation.toLowerCase()}_metadata` as keyof PolicyFormData
     setFormData(prev => ({
       ...prev,
       [metadataKey]: {
-        ...(prev[metadataKey] as any || {}),
-        [field]: value
-      }
-    }));
-  };
+        ...((prev[metadataKey] as any) || {}),
+        [field]: value,
+      },
+    }))
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-8 py-6 min-h-screen w-full relative overflow-hidden"
+    >
       {/* Animated background blobs */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute top-20 left-10 w-72 h-72 bg-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-40 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-violet-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div
+          className="absolute top-40 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"
+          style={{ animationDelay: '1s' }}
+        ></div>
+        <div
+          className="absolute bottom-20 left-1/3 w-80 h-80 bg-violet-500/10 rounded-full blur-3xl animate-pulse"
+          style={{ animationDelay: '2s' }}
+        ></div>
       </div>
 
       <div className="max-w-4xl mx-auto p-6 space-y-8 relative z-10">
@@ -179,24 +204,30 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
             Create {regulationType} Policy
           </h2>
           <p className="text-white/70 text-lg max-w-2xl mx-auto">
-            Define how you collect and use data from your users in compliance with {regulationType}
+            Define how you collect and use data from your users in compliance
+            with {regulationType}
           </p>
         </div>
 
         {/* Basic Information Section */}
         <div className="rounded-3xl bg-gradient-to-br from-white/[0.04] to-white/[0.01] border border-white/[0.08] backdrop-blur-xl p-8 space-y-6">
-          <h3 className="text-xl font-semibold text-white uppercase tracking-tight">Basic Information</h3>
+          <h3 className="text-xl font-semibold text-white uppercase tracking-tight">
+            Basic Information
+          </h3>
 
           {/* Policy Name */}
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+            >
               Policy Name *
             </label>
             <input
               type="text"
               id="name"
               value={formData.name}
-              onChange={(e) => updateField('name', e.target.value)}
+              onChange={e => updateField('name', e.target.value)}
               className={`w-full px-4 py-3 bg-white/[0.02] border ${
                 errors.name ? 'border-red-500/40' : 'border-white/[0.08]'
               } rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all`}
@@ -213,13 +244,16 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
 
           {/* Description */}
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+            <label
+              htmlFor="description"
+              className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+            >
               Description *
             </label>
             <textarea
               id="description"
               value={formData.description}
-              onChange={(e) => updateField('description', e.target.value)}
+              onChange={e => updateField('description', e.target.value)}
               className={`w-full px-4 py-3 bg-white/[0.02] border ${
                 errors.description ? 'border-red-500/40' : 'border-white/[0.08]'
               } rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all resize-none`}
@@ -244,7 +278,7 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
               Select all purposes for which you collect user data
             </p>
             <div className="grid grid-cols-2 gap-3">
-              {purposeOptions.map((option) => (
+              {purposeOptions.map(option => (
                 <label
                   key={option.value}
                   className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-all ${
@@ -280,7 +314,7 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
               Select all types of data you collect
             </p>
             <div className="grid grid-cols-2 gap-3">
-              {dataTypeOptions.map((option) => (
+              {dataTypeOptions.map(option => (
                 <label
                   key={option.value}
                   className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-all ${
@@ -309,13 +343,16 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
 
           {/* Retention Period */}
           <div>
-            <label htmlFor="retention" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+            <label
+              htmlFor="retention"
+              className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+            >
               Data Retention Period *
             </label>
             <select
               id="retention"
               value={formData.retention_period}
-              onChange={(e) => updateField('retention_period', e.target.value)}
+              onChange={e => updateField('retention_period', e.target.value)}
               className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all"
               required
             >
@@ -324,22 +361,29 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
               <option value="1_year">1 Year</option>
               <option value="2_years">2 Years</option>
               <option value="5_years">5 Years</option>
-              <option value="indefinite">Indefinite (while account active)</option>
+              <option value="indefinite">
+                Indefinite (while account active)
+              </option>
             </select>
           </div>
 
           {/* Privacy Notice URL */}
           <div>
-            <label htmlFor="privacy_url" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+            <label
+              htmlFor="privacy_url"
+              className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+            >
               Privacy Notice URL *
             </label>
             <input
               type="url"
               id="privacy_url"
               value={formData.privacy_notice_url}
-              onChange={(e) => updateField('privacy_notice_url', e.target.value)}
+              onChange={e => updateField('privacy_notice_url', e.target.value)}
               className={`w-full px-4 py-3 bg-white/[0.02] border ${
-                errors.privacy_notice_url ? 'border-red-500/40' : 'border-white/[0.08]'
+                errors.privacy_notice_url
+                  ? 'border-red-500/40'
+                  : 'border-white/[0.08]'
               } rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all`}
               placeholder="https://example.com/privacy"
               required
@@ -354,16 +398,23 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
 
           {/* Privacy Contact Email */}
           <div>
-            <label htmlFor="privacy_email" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+            <label
+              htmlFor="privacy_email"
+              className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+            >
               Privacy Contact Email *
             </label>
             <input
               type="email"
               id="privacy_email"
               value={formData.privacy_contact_email}
-              onChange={(e) => updateField('privacy_contact_email', e.target.value)}
+              onChange={e =>
+                updateField('privacy_contact_email', e.target.value)
+              }
               className={`w-full px-4 py-3 bg-white/[0.02] border ${
-                errors.privacy_contact_email ? 'border-red-500/40' : 'border-white/[0.08]'
+                errors.privacy_contact_email
+                  ? 'border-red-500/40'
+                  : 'border-white/[0.08]'
               } rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all`}
               placeholder="privacy@example.com"
               required
@@ -402,7 +453,14 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
           {showAdvanced && (
             <div className="px-8 pb-8 space-y-6 border-t border-white/[0.08]">
               <div className="pt-6">
-                {renderRegulationSpecificFields(regulationType, formData, setFormData, updateField, updateMetadata, errors)}
+                {renderRegulationSpecificFields(
+                  regulationType,
+                  formData,
+                  setFormData,
+                  updateField,
+                  updateMetadata,
+                  errors
+                )}
               </div>
             </div>
           )}
@@ -442,83 +500,93 @@ const PolicyForm: React.FC<PolicyFormProps> = ({
         )}
       </div>
     </form>
-  );
-};
+  )
+}
 
 // Helper functions
 function getDefaultConsentAge(regulationType: RegulationType): number {
   switch (regulationType) {
     case 'GDPR':
-      return 16;
+      return 16
     case 'CCPA':
     case 'LGPD':
     case 'PIPEDA':
-      return 13;
+      return 13
     default:
-      return 16;
+      return 16
   }
 }
 
 function getDefaultJurisdictions(regulationType: RegulationType): string[] {
   switch (regulationType) {
     case 'GDPR':
-      return ['EU'];
+      return ['EU']
     case 'CCPA':
-      return ['US-CA'];
+      return ['US-CA']
     case 'LGPD':
-      return ['BR'];
+      return ['BR']
     case 'PIPEDA':
-      return ['CA'];
+      return ['CA']
     default:
-      return [];
+      return []
   }
 }
 
-function validateForm(data: PolicyFormData, regulationType: RegulationType): Record<string, string> {
-  const errors: Record<string, string> = {};
+function validateForm(
+  data: PolicyFormData,
+  regulationType: RegulationType
+): Record<string, string> {
+  const errors: Record<string, string> = {}
 
   if (!data.name || data.name.length < 3) {
-    errors.name = 'Policy name must be at least 3 characters';
+    errors.name = 'Policy name must be at least 3 characters'
   }
 
   if (!data.description || data.description.length < 10) {
-    errors.description = 'Description must be at least 10 characters';
+    errors.description = 'Description must be at least 10 characters'
   }
 
   if (data.purposes.length === 0) {
-    errors.purposes = 'Select at least one purpose';
+    errors.purposes = 'Select at least one purpose'
   }
 
   if (data.data_types.length === 0) {
-    errors.data_types = 'Select at least one data type';
+    errors.data_types = 'Select at least one data type'
   }
 
   if (!data.privacy_notice_url) {
-    errors.privacy_notice_url = 'Privacy notice URL is required';
+    errors.privacy_notice_url = 'Privacy notice URL is required'
   }
 
   if (!data.privacy_contact_email) {
-    errors.privacy_contact_email = 'Privacy contact email is required';
+    errors.privacy_contact_email = 'Privacy contact email is required'
   }
 
   // Regulation-specific validation
   if (regulationType === 'GDPR' && !data.legal_basis) {
-    errors.legal_basis = 'Legal basis is required for GDPR policies';
+    errors.legal_basis = 'Legal basis is required for GDPR policies'
   }
 
-  if (regulationType === 'CCPA' && !data.ccpa_metadata?.personal_info_categories?.length) {
-    errors.ccpa_metadata = 'Personal information categories are required for CCPA';
+  if (
+    regulationType === 'CCPA' &&
+    !data.ccpa_metadata?.personal_info_categories?.length
+  ) {
+    errors.ccpa_metadata =
+      'Personal information categories are required for CCPA'
   }
 
   if (regulationType === 'LGPD' && !data.legal_basis) {
-    errors.legal_basis = 'Legal basis is required for LGPD policies';
+    errors.legal_basis = 'Legal basis is required for LGPD policies'
   }
 
-  if (regulationType === 'PIPEDA' && !data.pipeda_metadata?.consent_type?.type) {
-    errors.pipeda_metadata = 'Consent type is required for PIPEDA';
+  if (
+    regulationType === 'PIPEDA' &&
+    !data.pipeda_metadata?.consent_type?.type
+  ) {
+    errors.pipeda_metadata = 'Consent type is required for PIPEDA'
   }
 
-  return errors;
+  return errors
 }
 
 function renderRegulationSpecificFields(
@@ -531,50 +599,96 @@ function renderRegulationSpecificFields(
 ) {
   switch (regulationType) {
     case 'GDPR':
-      return <GDPRFields formData={formData} updateField={updateField} updateMetadata={updateMetadata} errors={errors} />;
+      return (
+        <GDPRFields
+          formData={formData}
+          updateField={updateField}
+          updateMetadata={updateMetadata}
+          errors={errors}
+        />
+      )
     case 'CCPA':
-      return <CCPAFields formData={formData} updateField={updateField} updateMetadata={updateMetadata} errors={errors} />;
+      return (
+        <CCPAFields
+          formData={formData}
+          updateField={updateField}
+          updateMetadata={updateMetadata}
+          errors={errors}
+        />
+      )
     case 'LGPD':
-      return <LGPDFields formData={formData} updateField={updateField} updateMetadata={updateMetadata} errors={errors} />;
+      return (
+        <LGPDFields
+          formData={formData}
+          updateField={updateField}
+          updateMetadata={updateMetadata}
+          errors={errors}
+        />
+      )
     case 'PIPEDA':
-      return <PIPEDAFields formData={formData} updateField={updateField} updateMetadata={updateMetadata} errors={errors} />;
+      return (
+        <PIPEDAFields
+          formData={formData}
+          updateField={updateField}
+          updateMetadata={updateMetadata}
+          errors={errors}
+        />
+      )
     default:
-      return null;
+      return null
   }
 }
 
 // Regulation-specific field components
-const GDPRFields: React.FC<any> = ({ formData, updateField, updateMetadata, errors }) => (
+const GDPRFields: React.FC<RegulationFieldsProps> = ({
+  formData,
+  updateField,
+  updateMetadata,
+  errors,
+}) => (
   <div className="space-y-6">
     <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-xl flex gap-3">
       <Info className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
       <div className="text-sm text-blue-300">
-        GDPR requires you to specify a legal basis for data processing and support
-        specific data subject rights.
+        GDPR requires you to specify a legal basis for data processing and
+        support specific data subject rights.
       </div>
     </div>
 
     {/* Legal Basis */}
     <div>
-      <label htmlFor="legal_basis" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+      <label
+        htmlFor="legal_basis"
+        className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+      >
         Legal Basis for Processing *
       </label>
       <select
         id="legal_basis"
         value={formData.legal_basis || ''}
-        onChange={(e) => updateField('legal_basis', e.target.value)}
+        onChange={e => updateField('legal_basis', e.target.value)}
         className={`w-full px-4 py-3 bg-white/[0.02] border ${
           errors.legal_basis ? 'border-red-500/40' : 'border-white/[0.08]'
         } rounded-xl text-white focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all`}
         required
       >
         <option value="">Select legal basis...</option>
-        <option value="consent">Consent - User has given explicit consent</option>
-        <option value="contract">Contract - Necessary for contract performance</option>
-        <option value="legal_obligation">Legal Obligation - Required by law</option>
-        <option value="vital_interests">Vital Interests - Protect life/health</option>
+        <option value="consent">
+          Consent - User has given explicit consent
+        </option>
+        <option value="contract">
+          Contract - Necessary for contract performance
+        </option>
+        <option value="legal_obligation">
+          Legal Obligation - Required by law
+        </option>
+        <option value="vital_interests">
+          Vital Interests - Protect life/health
+        </option>
         <option value="public_task">Public Task - Public interest task</option>
-        <option value="legitimate_interests">Legitimate Interests - Business interests (requires balancing test)</option>
+        <option value="legitimate_interests">
+          Legitimate Interests - Business interests (requires balancing test)
+        </option>
       </select>
       {errors.legal_basis && (
         <p className="mt-1 text-sm text-red-400 flex items-center gap-1">
@@ -584,8 +698,9 @@ const GDPRFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
       )}
       {formData.legal_basis === 'legitimate_interests' && (
         <p className="mt-2 text-sm text-amber-300 bg-amber-500/10 p-3 rounded-xl border border-amber-500/30">
-          When using legitimate interests, you must conduct and document a balancing test
-          showing your interests don't override the rights and freedoms of data subjects.
+          When using legitimate interests, you must conduct and document a
+          balancing test showing your interests don't override the rights and
+          freedoms of data subjects.
         </p>
       )}
     </div>
@@ -596,11 +711,13 @@ const GDPRFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
         <input
           type="checkbox"
           checked={formData.is_sensitive_data || false}
-          onChange={(e) => updateField('is_sensitive_data', e.target.checked)}
+          onChange={e => updateField('is_sensitive_data', e.target.checked)}
           className="w-5 h-5 text-indigo-600 rounded mt-1"
         />
         <div>
-          <span className="font-medium text-white">This policy covers special category data</span>
+          <span className="font-medium text-white">
+            This policy covers special category data
+          </span>
           <p className="text-sm text-white/60 mt-1">
             Health, biometric, racial/ethnic origin, religious beliefs, etc.
           </p>
@@ -609,20 +726,26 @@ const GDPRFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
       {formData.is_sensitive_data && (
         <div className="mt-3 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-sm text-amber-300">
           Processing special category data requires explicit consent or another
-          specific legal basis under Article 9 GDPR. Additional safeguards may be required.
+          specific legal basis under Article 9 GDPR. Additional safeguards may
+          be required.
         </div>
       )}
     </div>
 
     {/* Minimum Consent Age */}
     <div>
-      <label htmlFor="min_age" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+      <label
+        htmlFor="min_age"
+        className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+      >
         Minimum Age for Consent
       </label>
       <select
         id="min_age"
         value={formData.minimum_consent_age || 16}
-        onChange={(e) => updateField('minimum_consent_age', parseInt(e.target.value))}
+        onChange={e =>
+          updateField('minimum_consent_age', parseInt(e.target.value))
+        }
         className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all"
       >
         <option value={13}>13 years</option>
@@ -631,25 +754,32 @@ const GDPRFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
         <option value={16}>16 years (default)</option>
       </select>
       <p className="mt-1 text-sm text-white/50">
-        Age of consent varies by EU member state (13-16 years). Check requirements for your target countries.
+        Age of consent varies by EU member state (13-16 years). Check
+        requirements for your target countries.
       </p>
     </div>
 
     {/* DPO Contact */}
     <div>
-      <label htmlFor="dpo_email" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+      <label
+        htmlFor="dpo_email"
+        className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+      >
         Data Protection Officer (DPO) Email
       </label>
       <input
         type="email"
         id="dpo_email"
         value={formData.gdpr_metadata?.dpo_contact?.email || ''}
-        onChange={(e) => updateMetadata('gdpr', 'dpo_contact', { email: e.target.value })}
+        onChange={e =>
+          updateMetadata('gdpr', 'dpo_contact', { email: e.target.value })
+        }
         className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all"
         placeholder="dpo@example.com (if applicable)"
       />
       <p className="mt-1 text-sm text-white/50">
-        Required for public authorities and large-scale processing of sensitive data
+        Required for public authorities and large-scale processing of sensitive
+        data
       </p>
     </div>
 
@@ -658,41 +788,63 @@ const GDPRFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
       <label className="flex items-start gap-3 cursor-pointer p-4 bg-white/[0.02] border border-white/[0.08] rounded-xl hover:border-white/[0.15] transition-all mb-3">
         <input
           type="checkbox"
-          checked={formData.gdpr_metadata?.cross_border_transfers?.enabled || false}
-          onChange={(e) => updateMetadata('gdpr', 'cross_border_transfers', {
-            ...formData.gdpr_metadata?.cross_border_transfers,
-            enabled: e.target.checked
-          })}
+          checked={
+            formData.gdpr_metadata?.cross_border_transfers?.enabled || false
+          }
+          onChange={e =>
+            updateMetadata('gdpr', 'cross_border_transfers', {
+              ...formData.gdpr_metadata?.cross_border_transfers,
+              enabled: e.target.checked,
+            })
+          }
           className="w-5 h-5 text-indigo-600 rounded mt-1"
         />
-        <span className="font-medium text-white">Data is transferred outside the EU</span>
+        <span className="font-medium text-white">
+          Data is transferred outside the EU
+        </span>
       </label>
 
       {formData.gdpr_metadata?.cross_border_transfers?.enabled && (
         <div className="space-y-4 p-4 border border-white/[0.08] rounded-xl bg-white/[0.02]">
           <div>
-            <label htmlFor="transfer_mechanism" className="block text-sm font-medium text-white/70 mb-2">
+            <label
+              htmlFor="transfer_mechanism"
+              className="block text-sm font-medium text-white/70 mb-2"
+            >
               Transfer Mechanism *
             </label>
             <select
               id="transfer_mechanism"
               className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/40"
-              value={formData.gdpr_metadata?.cross_border_transfers?.mechanism || ''}
-              onChange={(e) => updateMetadata('gdpr', 'cross_border_transfers', {
-                ...formData.gdpr_metadata?.cross_border_transfers,
-                mechanism: e.target.value
-              })}
+              value={
+                formData.gdpr_metadata?.cross_border_transfers?.mechanism || ''
+              }
+              onChange={e =>
+                updateMetadata('gdpr', 'cross_border_transfers', {
+                  ...formData.gdpr_metadata?.cross_border_transfers,
+                  mechanism: e.target.value,
+                })
+              }
             >
               <option value="">Select mechanism...</option>
               <option value="adequacy_decision">Adequacy Decision</option>
-              <option value="standard_contractual_clauses">Standard Contractual Clauses (SCCs)</option>
-              <option value="binding_corporate_rules">Binding Corporate Rules (BCRs)</option>
-              <option value="derogations">Derogations (specific situations)</option>
+              <option value="standard_contractual_clauses">
+                Standard Contractual Clauses (SCCs)
+              </option>
+              <option value="binding_corporate_rules">
+                Binding Corporate Rules (BCRs)
+              </option>
+              <option value="derogations">
+                Derogations (specific situations)
+              </option>
             </select>
           </div>
 
           <div>
-            <label htmlFor="dest_countries" className="block text-sm font-medium text-white/70 mb-2">
+            <label
+              htmlFor="dest_countries"
+              className="block text-sm font-medium text-white/70 mb-2"
+            >
               Destination Countries
             </label>
             <input
@@ -700,34 +852,44 @@ const GDPRFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
               id="dest_countries"
               placeholder="e.g., US, UK, BR"
               className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40"
-              onChange={(e) => updateMetadata('gdpr', 'cross_border_transfers', {
-                ...formData.gdpr_metadata?.cross_border_transfers,
-                destination_countries: e.target.value.split(',').map(c => c.trim())
-              })}
+              onChange={e =>
+                updateMetadata('gdpr', 'cross_border_transfers', {
+                  ...formData.gdpr_metadata?.cross_border_transfers,
+                  destination_countries: e.target.value
+                    .split(',')
+                    .map(c => c.trim()),
+                })
+              }
             />
           </div>
         </div>
       )}
     </div>
   </div>
-);
+)
 
-const CCPAFields: React.FC<any> = ({ formData, updateField: _updateField, updateMetadata, errors }) => {
+const CCPAFields: React.FC<RegulationFieldsProps> = ({
+  formData,
+  updateField: _updateField,
+  updateMetadata,
+  errors,
+}) => {
   const togglePICategory = (category: string) => {
-    const current = formData.ccpa_metadata?.personal_info_categories || [];
+    const current = formData.ccpa_metadata?.personal_info_categories || []
     const updated = current.includes(category)
       ? current.filter((c: string) => c !== category)
-      : [...current, category];
-    updateMetadata('ccpa', 'personal_info_categories', updated);
-  };
+      : [...current, category]
+    updateMetadata('ccpa', 'personal_info_categories', updated)
+  }
 
   return (
     <div className="space-y-6">
       <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-xl flex gap-3">
         <Info className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
         <div className="text-sm text-blue-300">
-          CCPA uses a notice-based model (not consent-based). You must categorize personal
-          information and provide "Do Not Sell" opt-out mechanism.
+          CCPA uses a notice-based model (not consent-based). You must
+          categorize personal information and provide "Do Not Sell" opt-out
+          mechanism.
         </div>
       </div>
 
@@ -737,31 +899,53 @@ const CCPAFields: React.FC<any> = ({ formData, updateField: _updateField, update
           Personal Information Categories Collected *
         </label>
         <p className="text-sm text-white/50 mb-3">
-          Select all categories of personal information you collect (CCPA statutory categories)
+          Select all categories of personal information you collect (CCPA
+          statutory categories)
         </p>
         <div className="space-y-2">
           {[
-            { value: 'identifiers', label: 'Identifiers (name, email, IP address, etc.)' },
-            { value: 'commercial_info', label: 'Commercial information (purchase history, preferences)' },
-            { value: 'internet_activity', label: 'Internet/network activity (browsing, search history)' },
+            {
+              value: 'identifiers',
+              label: 'Identifiers (name, email, IP address, etc.)',
+            },
+            {
+              value: 'commercial_info',
+              label: 'Commercial information (purchase history, preferences)',
+            },
+            {
+              value: 'internet_activity',
+              label: 'Internet/network activity (browsing, search history)',
+            },
             { value: 'geolocation', label: 'Geolocation data' },
             { value: 'biometric', label: 'Biometric information' },
             { value: 'sensory_data', label: 'Audio, visual, or similar data' },
-            { value: 'professional_info', label: 'Professional or employment information' },
+            {
+              value: 'professional_info',
+              label: 'Professional or employment information',
+            },
             { value: 'education_info', label: 'Education information' },
-            { value: 'inferences', label: 'Inferences (profiles, preferences, behavior)' }
-          ].map((category) => (
+            {
+              value: 'inferences',
+              label: 'Inferences (profiles, preferences, behavior)',
+            },
+          ].map(category => (
             <label
               key={category.value}
               className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-all ${
-                formData.ccpa_metadata?.personal_info_categories?.includes(category.value)
+                formData.ccpa_metadata?.personal_info_categories?.includes(
+                  category.value
+                )
                   ? 'bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border-orange-500/30 text-orange-300'
                   : 'bg-white/[0.02] border-white/[0.08] text-white/60 hover:border-white/[0.15] hover:bg-white/[0.04]'
               }`}
             >
               <input
                 type="checkbox"
-                checked={formData.ccpa_metadata?.personal_info_categories?.includes(category.value) || false}
+                checked={
+                  formData.ccpa_metadata?.personal_info_categories?.includes(
+                    category.value
+                  ) || false
+                }
                 onChange={() => togglePICategory(category.value)}
                 className="w-5 h-5 text-indigo-600 rounded"
               />
@@ -785,17 +969,24 @@ const CCPAFields: React.FC<any> = ({ formData, updateField: _updateField, update
         <label className="flex items-start gap-3 cursor-pointer p-4 border border-white/[0.08] rounded-xl hover:border-white/[0.15] transition-all bg-white/[0.02]">
           <input
             type="checkbox"
-            checked={formData.ccpa_metadata?.sale_of_personal_info?.is_sold || false}
-            onChange={(e) => updateMetadata('ccpa', 'sale_of_personal_info', {
-              ...formData.ccpa_metadata?.sale_of_personal_info,
-              is_sold: e.target.checked
-            })}
+            checked={
+              formData.ccpa_metadata?.sale_of_personal_info?.is_sold || false
+            }
+            onChange={e =>
+              updateMetadata('ccpa', 'sale_of_personal_info', {
+                ...formData.ccpa_metadata?.sale_of_personal_info,
+                is_sold: e.target.checked,
+              })
+            }
             className="w-5 h-5 text-indigo-600 rounded mt-1"
           />
           <div>
-            <span className="font-medium text-white">We sell personal information</span>
+            <span className="font-medium text-white">
+              We sell personal information
+            </span>
             <p className="text-sm text-white/60 mt-1">
-              "Sale" under CCPA includes sharing for monetary or other valuable consideration
+              "Sale" under CCPA includes sharing for monetary or other valuable
+              consideration
             </p>
           </div>
         </label>
@@ -809,17 +1000,24 @@ const CCPAFields: React.FC<any> = ({ formData, updateField: _updateField, update
         <label className="flex items-start gap-3 cursor-pointer p-4 border border-white/[0.08] rounded-xl hover:border-white/[0.15] transition-all bg-white/[0.02]">
           <input
             type="checkbox"
-            checked={formData.ccpa_metadata?.sharing_for_ads?.is_shared || false}
-            onChange={(e) => updateMetadata('ccpa', 'sharing_for_ads', {
-              ...formData.ccpa_metadata?.sharing_for_ads,
-              is_shared: e.target.checked
-            })}
+            checked={
+              formData.ccpa_metadata?.sharing_for_ads?.is_shared || false
+            }
+            onChange={e =>
+              updateMetadata('ccpa', 'sharing_for_ads', {
+                ...formData.ccpa_metadata?.sharing_for_ads,
+                is_shared: e.target.checked,
+              })
+            }
             className="w-5 h-5 text-indigo-600 rounded mt-1"
           />
           <div>
-            <span className="font-medium text-white">We share PI for cross-context behavioral advertising</span>
+            <span className="font-medium text-white">
+              We share PI for cross-context behavioral advertising
+            </span>
             <p className="text-sm text-white/60 mt-1">
-              Sharing PI across different businesses/websites for targeted advertising
+              Sharing PI across different businesses/websites for targeted
+              advertising
             </p>
           </div>
         </label>
@@ -827,17 +1025,24 @@ const CCPAFields: React.FC<any> = ({ formData, updateField: _updateField, update
 
       {/* Do Not Sell Link */}
       <div>
-        <label htmlFor="dns_url" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+        <label
+          htmlFor="dns_url"
+          className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+        >
           "Do Not Sell My Personal Information" Link *
         </label>
         <input
           type="url"
           id="dns_url"
-          value={formData.ccpa_metadata?.do_not_sell_mechanism?.webpage_url || ''}
-          onChange={(e) => updateMetadata('ccpa', 'do_not_sell_mechanism', {
-            ...formData.ccpa_metadata?.do_not_sell_mechanism,
-            webpage_url: e.target.value
-          })}
+          value={
+            formData.ccpa_metadata?.do_not_sell_mechanism?.webpage_url || ''
+          }
+          onChange={e =>
+            updateMetadata('ccpa', 'do_not_sell_mechanism', {
+              ...formData.ccpa_metadata?.do_not_sell_mechanism,
+              webpage_url: e.target.value,
+            })
+          }
           className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all"
           placeholder="https://example.com/do-not-sell"
           required
@@ -853,11 +1058,15 @@ const CCPAFields: React.FC<any> = ({ formData, updateField: _updateField, update
           <input
             type="checkbox"
             checked={formData.ccpa_metadata?.gpc_honored || false}
-            onChange={(e) => updateMetadata('ccpa', 'gpc_honored', e.target.checked)}
+            onChange={e =>
+              updateMetadata('ccpa', 'gpc_honored', e.target.checked)
+            }
             className="w-5 h-5 text-indigo-600 rounded mt-1"
           />
           <div>
-            <span className="font-medium text-white">Honor Global Privacy Control (GPC) signals</span>
+            <span className="font-medium text-white">
+              Honor Global Privacy Control (GPC) signals
+            </span>
             <p className="text-sm text-white/60 mt-1">
               Automatically opt-out users who send GPC signal
             </p>
@@ -865,28 +1074,36 @@ const CCPAFields: React.FC<any> = ({ formData, updateField: _updateField, update
         </label>
       </div>
     </div>
-  );
-};
+  )
+}
 
-const LGPDFields: React.FC<any> = ({ formData, updateField, updateMetadata, errors }) => (
+const LGPDFields: React.FC<RegulationFieldsProps> = ({
+  formData,
+  updateField,
+  updateMetadata,
+  errors,
+}) => (
   <div className="space-y-6">
     <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-xl flex gap-3">
       <Info className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
       <div className="text-sm text-blue-300">
-        LGPD is similar to GDPR with Brazilian-specific requirements. You must specify
-        a legal basis and support data subject rights.
+        LGPD is similar to GDPR with Brazilian-specific requirements. You must
+        specify a legal basis and support data subject rights.
       </div>
     </div>
 
     {/* Legal Basis */}
     <div>
-      <label htmlFor="lgpd_legal_basis" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+      <label
+        htmlFor="lgpd_legal_basis"
+        className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+      >
         Legal Basis for Processing *
       </label>
       <select
         id="lgpd_legal_basis"
         value={formData.legal_basis || ''}
-        onChange={(e) => updateField('legal_basis', e.target.value)}
+        onChange={e => updateField('legal_basis', e.target.value)}
         className={`w-full px-4 py-3 bg-white/[0.02] border ${
           errors.legal_basis ? 'border-red-500/40' : 'border-white/[0.08]'
         } rounded-xl text-white focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all`}
@@ -894,14 +1111,26 @@ const LGPDFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
       >
         <option value="">Select legal basis...</option>
         <option value="consent">Consent - User has given consent</option>
-        <option value="legal_obligation">Legal Obligation - Required by law</option>
-        <option value="public_administration">Public Administration - By public authority</option>
+        <option value="legal_obligation">
+          Legal Obligation - Required by law
+        </option>
+        <option value="public_administration">
+          Public Administration - By public authority
+        </option>
         <option value="research">Research - Studies by research entity</option>
         <option value="contract">Contract - Contract performance</option>
-        <option value="judicial_process">Judicial Process - Court or arbitration</option>
-        <option value="life_health_protection">Life/Health Protection - Protect life/physical safety</option>
-        <option value="credit_protection">Credit Protection - Credit protection entities</option>
-        <option value="legitimate_interest">Legitimate Interest - Business interests</option>
+        <option value="judicial_process">
+          Judicial Process - Court or arbitration
+        </option>
+        <option value="life_health_protection">
+          Life/Health Protection - Protect life/physical safety
+        </option>
+        <option value="credit_protection">
+          Credit Protection - Credit protection entities
+        </option>
+        <option value="legitimate_interest">
+          Legitimate Interest - Business interests
+        </option>
       </select>
       {errors.legal_basis && (
         <p className="mt-1 text-sm text-red-400 flex items-center gap-1">
@@ -917,13 +1146,16 @@ const LGPDFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
         <input
           type="checkbox"
           checked={formData.is_sensitive_data || false}
-          onChange={(e) => updateField('is_sensitive_data', e.target.checked)}
+          onChange={e => updateField('is_sensitive_data', e.target.checked)}
           className="w-5 h-5 text-indigo-600 rounded mt-1"
         />
         <div>
-          <span className="font-medium text-white">This policy covers sensitive personal data</span>
+          <span className="font-medium text-white">
+            This policy covers sensitive personal data
+          </span>
           <p className="text-sm text-white/60 mt-1">
-            Racial/ethnic origin, religious beliefs, health, sexual life, genetic/biometric data
+            Racial/ethnic origin, religious beliefs, health, sexual life,
+            genetic/biometric data
           </p>
         </div>
       </label>
@@ -931,14 +1163,21 @@ const LGPDFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
 
     {/* Data Protection Officer */}
     <div>
-      <label htmlFor="lgpd_dpo" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+      <label
+        htmlFor="lgpd_dpo"
+        className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+      >
         Data Protection Officer (Encarregado) Email
       </label>
       <input
         type="email"
         id="lgpd_dpo"
         value={formData.lgpd_metadata?.data_protection_officer?.email || ''}
-        onChange={(e) => updateMetadata('lgpd', 'data_protection_officer', { email: e.target.value })}
+        onChange={e =>
+          updateMetadata('lgpd', 'data_protection_officer', {
+            email: e.target.value,
+          })
+        }
         className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all"
         placeholder="encarregado@empresa.com.br"
       />
@@ -952,48 +1191,69 @@ const LGPDFields: React.FC<any> = ({ formData, updateField, updateMetadata, erro
       <label className="flex items-start gap-3 cursor-pointer p-4 bg-white/[0.02] border border-white/[0.08] rounded-xl hover:border-white/[0.15] transition-all">
         <input
           type="checkbox"
-          checked={(formData.lgpd_metadata?.international_transfers?.countries?.length || 0) > 0}
-          onChange={(e) => {
+          checked={
+            (formData.lgpd_metadata?.international_transfers?.countries
+              ?.length || 0) > 0
+          }
+          onChange={e => {
             if (!e.target.checked) {
-              updateMetadata('lgpd', 'international_transfers', {});
+              updateMetadata('lgpd', 'international_transfers', {})
             }
           }}
           className="w-5 h-5 text-indigo-600 rounded mt-1"
         />
-        <span className="font-medium text-white">Data is transferred internationally</span>
+        <span className="font-medium text-white">
+          Data is transferred internationally
+        </span>
       </label>
     </div>
   </div>
-);
+)
 
-const PIPEDAFields: React.FC<any> = ({ formData, updateField: _updateField, updateMetadata, errors }) => (
+const PIPEDAFields: React.FC<RegulationFieldsProps> = ({
+  formData,
+  updateField: _updateField,
+  updateMetadata,
+  errors,
+}) => (
   <div className="space-y-6">
     <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-xl flex gap-3">
       <Info className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
       <div className="text-sm text-blue-300">
-        PIPEDA follows 10 Fair Information Principles. You must obtain meaningful consent
-        and maintain accountability for personal information.
+        PIPEDA follows 10 Fair Information Principles. You must obtain
+        meaningful consent and maintain accountability for personal information.
       </div>
     </div>
 
     {/* Consent Type */}
     <div>
-      <label htmlFor="consent_type" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+      <label
+        htmlFor="consent_type"
+        className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+      >
         Type of Consent *
       </label>
       <select
         id="consent_type"
         value={formData.pipeda_metadata?.consent_type?.type || ''}
-        onChange={(e) => updateMetadata('pipeda', 'consent_type', { type: e.target.value })}
+        onChange={e =>
+          updateMetadata('pipeda', 'consent_type', { type: e.target.value })
+        }
         className={`w-full px-4 py-3 bg-white/[0.02] border ${
           errors.pipeda_metadata ? 'border-red-500/40' : 'border-white/[0.08]'
         } rounded-xl text-white focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all`}
         required
       >
         <option value="">Select consent type...</option>
-        <option value="express">Express Consent - User explicitly opts in</option>
-        <option value="implied">Implied Consent - Reasonable expectation from action</option>
-        <option value="opt_out">Opt-out - Default collection with opt-out option</option>
+        <option value="express">
+          Express Consent - User explicitly opts in
+        </option>
+        <option value="implied">
+          Implied Consent - Reasonable expectation from action
+        </option>
+        <option value="opt_out">
+          Opt-out - Default collection with opt-out option
+        </option>
       </select>
       {errors.pipeda_metadata && (
         <p className="mt-1 text-sm text-red-400 flex items-center gap-1">
@@ -1008,17 +1268,24 @@ const PIPEDAFields: React.FC<any> = ({ formData, updateField: _updateField, upda
 
     {/* Privacy Officer */}
     <div>
-      <label htmlFor="privacy_officer" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+      <label
+        htmlFor="privacy_officer"
+        className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+      >
         Privacy Officer / Responsible Person *
       </label>
       <input
         type="text"
         id="privacy_officer"
-        value={formData.pipeda_metadata?.accountability?.responsible_person || ''}
-        onChange={(e) => updateMetadata('pipeda', 'accountability', {
-          ...formData.pipeda_metadata?.accountability,
-          responsible_person: e.target.value
-        })}
+        value={
+          formData.pipeda_metadata?.accountability?.responsible_person || ''
+        }
+        onChange={e =>
+          updateMetadata('pipeda', 'accountability', {
+            ...formData.pipeda_metadata?.accountability,
+            responsible_person: e.target.value,
+          })
+        }
         className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all"
         placeholder="e.g., Jane Smith, Chief Privacy Officer"
         required
@@ -1027,17 +1294,22 @@ const PIPEDAFields: React.FC<any> = ({ formData, updateField: _updateField, upda
 
     {/* Accountability Contact Email */}
     <div>
-      <label htmlFor="accountability_email" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+      <label
+        htmlFor="accountability_email"
+        className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+      >
         Accountability Contact Email *
       </label>
       <input
         type="email"
         id="accountability_email"
         value={formData.pipeda_metadata?.accountability?.contact_email || ''}
-        onChange={(e) => updateMetadata('pipeda', 'accountability', {
-          ...formData.pipeda_metadata?.accountability,
-          contact_email: e.target.value
-        })}
+        onChange={e =>
+          updateMetadata('pipeda', 'accountability', {
+            ...formData.pipeda_metadata?.accountability,
+            contact_email: e.target.value,
+          })
+        }
         className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all"
         placeholder="privacy@company.ca"
         required
@@ -1046,26 +1318,35 @@ const PIPEDAFields: React.FC<any> = ({ formData, updateField: _updateField, upda
 
     {/* Reasonable Purposes */}
     <div>
-      <label htmlFor="reasonable_purposes" className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider">
+      <label
+        htmlFor="reasonable_purposes"
+        className="block text-sm font-medium text-white/70 mb-2 uppercase tracking-wider"
+      >
         Reasonable Purposes Justification *
       </label>
       <textarea
         id="reasonable_purposes"
-        value={formData.pipeda_metadata?.reasonable_purposes?.reasonableness_justification || ''}
-        onChange={(e) => updateMetadata('pipeda', 'reasonable_purposes', {
-          ...formData.pipeda_metadata?.reasonable_purposes,
-          reasonableness_justification: e.target.value
-        })}
+        value={
+          formData.pipeda_metadata?.reasonable_purposes
+            ?.reasonableness_justification || ''
+        }
+        onChange={e =>
+          updateMetadata('pipeda', 'reasonable_purposes', {
+            ...formData.pipeda_metadata?.reasonable_purposes,
+            reasonableness_justification: e.target.value,
+          })
+        }
         className="w-full px-4 py-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-violet-500/40 focus:bg-white/[0.04] transition-all resize-none"
         rows={3}
         placeholder="Explain why your purposes are reasonable and appropriate for your business..."
         required
       />
       <p className="mt-1 text-sm text-white/50">
-        Purposes must be reasonable and appropriate for your business or organization
+        Purposes must be reasonable and appropriate for your business or
+        organization
       </p>
     </div>
   </div>
-);
+)
 
-export default PolicyForm;
+export default PolicyForm
