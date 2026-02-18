@@ -89,9 +89,11 @@ describe('PolicyForm', () => {
   it('shows form validation errors for missing required fields', async () => {
     renderPolicyForm('GDPR')
 
-    // Try to submit without filling any fields
-    const submitButton = screen.getByRole('button', { name: /create policy/i })
-    fireEvent.click(submitButton)
+    // Submit the form directly to bypass HTML5 required-field constraint validation
+    const form = screen
+      .getByRole('button', { name: /create policy/i })
+      .closest('form')!
+    fireEvent.submit(form)
 
     // Wait for validation errors to appear
     await waitFor(
@@ -221,9 +223,18 @@ describe('PolicyForm', () => {
     const advancedToggle = screen.getByText(/advanced settings \(gdpr\)/i)
     fireEvent.click(advancedToggle)
 
-    // Try to submit without filling GDPR-specific fields
-    const submitButton = screen.getByRole('button', { name: /create policy/i })
-    fireEvent.click(submitButton)
+    // Wait for advanced section to render before submitting
+    await waitFor(() => {
+      expect(
+        screen.getByText(/legal basis for processing/i)
+      ).toBeInTheDocument()
+    })
+
+    // Submit form directly to bypass HTML5 constraint validation
+    const form = screen
+      .getByRole('button', { name: /create policy/i })
+      .closest('form')!
+    fireEvent.submit(form)
 
     // Should show validation error for missing legal basis
     await waitFor(() => {

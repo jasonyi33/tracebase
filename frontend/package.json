@@ -11,9 +11,9 @@
     "check": "tsc --noEmit && npm run lint",
     "preview": "vite preview --host 0.0.0.0 --port 5174",
     "clean": "rm -rf node_modules/.vite dist .vite",
-    "test": "NODE_OPTIONS='--max_old_space_size=4096' vitest run",
-    "test:watch": "NODE_OPTIONS='--max_old_space_size=4096' vitest",
-    "test:coverage": "NODE_OPTIONS='--max_old_space_size=4096' vitest run --coverage",
+    "test": "NODE_OPTIONS='--max_old_space_size=8192' vitest run",
+    "test:watch": "NODE_OPTIONS='--max_old_space_size=8192' vitest",
+    "test:coverage": "NODE_OPTIONS='--max_old_space_size=8192' vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:debug": "playwright test --debug"
   },

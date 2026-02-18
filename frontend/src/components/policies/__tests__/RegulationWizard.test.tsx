@@ -42,7 +42,7 @@ describe('RegulationWizard Component', () => {
 
     // Check jurisdiction names
     expect(screen.getByText('European Union')).toBeInTheDocument()
-    expect(screen.getByText(/California/)).toBeInTheDocument()
+    expect(screen.getByText('California, USA')).toBeInTheDocument()
     expect(screen.getByText('Brazil')).toBeInTheDocument()
     expect(screen.getByText('Canada')).toBeInTheDocument()
   })
@@ -72,7 +72,7 @@ describe('RegulationWizard Component', () => {
     renderWithRouter(<RegulationWizard />)
 
     // Click on California option using the jurisdiction name
-    const caCard = screen.getByText(/California/).closest('button')
+    const caCard = screen.getByText('California, USA').closest('button')
     expect(caCard).toBeDefined()
     await user.click(caCard!)
 
