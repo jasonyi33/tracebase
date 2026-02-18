@@ -1,4 +1,4 @@
-pragma language_version 0.17;
+pragma language_version >= 0.18.0;
 
 import CompactStandardLibrary;
 
@@ -15,6 +15,9 @@ export ledger policy_versions: Map<Uint<32>, Bytes<32>>;
 // Stores user consent status for different data usage purposes.
 // First key: user ID, second key: purpose ID, Value: boolean indicating consent status.
 export ledger user_consents: Map<Uint<32>, Map<Uint<32>, Boolean>>;
+
+// Commitment-nullifier scheme for dataset provenance tracking
+export ledger commitments: Map<Bytes<32>, Boolean>;
 
 // Constructor to initialize the contract with the owner's ID
 constructor(owner: Uint<32>) {
