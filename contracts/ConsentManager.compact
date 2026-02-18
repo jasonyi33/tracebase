@@ -18,6 +18,8 @@ export ledger user_consents: Map<Uint<32>, Map<Uint<32>, Boolean>>;
 
 // Commitment-nullifier scheme for dataset provenance tracking
 export ledger commitments: Map<Bytes<32>, Boolean>;
+export ledger nullifiers: Map<Bytes<32>, Boolean>;
+export ledger nullifier_to_model: Map<Bytes<32>, Bytes<32>>;
 
 // Constructor to initialize the contract with the owner's ID
 constructor(owner: Uint<32>) {
