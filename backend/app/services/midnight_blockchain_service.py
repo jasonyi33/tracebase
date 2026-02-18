@@ -200,7 +200,10 @@ class MidnightBlockchainService:
             Encoded function call data
         """
         # Function signature: anchor_batch(bytes32,uint64)
-        function_signature = self.w3.keccak(text="anchor_batch(bytes32,uint64)")[:4]
+        if self.w3 is not None:
+            function_signature = self.w3.keccak(text="anchor_batch(bytes32,uint64)")[:4]
+        else:
+            function_signature = hashlib.sha3_256(b"anchor_batch(bytes32,uint64)").digest()[:4]
 
         # Encode merkle_root as bytes32 (already 32 bytes)
         encoded_root = merkle_root
@@ -255,7 +258,10 @@ class MidnightBlockchainService:
         raw_tx = signed_tx.rawTransaction.hex()
 
         # Log transaction hash (not raw transaction)
-        tx_hash = self.w3.keccak(signed_tx.rawTransaction).hex()
+        if self.w3 is not None:
+            tx_hash = self.w3.keccak(signed_tx.rawTransaction).hex()
+        else:
+            tx_hash = hashlib.sha3_256(signed_tx.rawTransaction).hexdigest()
         logger.info(f"Transaction signed, hash: {tx_hash}")
 
         return raw_tx

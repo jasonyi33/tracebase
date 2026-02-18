@@ -21,27 +21,27 @@
  */
 
 export interface GeolocationResult {
-  jurisdiction: string;
-  regulation_recommended: 'GDPR' | 'CCPA' | 'LGPD' | 'PIPEDA' | null;
-  country: string;
-  region?: string;
-  city?: string;
-  confidence: 'high' | 'medium' | 'low';
+  jurisdiction: string
+  regulation_recommended: 'GDPR' | 'CCPA' | 'LGPD' | 'PIPEDA' | null
+  country: string
+  region?: string
+  city?: string
+  confidence: 'high' | 'medium' | 'low'
 }
 
 interface GeolocationCache {
-  result: GeolocationResult;
-  timestamp: number;
+  result: GeolocationResult
+  timestamp: number
 }
 
 /**
  * GeolocationDetector handles IP-based jurisdiction detection with caching
  */
 export class GeolocationDetector {
-  private apiEndpoint: string;
-  private cache: GeolocationCache | null = null;
-  private cacheExpiry: number = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-  private cacheKey: string = 'tracebase_geo_cache';
+  private apiEndpoint: string
+  private cache: GeolocationCache | null = null
+  private cacheExpiry: number = 24 * 60 * 60 * 1000 // 24 hours in milliseconds
+  private cacheKey: string = 'tracebase_geo_cache'
 
   /**
    * Create a new GeolocationDetector
@@ -49,8 +49,8 @@ export class GeolocationDetector {
    * @param apiEndpoint - Base URL of the Tracebase API (e.g., 'https://api.tracebase.io')
    */
   constructor(apiEndpoint: string) {
-    this.apiEndpoint = apiEndpoint;
-    this.loadFromStorage();
+    this.apiEndpoint = apiEndpoint
+    this.loadFromStorage()
   }
 
   /**
@@ -71,39 +71,52 @@ export class GeolocationDetector {
   async detect(): Promise<GeolocationResult> {
     // Check cache first
     if (this.cache && this.isCacheValid()) {
-      return this.cache.result;
+      return this.cache.result
     }
 
     try {
       // Call backend geolocation API
-      const response = await fetch(`${this.apiEndpoint}/api/v1/geolocation/detect`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
+      const response = await fetch(
+        `${this.apiEndpoint}/api/v1/geolocation/detect`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
         }
-      });
+      )
 
       if (!response.ok) {
-        throw new Error(`Geolocation API returned ${response.status}`);
+        throw new Error(`Geolocation API returned ${response.status}`)
       }
 
-      const result: GeolocationResult = await response.json();
+      const result: GeolocationResult = await response.json()
 
       // Cache the result
-      this.cacheResult(result);
+      this.cacheResult(result)
 
-      return result;
+      return result
     } catch (error) {
-      console.error('Geolocation detection failed:', error);
+      console.error('Geolocation detection failed:', error)
 
       // Fallback to default (no regulation recommendation)
       return {
         jurisdiction: 'UNKNOWN',
         regulation_recommended: null,
         country: 'UNKNOWN',
-        confidence: 'low'
-      };
+        confidence: 'low',
+      }
     }
+  }
+
+  /**
+   * Clear cache and perform a fresh geolocation detection
+   *
+   * @returns Promise resolving to fresh GeolocationResult
+   */
+  async refresh(): Promise<GeolocationResult> {
+    this.clearCache()
+    return this.detect()
   }
 
   /**
@@ -119,12 +132,12 @@ export class GeolocationDetector {
    * ```
    */
   clearCache(): void {
-    this.cache = null;
+    this.cache = null
     if (typeof localStorage !== 'undefined') {
       try {
-        localStorage.removeItem(this.cacheKey);
+        localStorage.removeItem(this.cacheKey)
       } catch (e) {
-        console.warn('Failed to clear geolocation cache from localStorage:', e);
+        console.warn('Failed to clear geolocation cache from localStorage:', e)
       }
     }
   }
@@ -136,9 +149,9 @@ export class GeolocationDetector {
    * @private
    */
   private isCacheValid(): boolean {
-    if (!this.cache) return false;
-    const now = Date.now();
-    return (now - this.cache.timestamp) < this.cacheExpiry;
+    if (!this.cache) return false
+    const now = Date.now()
+    return now - this.cache.timestamp < this.cacheExpiry
   }
 
   /**
@@ -150,15 +163,15 @@ export class GeolocationDetector {
   private cacheResult(result: GeolocationResult): void {
     this.cache = {
       result,
-      timestamp: Date.now()
-    };
+      timestamp: Date.now(),
+    }
 
     // Persist to localStorage
     if (typeof localStorage !== 'undefined') {
       try {
-        localStorage.setItem(this.cacheKey, JSON.stringify(this.cache));
+        localStorage.setItem(this.cacheKey, JSON.stringify(this.cache))
       } catch (e) {
-        console.warn('Failed to cache geolocation in localStorage:', e);
+        console.warn('Failed to cache geolocation in localStorage:', e)
       }
     }
   }
@@ -171,12 +184,12 @@ export class GeolocationDetector {
   private loadFromStorage(): void {
     if (typeof localStorage !== 'undefined') {
       try {
-        const cached = localStorage.getItem(this.cacheKey);
+        const cached = localStorage.getItem(this.cacheKey)
         if (cached) {
-          this.cache = JSON.parse(cached);
+          this.cache = JSON.parse(cached)
         }
       } catch (e) {
-        console.warn('Failed to load cached geolocation:', e);
+        console.warn('Failed to load cached geolocation:', e)
       }
     }
   }
