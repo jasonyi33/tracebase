@@ -1,0 +1,50 @@
+{
+  "description": "Cross-language test vectors for commitment-nullifier scheme. Commitment = SHA-256(dataset_hash || user_id_le32 || salt). Nullifier = SHA-256(commitment || model_id). Note: actual on-chain persistentCommit/persistentHash may use different serialization — these vectors will be verified against testnet when deployed.",
+  "vectors": [
+    {
+      "name": "basic_commitment",
+      "inputs": {
+        "dataset_hash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+        "user_id": 42,
+        "salt": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
+      },
+      "expected_commitment": "sha256(dataset_hash + user_id_as_le32 + salt)"
+    },
+    {
+      "name": "basic_nullifier",
+      "inputs": {
+        "commitment": "placeholder_computed_from_basic_commitment",
+        "model_id": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfefff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+      },
+      "expected_nullifier": "sha256(commitment + model_id)"
+    },
+    {
+      "name": "zero_user_id",
+      "inputs": {
+        "dataset_hash": "0000000000000000000000000000000000000000000000000000000000000001",
+        "user_id": 0,
+        "salt": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "expected_commitment": "sha256(dataset_hash + user_id_as_le32 + salt)"
+    },
+    {
+      "name": "max_user_id",
+      "inputs": {
+        "dataset_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "user_id": 4294967295,
+        "salt": "abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd"
+      },
+      "expected_commitment": "sha256(dataset_hash + user_id_as_le32 + salt)"
+    },
+    {
+      "name": "double_spend_scenario",
+      "description": "Same commitment spent for two different models should produce two different nullifiers",
+      "inputs": {
+        "commitment": "placeholder_computed",
+        "model_id_a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "model_id_b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expected": "nullifier_a != nullifier_b"
+    }
+  ]
+}
