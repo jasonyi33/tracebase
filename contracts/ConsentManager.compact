@@ -122,3 +122,23 @@ export circuit createCommitment(
     commitments.insert(disclose(commitment), true);
     return commitment;
 }
+
+// Spends a commitment by linking it to a model, producing a nullifier.
+// Proves knowledge of the commitment's preimage (dataset_hash, user_id, salt)
+// without revealing the salt. Prevents double-spend per model via nullifiers.
+export circuit spendCommitment(
+    commitment: Bytes<32>,
+    model_id: Bytes<32>,
+    dataset_hash: Bytes<32>,
+    user_id: Uint<32>,
+    salt: Bytes<32>
+): Bytes<32> {
+    const expected = persistentCommit((dataset_hash, user_id), salt);
+    assert(expected == commitment, "Invalid commitment witness");
+    assert(commitments.member(disclose(commitment)), "Unknown commitment");
+    const nullifier = persistentHash((commitment, model_id));
+    assert(!nullifiers.member(disclose(nullifier)), "Commitment already spent for this model");
+    nullifiers.insert(disclose(nullifier), true);
+    nullifier_to_model.insert(disclose(nullifier), disclose(model_id));
+    return nullifier;
+}
