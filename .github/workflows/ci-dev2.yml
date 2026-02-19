@@ -129,9 +129,9 @@ jobs:
         uses: actions/cache@v5
         with:
           path: sdk/node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('sdk/package-lock.json') }}
+          key: ${{ runner.os }}-sdk-${{ hashFiles('sdk/package-lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-node-
+            ${{ runner.os }}-sdk-
 
       - name: Install dependencies
         working-directory: sdk
@@ -141,15 +141,15 @@ jobs:
         working-directory: sdk
         run: npm test
 
-      - name: Build SDK bundle
+      - name: Build SDK packages
         working-directory: sdk
         run: npm run build
 
-      - name: Check bundle size
+      - name: Check browser SDK bundle size
         working-directory: sdk
         run: |
-          # Ensure bundle is <50KB gzipped (product requirement)
-          BUNDLE_SIZE=$(gzip -c dist/tracebase.min.js | wc -c)
+          # Ensure browser SDK bundle is <50KB gzipped (product requirement)
+          BUNDLE_SIZE=$(gzip -c packages/sdk/dist/tracebase.min.js | wc -c)
           echo "Bundle size: ${BUNDLE_SIZE} bytes (gzipped)"
           if [ $BUNDLE_SIZE -gt 51200 ]; then
             echo "❌ Bundle too large! Must be <50KB gzipped"

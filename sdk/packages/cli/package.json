@@ -1,0 +1,15 @@
+{
+  "name": "@tracebase/cli",
+  "version": "0.1.0",
+  "description": "Tracebase CLI - Command-line interface for SDK agent management",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "echo 'CLI build placeholder'",
+    "test": "echo 'CLI tests placeholder'",
+    "lint": "echo 'CLI lint placeholder'",
+    "clean": "echo 'CLI clean placeholder'"
+  },
+  "author": "Tracebase Team",
+  "license": "UC Berkeley"
+}
