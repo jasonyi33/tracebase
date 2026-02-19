@@ -167,10 +167,10 @@ async def test_get_transaction_status(mock_blockchain_service):
     # First, anchor a batch to create a transaction
     hashes = ["0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"]
     anchor_result = await mock_blockchain_service.anchor_batch(hashes)
-    
+
     # Then get the transaction status
     result = await mock_blockchain_service.get_transaction_status(anchor_result["tx_id"])
-    
+
     # Assertions
     assert "tx_id" in result
     assert result["tx_id"] == anchor_result["tx_id"]
@@ -178,3 +178,121 @@ async def test_get_transaction_status(mock_blockchain_service):
     assert result["status"] == "confirmed"
     assert "simulated" in result
     assert result["simulated"] is True
+
+
+# =========================================================================
+# Commitment-Nullifier Tests
+# =========================================================================
+
+DATASET_HASH = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+SALT = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
+MODEL_ID = "f0f1f2f3f4f5f6f7f8f9fafbfcfdfefff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+USER_ID = 42
+
+
+@pytest.mark.asyncio
+async def test_create_commitment(mock_blockchain_service):
+    """Test creating a commitment"""
+    result = await mock_blockchain_service.create_commitment(
+        DATASET_HASH, USER_ID, SALT
+    )
+
+    assert "commitment" in result
+    assert len(result["commitment"]) == 64
+    assert result["blockchain_tx_id"].startswith("0x")
+    assert result["simulated"] is True
+    assert result["commitment"] in mock_blockchain_service.commitments
+
+
+@pytest.mark.asyncio
+async def test_create_commitment_deterministic(mock_blockchain_service):
+    """Same inputs produce the same commitment hash"""
+    r1 = await mock_blockchain_service.create_commitment(DATASET_HASH, USER_ID, SALT)
+    r2 = await mock_blockchain_service.create_commitment(DATASET_HASH, USER_ID, SALT)
+    assert r1["commitment"] == r2["commitment"]
+
+
+@pytest.mark.asyncio
+async def test_spend_commitment(mock_blockchain_service):
+    """Test spending a commitment to produce a nullifier"""
+    create_result = await mock_blockchain_service.create_commitment(
+        DATASET_HASH, USER_ID, SALT
+    )
+    commitment = create_result["commitment"]
+
+    spend_result = await mock_blockchain_service.spend_commitment(
+        commitment, MODEL_ID, DATASET_HASH, USER_ID, SALT
+    )
+
+    assert "nullifier" in spend_result
+    assert len(spend_result["nullifier"]) == 64
+    assert spend_result["simulated"] is True
+    assert spend_result["nullifier"] in mock_blockchain_service.nullifiers
+    assert mock_blockchain_service.nullifier_to_model[spend_result["nullifier"]] == MODEL_ID
+
+
+@pytest.mark.asyncio
+async def test_spend_commitment_double_spend_rejected(mock_blockchain_service):
+    """Same commitment + same model should fail (double-spend)"""
+    create_result = await mock_blockchain_service.create_commitment(
+        DATASET_HASH, USER_ID, SALT
+    )
+    commitment = create_result["commitment"]
+
+    # First spend succeeds
+    await mock_blockchain_service.spend_commitment(
+        commitment, MODEL_ID, DATASET_HASH, USER_ID, SALT
+    )
+
+    # Second spend with same model fails
+    with pytest.raises(ValueError, match="already spent"):
+        await mock_blockchain_service.spend_commitment(
+            commitment, MODEL_ID, DATASET_HASH, USER_ID, SALT
+        )
+
+
+@pytest.mark.asyncio
+async def test_spend_commitment_different_models_ok(mock_blockchain_service):
+    """Same commitment can be spent for different models"""
+    create_result = await mock_blockchain_service.create_commitment(
+        DATASET_HASH, USER_ID, SALT
+    )
+    commitment = create_result["commitment"]
+
+    model_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    model_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+
+    r1 = await mock_blockchain_service.spend_commitment(
+        commitment, model_a, DATASET_HASH, USER_ID, SALT
+    )
+    r2 = await mock_blockchain_service.spend_commitment(
+        commitment, model_b, DATASET_HASH, USER_ID, SALT
+    )
+
+    assert r1["nullifier"] != r2["nullifier"]
+
+
+@pytest.mark.asyncio
+async def test_spend_unknown_commitment_rejected(mock_blockchain_service):
+    """Spending a commitment that was never created should fail"""
+    fake_commitment = "0000000000000000000000000000000000000000000000000000000000000000"
+
+    with pytest.raises(ValueError, match="Invalid commitment witness"):
+        await mock_blockchain_service.spend_commitment(
+            fake_commitment, MODEL_ID, DATASET_HASH, USER_ID, SALT
+        )
+
+
+@pytest.mark.asyncio
+async def test_spend_commitment_bad_witness(mock_blockchain_service):
+    """Wrong witness (wrong salt) should fail"""
+    create_result = await mock_blockchain_service.create_commitment(
+        DATASET_HASH, USER_ID, SALT
+    )
+    commitment = create_result["commitment"]
+    wrong_salt = "1111111111111111111111111111111111111111111111111111111111111111"
+
+    with pytest.raises(ValueError, match="Invalid commitment witness"):
+        await mock_blockchain_service.spend_commitment(
+            commitment, MODEL_ID, DATASET_HASH, USER_ID, wrong_salt
+        )

@@ -165,4 +165,4 @@ def health_check():
 if __name__ == "__main__":
     # Don't try to import and run uvicorn here
     # This creates issues with the module reloader
-    print("Run the app with: python -m uvicorn main:app --reload --port 8088")
+    logger.info("Run the app with: python -m uvicorn main:app --reload --port 8088")

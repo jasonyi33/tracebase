@@ -103,6 +103,58 @@ class BlockchainServiceInterface:
         """
         raise NotImplementedError
 
+    async def create_commitment(
+        self, dataset_hash: str, user_id: int, salt: str
+    ) -> dict:
+        """
+        Create a commitment to a dataset-user pair for provenance tracking.
+
+        Args:
+            dataset_hash: 32-byte hex hash of the dataset
+            user_id: uint32 user identifier
+            salt: 32-byte hex random salt (kept private)
+
+        Returns:
+            {
+                "commitment": str,         # 32-byte hex commitment hash
+                "blockchain_tx_id": str,   # Transaction ID on blockchain
+                "block_number": int,       # Block number
+                "simulated": bool          # True for mock, False for real
+            }
+        """
+        raise NotImplementedError
+
+    async def spend_commitment(
+        self,
+        commitment: str,
+        model_id: str,
+        dataset_hash: str,
+        user_id: int,
+        salt: str,
+    ) -> dict:
+        """
+        Spend a commitment by linking it to a model, producing a nullifier.
+
+        Args:
+            commitment: 32-byte hex commitment to spend
+            model_id: 32-byte hex model identifier
+            dataset_hash: 32-byte hex dataset hash (witness)
+            user_id: uint32 user identifier (witness)
+            salt: 32-byte hex salt (witness)
+
+        Returns:
+            {
+                "nullifier": str,          # 32-byte hex nullifier hash
+                "blockchain_tx_id": str,   # Transaction ID on blockchain
+                "block_number": int,       # Block number
+                "simulated": bool          # True for mock, False for real
+            }
+
+        Raises:
+            ValueError: if witness doesn't match, commitment unknown, or double-spend
+        """
+        raise NotImplementedError
+
     async def generate_proof_hash(self, consent_data: dict) -> str:
         """
         Generate SHA-256 hash of consent data for blockchain anchoring.

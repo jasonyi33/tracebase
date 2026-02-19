@@ -1,6 +1,7 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import apiClient from '../api/client';
-import type { ConsentPolicy } from '../types';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import apiClient from '../api/client'
+import type { ConsentPolicy } from '../types'
+import { logger } from '../utils/logger'
 
 // Mock policies for development
 const mockPolicies: ConsentPolicy[] = [
@@ -8,7 +9,8 @@ const mockPolicies: ConsentPolicy[] = [
     id: '7a20f37e-76df-4708-9fbe-a8a89fe99278',
     company_id: '12345678-1234-1234-1234-123456789012',
     name: 'Default Consent Policy',
-    description: 'Default policy for handling user consents including ML training, analytics, and product improvement purposes.',
+    description:
+      'Default policy for handling user consents including ML training, analytics, and product improvement purposes.',
     version: '1.0',
     available_purposes: ['ml_training', 'analytics', 'product_improvement'],
     available_data_types: ['chat_messages', 'user_profile', 'usage_data'],
@@ -21,7 +23,8 @@ const mockPolicies: ConsentPolicy[] = [
     id: '41f602be-06c2-4f6e-8312-343d58ac2990',
     company_id: '12345678-1234-1234-1234-123456789012',
     name: 'Marketing and Analytics Policy',
-    description: 'Comprehensive policy covering marketing communications and detailed analytics tracking.',
+    description:
+      'Comprehensive policy covering marketing communications and detailed analytics tracking.',
     version: '2.0',
     available_purposes: ['marketing', 'analytics', 'data_sharing'],
     available_data_types: ['user_profile', 'usage_data', 'location_data'],
@@ -30,34 +33,37 @@ const mockPolicies: ConsentPolicy[] = [
     updated_at: '2024-01-20T14:22:00Z',
     is_active: true,
   },
-];
+]
 
-const useMockMode = import.meta.env.VITE_MOCK_MODE === 'true';
+const useMockMode = import.meta.env.VITE_MOCK_MODE === 'true'
 
 export const usePolicies = () => {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   // Get all policies
   const {
     data: policies = [],
     isLoading,
-    error
+    error,
   } = useQuery({
     queryKey: ['policies'],
     queryFn: async () => {
       if (useMockMode) {
         // Return mock data in development mode
-        return Promise.resolve(mockPolicies);
+        return Promise.resolve(mockPolicies)
       }
       try {
-        return await apiClient.listPolicies();
+        return await apiClient.listPolicies()
       } catch (error) {
-        console.error('Error fetching policies, falling back to mock data:', error);
+        logger.error(
+          'Error fetching policies, falling back to mock data:',
+          error
+        )
         // Fallback to mock data if API fails
-        return mockPolicies;
+        return mockPolicies
       }
     },
-  });
+  })
 
   // Get a single policy
   const getPolicy = (policyId: string) => {
@@ -65,8 +71,8 @@ export const usePolicies = () => {
       queryKey: ['policy', policyId],
       queryFn: () => apiClient.getPolicy(policyId),
       enabled: !!policyId, // Only run if policyId exists
-    });
-  };
+    })
+  }
 
   // Create new policy
   const createPolicy = useMutation({
@@ -85,39 +91,45 @@ export const usePolicies = () => {
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
           is_active: true,
-        };
-        mockPolicies.push(newPolicy);
-        return Promise.resolve(newPolicy);
+        }
+        mockPolicies.push(newPolicy)
+        return Promise.resolve(newPolicy)
       }
       try {
-        return await apiClient.createPolicy(data);
+        return await apiClient.createPolicy(data)
       } catch (error) {
-        console.error('Error creating policy:', error);
-        throw error;
+        logger.error('Error creating policy:', error)
+        throw error
       }
     },
     onSuccess: () => {
       // Invalidate policies cache to refetch the latest data
-      queryClient.invalidateQueries({ queryKey: ['policies'] });
+      queryClient.invalidateQueries({ queryKey: ['policies'] })
     },
-  });
+  })
 
   // Update policy
   const updatePolicy = useMutation({
-    mutationFn: ({ policyId, data }: { policyId: string, data: Partial<ConsentPolicy> }) => {
-      return apiClient.updatePolicy(policyId, data);
+    mutationFn: ({
+      policyId,
+      data,
+    }: {
+      policyId: string
+      data: Partial<ConsentPolicy>
+    }) => {
+      return apiClient.updatePolicy(policyId, data)
     },
-    onSuccess: (data) => {
+    onSuccess: data => {
       // Update both list and single policy caches
-      queryClient.invalidateQueries({ queryKey: ['policies'] });
-      queryClient.invalidateQueries({ queryKey: ['policy', data.id] });
+      queryClient.invalidateQueries({ queryKey: ['policies'] })
+      queryClient.invalidateQueries({ queryKey: ['policy', data.id] })
     },
-  });
+  })
 
   // Get active policies
   const getActivePolicies = () => {
-    return policies.filter(policy => policy.is_active);
-  };
+    return policies.filter(policy => policy.is_active)
+  }
 
   return {
     policies,
@@ -127,7 +139,7 @@ export const usePolicies = () => {
     createPolicy,
     updatePolicy,
     getActivePolicies,
-  };
-};
+  }
+}
 
-export default usePolicies;
+export default usePolicies

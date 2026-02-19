@@ -5,6 +5,7 @@ import type {
   DAppConnectorWalletState,
 } from '@midnight-ntwrk/dapp-connector-api'
 import semver from 'semver'
+import { logger } from '../utils/logger'
 
 interface WalletState {
   address: string | null
@@ -51,7 +52,7 @@ export class WalletService {
     const pollInterval = setInterval(() => {
       if (this.detectWallet()) {
         clearInterval(pollInterval)
-        console.log('Midnight Lace wallet detected after polling')
+        logger.log('Midnight Lace wallet detected after polling')
       }
     }, 5000) // Check every 5 seconds
 
@@ -75,7 +76,7 @@ export class WalletService {
     try {
       return await this.api.isEnabled()
     } catch (error) {
-      console.error('Error checking wallet connection:', error)
+      logger.error('Error checking wallet connection:', error)
       return false
     }
   }
@@ -123,7 +124,7 @@ export class WalletService {
 
       return { wallet, uris }
     } catch (error) {
-      console.error('Wallet connection error:', error)
+      logger.error('Wallet connection error:', error)
       throw error
     }
   }
@@ -148,7 +149,7 @@ export class WalletService {
     try {
       return await this.wallet.state()
     } catch (error) {
-      console.error('Error getting wallet state:', error)
+      logger.error('Error getting wallet state:', error)
       return null
     }
   }

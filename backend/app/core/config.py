@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     # Application settings
     PROJECT_NAME: str = "Tracebase"
     API_V1_STR: str = "/api/v1"
-    DEBUG: bool = True
+    DEBUG: bool = False
     ENVIRONMENT: str = "development"
 
     # CORS settings
@@ -20,9 +20,19 @@ class Settings(BaseSettings):
         return [origin.strip() for origin in value.split(",") if origin.strip()]
 
     # Security settings
-    SECRET_KEY: str = "supersecretkey"
+    SECRET_KEY: str = ""
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
-    ALLOW_DEMO_AUTH: bool = os.getenv("ALLOW_DEMO_AUTH", "True").lower() == "true"
+    ALLOW_DEMO_AUTH: bool = os.getenv("ALLOW_DEMO_AUTH", "False").lower() == "true"
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def validate_secret_key(cls, v, info: ValidationInfo):
+        if not v or v == "supersecretkey":
+            raise ValueError(
+                "SECRET_KEY must be set to a secure value via environment variable. "
+                "Never use the default in production."
+            )
+        return v
 
     # Supabase settings
     SUPABASE_URL: str = ""

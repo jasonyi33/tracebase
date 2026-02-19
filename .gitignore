@@ -32,6 +32,14 @@ node_modules/
 *.sln
 *.sw?
 # OS specific
+.mypy_cache/
+
+# Playwright MCP artifacts
+.playwright-mcp/
+
+# Local screenshots and demo images
+photos/
+pipeline-demo-*.png
 
 # Task files
 # tasks.json
@@ -90,3 +98,5 @@ test.db
 !.claude/hooks/**
 !.claude/settings.json
 backend/.env
+backend/.env.production
+frontend/.env

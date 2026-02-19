@@ -1,27 +1,28 @@
-import { create } from 'zustand';
-import { walletService } from '../services/walletService';
+import { create } from 'zustand'
+import { walletService } from '../services/walletService'
+import { logger } from '../utils/logger'
 
 interface WalletState {
-  address: string | null;
-  publicKey: string | null;
-  chainId: string;
-  balances: any[];
-  isConnected: boolean;
-  isLocked: boolean;
+  address: string | null
+  publicKey: string | null
+  chainId: string
+  balances: any[]
+  isConnected: boolean
+  isLocked: boolean
 }
 
 interface WalletStore {
   // State
-  isConnected: boolean;
-  isConnecting: boolean;
-  walletState: WalletState | null;
-  error: string | null;
-  
+  isConnected: boolean
+  isConnecting: boolean
+  walletState: WalletState | null
+  error: string | null
+
   // Actions
-  connect: () => Promise<void>;
-  disconnect: () => Promise<void>;
-  refreshState: () => Promise<void>;
-  clearError: () => void;
+  connect: () => Promise<void>
+  disconnect: () => Promise<void>
+  refreshState: () => Promise<void>
+  clearError: () => void
 }
 
 export const useWalletStore = create<WalletStore>((set, _get) => ({
@@ -33,14 +34,14 @@ export const useWalletStore = create<WalletStore>((set, _get) => ({
 
   // Actions
   connect: async () => {
-    set({ isConnecting: true, error: null });
-    
+    set({ isConnecting: true, error: null })
+
     try {
-      await walletService.connect();
-      
+      await walletService.connect()
+
       // Get initial wallet state
-      const state = await walletService.getState();
-      
+      const state = await walletService.getState()
+
       if (state) {
         const walletState: WalletState = {
           address: state.coinPublicKey || null,
@@ -49,49 +50,53 @@ export const useWalletStore = create<WalletStore>((set, _get) => ({
           balances: [],
           isConnected: true,
           isLocked: false,
-        };
+        }
 
-        set({ 
-          isConnected: true, 
-          isConnecting: false, 
+        set({
+          isConnected: true,
+          isConnecting: false,
           walletState,
-          error: null 
-        });
+          error: null,
+        })
 
         // Subscribe to state changes
-        walletService.onStateChange((newState) => {
-          set({ walletState: newState });
-        });
+        walletService.onStateChange(newState => {
+          set({ walletState: newState })
+        })
       } else {
-        throw new Error('Failed to get wallet state');
+        throw new Error('Failed to get wallet state')
       }
     } catch (error) {
-      set({ 
-        isConnecting: false, 
-        error: error instanceof Error ? error.message : 'Failed to connect wallet' 
-      });
-      throw error;
+      set({
+        isConnecting: false,
+        error:
+          error instanceof Error ? error.message : 'Failed to connect wallet',
+      })
+      throw error
     }
   },
 
   disconnect: async () => {
     try {
-      await walletService.disconnect();
-      set({ 
-        isConnected: false, 
+      await walletService.disconnect()
+      set({
+        isConnected: false,
         walletState: null,
-        error: null 
-      });
+        error: null,
+      })
     } catch (error) {
-      set({ 
-        error: error instanceof Error ? error.message : 'Failed to disconnect wallet' 
-      });
+      set({
+        error:
+          error instanceof Error
+            ? error.message
+            : 'Failed to disconnect wallet',
+      })
     }
   },
 
   refreshState: async () => {
     try {
-      const state = await walletService.getState();
+      const state = await walletService.getState()
       if (state) {
         const walletState: WalletState = {
           address: state.coinPublicKey || null,
@@ -100,13 +105,13 @@ export const useWalletStore = create<WalletStore>((set, _get) => ({
           balances: [],
           isConnected: true,
           isLocked: false,
-        };
-        set({ walletState });
+        }
+        set({ walletState })
       }
     } catch (error) {
-      console.error('Failed to refresh wallet state:', error);
+      logger.error('Failed to refresh wallet state:', error)
     }
   },
 
   clearError: () => set({ error: null }),
-}));
+}))

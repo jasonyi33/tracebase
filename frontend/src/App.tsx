@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import './App.css'
 import useAuthStore from './store/authStore'
+import { logger } from './utils/logger'
 
 // Import pages
 import LandingPage from './pages/LandingPage'
@@ -50,7 +51,7 @@ function App() {
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (!_hasHydrated) {
-        console.warn('[App] Forcing hydration after timeout')
+        logger.warn('[App] Forcing hydration after timeout')
         setHasHydrated(true)
       }
     }, 1000)

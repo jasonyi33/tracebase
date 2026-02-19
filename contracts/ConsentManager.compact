@@ -1,4 +1,4 @@
-pragma language_version 0.17;
+pragma language_version >= 0.18.0;
 
 import CompactStandardLibrary;
 
@@ -15,6 +15,11 @@ export ledger policy_versions: Map<Uint<32>, Bytes<32>>;
 // Stores user consent status for different data usage purposes.
 // First key: user ID, second key: purpose ID, Value: boolean indicating consent status.
 export ledger user_consents: Map<Uint<32>, Map<Uint<32>, Boolean>>;
+
+// Commitment-nullifier scheme for dataset provenance tracking
+export ledger commitments: Map<Bytes<32>, Boolean>;
+export ledger nullifiers: Map<Bytes<32>, Boolean>;
+export ledger nullifier_to_model: Map<Bytes<32>, Bytes<32>>;
 
 // Constructor to initialize the contract with the owner's ID
 constructor(owner: Uint<32>) {
@@ -104,4 +109,36 @@ export circuit batch_anchor(
     // This circuit would typically interact with an external system to anchor the batch commitment
     // For Compact, we simply record the batch commitment.
     nonce.increment(1);
+}
+
+// Creates a commitment to a dataset-user pair for provenance tracking.
+// The salt stays private (never disclosed) — only the commitment hash is public.
+export circuit createCommitment(
+    dataset_hash: Bytes<32>,
+    user_id: Uint<32>,
+    salt: Bytes<32>
+): Bytes<32> {
+    const commitment = persistentCommit((dataset_hash, user_id), salt);
+    commitments.insert(disclose(commitment), true);
+    return commitment;
+}
+
+// Spends a commitment by linking it to a model, producing a nullifier.
+// Proves knowledge of the commitment's preimage (dataset_hash, user_id, salt)
+// without revealing the salt. Prevents double-spend per model via nullifiers.
+export circuit spendCommitment(
+    commitment: Bytes<32>,
+    model_id: Bytes<32>,
+    dataset_hash: Bytes<32>,
+    user_id: Uint<32>,
+    salt: Bytes<32>
+): Bytes<32> {
+    const expected = persistentCommit((dataset_hash, user_id), salt);
+    assert(expected == commitment, "Invalid commitment witness");
+    assert(commitments.member(disclose(commitment)), "Unknown commitment");
+    const nullifier = persistentHash((commitment, model_id));
+    assert(!nullifiers.member(disclose(nullifier)), "Commitment already spent for this model");
+    nullifiers.insert(disclose(nullifier), true);
+    nullifier_to_model.insert(disclose(nullifier), disclose(model_id));
+    return nullifier;
 }
