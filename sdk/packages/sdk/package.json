@@ -1,0 +1,50 @@
+{
+  "name": "@tracebase/sdk",
+  "version": "0.1.0",
+  "description": "JavaScript SDK for Tracebase - Blockchain-verified consent management for AI companies",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "browser": "dist/index.umd.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "browser": "./dist/index.umd.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./css": "./dist/tracebase-sdk.css"
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "build:dev": "rollup -c --environment BUILD:development",
+    "build:prod": "rollup -c --environment BUILD:production",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint 'src/**/*.ts'",
+    "format": "prettier --write 'src/**/*.ts'",
+    "prepublishOnly": "npm run build",
+    "docs": "typedoc --out docs/api src/index.ts",
+    "clean": "rm -rf dist coverage"
+  },
+  "keywords": [
+    "consent",
+    "compliance",
+    "blockchain",
+    "ai",
+    "data",
+    "ccpa"
+  ],
+  "author": "Tracebase Team",
+  "license": "UC Berkeley",
+  "dependencies": {
+    "axios": "^1.13.5",
+    "idb": "^7.1.1",
+    "uuid": "^9.0.0"
+  }
+}

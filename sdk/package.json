@@ -1,46 +1,18 @@
 {
-  "name": "@tracebase/sdk",
+  "name": "tracebase-sdk-workspace",
   "version": "0.1.0",
-  "description": "JavaScript SDK for Tracebase - Blockchain-verified consent management for AI companies",
-  "main": "dist/index.js",
-  "module": "dist/index.mjs",
-  "browser": "dist/index.umd.js",
-  "types": "dist/index.d.ts",
+  "description": "Tracebase SDK monorepo workspace",
   "type": "module",
-  "files": [
-    "dist"
+  "workspaces": [
+    "packages/*"
   ],
-  "exports": {
-    ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "browser": "./dist/index.umd.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./css": "./dist/tracebase-sdk.css"
-  },
   "scripts": {
-    "build": "rollup -c",
-    "build:dev": "rollup -c --environment BUILD:development",
-    "build:prod": "rollup -c --environment BUILD:production",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "lint": "eslint 'src/**/*.ts'",
-    "format": "prettier --write 'src/**/*.ts'",
-    "prepublishOnly": "npm run build",
-    "docs": "typedoc --out docs/api src/index.ts"
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "format": "prettier --write 'packages/*/src/**/*.ts'",
+    "clean": "turbo run clean && rm -rf node_modules"
   },
-  "keywords": [
-    "consent",
-    "compliance",
-    "blockchain",
-    "ai",
-    "data",
-    "ccpa"
-  ],
-  "author": "Tracebase Team",
-  "license": "UC Berkeley",
   "devDependencies": {
     "@rollup/plugin-commonjs": "^29.0.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
@@ -62,12 +34,8 @@
     "rollup-plugin-serve": "^3.0.0",
     "rollup-plugin-typescript2": "^0.36.0",
     "ts-jest": "^29.4.6",
+    "turbo": "^2.3.0",
     "typedoc": "^0.28.17",
     "typescript": "^5.2.2"
-  },
-  "dependencies": {
-    "axios": "^1.13.5",
-    "idb": "^7.1.1",
-    "uuid": "^9.0.0"
   }
 }
