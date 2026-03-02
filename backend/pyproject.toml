@@ -32,7 +32,7 @@ dependencies = [
     "passlib==1.7.4",
     "alembic==1.18.4",
     "supabase==2.28.0",
-    "python-dotenv==1.0.0",
+    "python-dotenv==1.2.2",
     "python-multipart==0.0.22",
     "psycopg2-binary==2.9.9",
     "slowapi==0.1.9",
