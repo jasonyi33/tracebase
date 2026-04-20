@@ -25,9 +25,9 @@ classifiers = [
 ]
 
 dependencies = [
-    "fastapi==0.129.0",
-    "uvicorn==0.40.0",
-    "pydantic==2.12.5",
+    "fastapi==0.136.0",
+    "uvicorn==0.44.0",
+    "pydantic==2.13.2",
     "python-jose==3.3.0",
     "passlib==1.7.4",
     "alembic==1.18.4",
